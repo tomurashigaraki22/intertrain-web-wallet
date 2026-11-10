@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Wsk, WSK_TEXT } from "@/lib/symbol";
 
 /* A transfer, told by scroll. One card travels the whole way:
    composed -> signed on the device (the key never leaves) -> broadcast -> sealed into a block.
@@ -77,9 +78,9 @@ export default function TransferStory() {
 
           <div className="card" style={cardStyle}>
             <div className="face front" style={{ background: `linear-gradient(160deg, color-mix(in srgb, #f2b51d ${mix}%, #1d1809), color-mix(in srgb, #d99a0a ${mix}%, #100d06))`, borderColor: mix > 5 ? "#ffe08a" : undefined }}>
-              <small style={{ color: mix > 50 ? "#4a3302" : undefined }}>Transfer · WSK</small>
+              <small style={{ color: mix > 50 ? "#4a3302" : undefined }}>Transfer · <Wsk /></small>
               <div className="row"><span>To</span><b style={{ color: mix > 50 ? "#2b1f02" : undefined }}>wsk1q8j2…tudtp7</b></div>
-              <div className="row"><span>Amount</span><b style={{ color: mix > 50 ? "#2b1f02" : undefined }}>25.00 WSK</b></div>
+              <div className="row"><span>Amount</span><b style={{ color: mix > 50 ? "#2b1f02" : undefined }}>25.00 <Wsk /></b></div>
               <div className="row"><span>Fee</span><b style={{ color: mix > 50 ? "#2b1f02" : undefined }}>network minimum</b></div>
               <img src="/wsk.png" alt="" className="seal" style={{ opacity: seal }} />
             </div>

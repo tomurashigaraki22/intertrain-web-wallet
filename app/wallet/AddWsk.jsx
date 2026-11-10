@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { ARB, connect, inspect, approve, deposit, operationId, parseUsdc, fmtUsdc } from "@/lib/arbitrum";
 import { client } from "@/lib/chain";
+import { Wsk, WSK_TEXT } from "@/lib/symbol";
+import { addActivity, updateActivity } from "@/lib/activity";
 
 /* Add WSK: Arbitrum USDC in, native WSK out, 1:1, credited straight to this wallet. */
 export default function AddWsk({ address, onClose, onCredited }) {
@@ -26,12 +28,13 @@ export default function AddWsk({ address, onClose, onCredited }) {
       if (st.allowance < value) { setStep("Approve USDC in your wallet (step 1 of 2)…"); await approve(account, value); }
       setStep(st.allowance < value ? "Confirm the deposit in your wallet (step 2 of 2)…" : "Confirm the deposit in your wallet…");
       const dep = await deposit(account, value, address);
-      setTx(dep.hash); setPhase("waiting"); setStep("Deposit confirmed on Arbitrum. Waiting for Intertrain to credit your WSK…");
+      setTx(dep.hash); setPhase("waiting"); setStep(`Deposit confirmed on Arbitrum. Waiting for Intertrain to credit your ${WSK_TEXT}…`);
+      const logId = addActivity({ type: "add", amount, hash: dep.hash, status: "pending" });
       const id = await operationId(dep.depositId);
       for (let i = 0; i < 180; i++) {
         await new Promise((r) => setTimeout(r, 4000));
         const s = await client.rpc("bridge_operation_status", { operation_id: id }).catch(() => null);
-        if (s?.status === "confirmed") { setPhase("done"); onCredited?.(); return; }
+        if (s?.status === "confirmed") { updateActivity(logId, { status: "confirmed" }); setPhase("done"); onCredited?.(); return; }
       }
       setPhase("error"); setErr("Your deposit is safe on Arbitrum, but the credit is taking longer than expected. It will still arrive. Keep your transaction hash.");
     } catch (e) {
@@ -43,12 +46,12 @@ export default function AddWsk({ address, onClose, onCredited }) {
   return (
     <div className="scrim" onClick={phase === "working" ? undefined : onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="mhead"><h2>Add WSK</h2><button className="x" onClick={onClose} aria-label="Close">×</button></div>
+        <div className="mhead"><h2>Add <Wsk /></h2><button className="x" onClick={onClose} aria-label="Close">×</button></div>
 
         {phase === "done" ? (
           <>
             <div className="ok">✓</div>
-            <p className="muted" style={{ textAlign: "center" }}>{amount} WSK was credited to your wallet.</p>
+            <p className="muted" style={{ textAlign: "center" }}>{amount} {WSK_TEXT} was credited to your wallet.</p>
             {tx && <a className="btn ghost" target="_blank" rel="noreferrer" href={`${ARB.explorer}/tx/${tx}`}>View on Arbiscan</a>}
             <button className="btn" onClick={onClose}>Done</button>
           </>
@@ -56,11 +59,11 @@ export default function AddWsk({ address, onClose, onCredited }) {
           <>
             <p className="muted">{step}</p>
             {tx && <a className="link-btn" target="_blank" rel="noreferrer" href={`${ARB.explorer}/tx/${tx}`}>Arbitrum transaction ↗</a>}
-            {phase === "waiting" && <p className="muted small">This usually takes about a minute. You can close this window; your WSK will still arrive.</p>}
+            {phase === "waiting" && <p className="muted small">This usually takes about a minute. You can close this window; your {WSK_TEXT} will still arrive.</p>}
           </>
         ) : (
           <>
-            <p className="muted small">Send USDC on {ARB.name} and receive the same amount of WSK on Intertrain, 1 USDC = 1 WSK. It lands directly in this wallet.</p>
+            <p className="muted small">Send USDC on {ARB.name} and receive the same amount of {WSK_TEXT} on Intertrain, 1 USDC = 1 {WSK_TEXT}. It lands directly in this wallet.</p>
             <label>Amount (USDC)<input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0.00" /></label>
             <label>You receive at<input readOnly value={address} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }} /></label>
             <p className="muted small">You'll need a little ETH on Arbitrum for network fees. Connected with MetaMask or any browser EVM wallet.</p>

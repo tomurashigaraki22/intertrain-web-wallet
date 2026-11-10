@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { client } from "@/lib/chain";
+import { Wsk, WSK_TEXT } from "@/lib/symbol";
 
 /* Mechanical counter: every digit is a drum that rolls to its value, so a new
    block reads as the chain physically advancing rather than text swapping. */
@@ -86,7 +87,7 @@ export default function LiveStats() {
         </div>
         <div className="plate" style={{ "--i": 3 }}>
           <small>Native asset</small>
-          <span className="odo asset"><img src="/wsk.png" alt="" />{s?.asset?.symbol ?? "WSK"}</span>
+          <span className="odo asset"><img src="/wsk.png" alt="" /><Wsk /></span>
           <span className="cap">{s?.asset?.decimals ?? 6} decimals</span>
         </div>
       </div>

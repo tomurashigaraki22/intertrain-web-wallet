@@ -5,7 +5,7 @@
      outline only  = proposed, not yet final
      solid gold    = sealed by a two-thirds validator quorum
    When finalized_height advances, three of four validators cast votes (lines),
-   the slab turns over and is struck gold with the WSK mark. No glow, no pulse. */
+   the slab turns over and is struck gold with the K mark. No glow, no pulse. */
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";

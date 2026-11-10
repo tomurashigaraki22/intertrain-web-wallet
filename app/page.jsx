@@ -4,6 +4,7 @@ import Scene from "./Scene";
 import TransferStory from "./TransferStory";
 import AddressStack from "./AddressStack";
 import MintedMark from "./MintedMark";
+import { Wsk, WSK_TEXT } from "@/lib/symbol";
 
 const Arrow = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -47,7 +48,7 @@ export default function Home() {
           <div className="hero-copy">
           <p className="tag"><span />Mainnet intertrain-1 is live</p>
           <h1>The wallet for<br /><i>Intertrain.</i></h1>
-          <p className="lead">Send WSK, manage your tokens and sign everything on your own device. One address holds every asset, and finality is a fact, not a wait.</p>
+          <p className="lead">Send <Wsk />, manage your tokens and sign everything on your own device. One address holds every asset, and finality is a fact, not a wait.</p>
           <div className="cta">
             <a className="btn" href="/wallet">Create wallet <Arrow /></a>
             <a className="btn ghost" href="/wallet#import">Import existing</a>

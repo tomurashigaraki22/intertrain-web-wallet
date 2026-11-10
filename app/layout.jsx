@@ -1,8 +1,9 @@
 import "./globals.css";
+import { Wsk, WSK_TEXT } from "@/lib/symbol";
 
 export const metadata = {
   title: "Intertrain Wallet — The wallet for Intertrain",
-  description: "Self-custody wallet for Intertrain. Send WSK, manage tokens and sign on your own device.",
+  description: `Self-custody wallet for Intertrain. Send ${WSK_TEXT}, manage tokens and sign on your own device.`,
   icons: { icon: "/favicon.png" },
 };
 

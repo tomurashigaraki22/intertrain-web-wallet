@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import qrcode from "qrcode-generator";
 import AddWsk from "./AddWsk";
+import { Wsk, WSK_TEXT } from "@/lib/symbol";
+import { addActivity, getActivity } from "@/lib/activity";
 import { client, Wallet, fromBase, toBase, tryNormalize, generate, fromMnemonic, isValidMnemonic, seal, unseal, vaultStore, short, fmt, EXPLORER, FEE_FALLBACK } from "@/lib/chain";
 
 const tick = () => new Promise((r) => setTimeout(r, 30)); // let the UI paint before heavy KDF work
@@ -130,7 +132,7 @@ function Receive({ address, onClose }) {
 }
 
 function Send({ wallet, balance, holdings, fee, onClose, onSent }) {
-  const [asset, setAsset] = useState("WSK");
+  const [asset, setAsset] = useState("WSK"); // internal key; shown as K^ESP
   const [to, setTo] = useState(""); const [amt, setAmt] = useState("");
   const [state, setState] = useState({ phase: "form" }); // form|sending|done|error
   const held = asset === "WSK" ? { symbol: "WSK", amount: balance, decimals: 6 } : holdings.find((h) => h.symbol === asset);
@@ -144,6 +146,7 @@ function Send({ wallet, balance, holdings, fee, onClose, onSent }) {
         ? await wallet.transfer(dest, amt, { fee })
         : await wallet.transferToken(asset, dest, amt, { fee: Number(fee) });
       setState({ phase: "done", hash: r.hash });
+      addActivity({ type: "send", asset: asset === "WSK" ? WSK_TEXT : asset, amount: amt, to: dest, hash: r.hash });
       onSent();
     } catch (e) { setState({ phase: "error", msg: e.message }); }
   };
@@ -151,7 +154,7 @@ function Send({ wallet, balance, holdings, fee, onClose, onSent }) {
   if (state.phase === "done") return (
     <Modal title="Sent" onClose={onClose}>
       <div className="ok">✓</div>
-      <p className="muted" style={{ textAlign: "center" }}>{amt} {asset} was confirmed on Intertrain.</p>
+      <p className="muted" style={{ textAlign: "center" }}>{amt} {asset === "WSK" ? WSK_TEXT : asset} was confirmed on Intertrain.</p>
       {state.hash && <a className="btn ghost" target="_blank" rel="noreferrer" href={`${EXPLORER}/tx/${state.hash}`}>View on explorer</a>}
       <button className="btn" onClick={onClose}>Done</button>
     </Modal>
@@ -162,14 +165,14 @@ function Send({ wallet, balance, holdings, fee, onClose, onSent }) {
     <Modal title="Send" onClose={onClose}>
       <label>Asset
         <select value={asset} onChange={(e) => setAsset(e.target.value)}>
-          <option value="WSK">WSK</option>
+          <option value="WSK">{WSK_TEXT}</option>
           {holdings.filter((h) => h.symbol !== "WSK").map((h) => <option key={h.key} value={h.symbol}>{h.symbol}</option>)}
         </select>
       </label>
       <label>To<input value={to} onChange={(e) => setTo(e.target.value)} placeholder="wsk1… or 0x…" spellCheck={false} /></label>
       {to && !dest && <p className="err">Not a valid Intertrain address.</p>}
       <label>Amount<div className="amt"><input inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0.00" /><button type="button" onClick={() => setAmt(asset === "WSK" ? fromBase(BigInt(toBase(balance, 6)) - fee > 0n ? BigInt(toBase(balance, 6)) - fee : 0n, 6) : held?.amount ?? "0")}>Max</button></div></label>
-      <p className="muted small">Available {fmt(held?.amount ?? "0")} {asset} · Network fee {feeWsk} WSK</p>
+      <p className="muted small">Available {fmt(held?.amount ?? "0")} {asset === "WSK" ? WSK_TEXT : asset} · Network fee {feeWsk} {WSK_TEXT}</p>
       {state.phase === "error" && <p className="err">{state.msg}</p>}
       <button className="btn" disabled={bad || state.phase === "sending"} onClick={submit}>{state.phase === "sending" ? "Signing & confirming…" : "Send"}</button>
     </Modal>
@@ -191,10 +194,27 @@ function Secret({ onClose }) {
   );
 }
 
+const Icon = {
+  send: <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>,
+  receive: <svg viewBox="0 0 24 24"><path d="M17 7 7 17M15 17H7V9" /></svg>,
+  add: <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>,
+  history: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></svg>,
+  home: <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" /></svg>,
+  gear: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /></svg>,
+  lock: <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>,
+  key: <svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="3.5" /><path d="m10.5 11.5 8-8M15 7l2.5 2.5" /></svg>,
+  out: <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>,
+  trash: <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>,
+  chev: <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>,
+};
+
+const when = (t) => new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
 function Dashboard({ mnemonic, onLock, onReset }) {
   const walletRef = useRef(null);
   if (!walletRef.current) walletRef.current = new Wallet(fromMnemonic(mnemonic), client);
   const wallet = walletRef.current;
+  const [tab, setTab] = useState("home");
   const [balance, setBalance] = useState(null);
   const [holdings, setHoldings] = useState([]);
   const [fee, setFee] = useState(FEE_FALLBACK);
@@ -202,6 +222,7 @@ function Dashboard({ mnemonic, onLock, onReset }) {
   const [online, setOnline] = useState(true);
   const [modal, setModal] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [activity, setActivity] = useState([]);
 
   const load = useCallback(async () => {
     try {
@@ -210,44 +231,99 @@ function Dashboard({ mnemonic, onLock, onReset }) {
       if (info.fee_minimum) setFee(BigInt(info.fee_minimum));
       setOnline(true);
     } catch { setOnline(false); }
+    setActivity(getActivity());
   }, [wallet]);
   useEffect(() => { load(); const t = setInterval(load, 10000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { if (!modal) setActivity(getActivity()); }, [modal]);
 
   const copy = () => { navigator.clipboard?.writeText(wallet.address); setCopied(true); setTimeout(() => setCopied(false), 1500); };
+  const [whole, frac = ""] = balance === null ? ["—"] : fmt(balance).split(".");
 
   return (
-    <div className="dash">
-      <header className="dhead">
+    <div className="app">
+      <header className="topbar">
         <Brand />
-        <div className="net"><span className={online ? "dot on" : "dot"} />{online ? `Mainnet · block ${height ? Number(height).toLocaleString() : "…"}` : "Offline"}</div>
-        <div className="menu">
-          <button className="chip" onClick={() => setModal("secret")}>Recovery phrase</button>
-          <button className="chip" onClick={onLock}>Lock</button>
-        </div>
+        <button className="iconbtn" onClick={onLock} aria-label="Lock wallet">{Icon.lock}</button>
       </header>
 
-      <section className="hero-card">
-        <small>WSK balance</small>
-        <div className="bal">{balance === null ? "—" : fmt(balance)}<span> WSK</span></div>
-        <button className="addrchip" onClick={copy}>{short(wallet.address, 12, 8)} <em>{copied ? "copied" : "copy"}</em></button>
-        <div className="actions">
-          <button onClick={() => setModal("send")}><b>↑</b>Send</button>
-          <button onClick={() => setModal("receive")}><b>↓</b>Receive</button>
-          <button onClick={() => setModal("add")}><b>+</b>Add WSK</button>
-          <a href={`${EXPLORER}/address/${wallet.address}`} target="_blank" rel="noreferrer"><b>↗</b>Activity</a>
-        </div>
-      </section>
+      <main className="screen">
+        {tab === "home" && (
+          <>
+            <section className="balance">
+              <small>Total balance</small>
+              <div className="bal"><span>{whole}</span>{frac && <span className="dec">.{frac}</span>}<Wsk /></div>
+              <button className="addrchip" onClick={copy}>{short(wallet.address, 10, 6)}<em>{copied ? "copied" : "copy"}</em></button>
+              <p className="net"><i className={online ? "dot on" : "dot"} />{online ? `Mainnet · block ${height ? Number(height).toLocaleString() : "…"}` : "Can't reach the network"}</p>
+            </section>
 
-      <section className="assets">
-        <h3>Assets</h3>
-        <div className="arow"><span className="coin gold" /><div><b>WSK</b><small>WorldStreet Kash</small></div><div className="r"><b>{balance === null ? "—" : fmt(balance)}</b></div></div>
-        {holdings.map((h) => (
-          <div className="arow" key={h.key}><span className="coin" /><div><b>{h.symbol}</b><small>Token</small></div><div className="r"><b>{fmt(h.amount)}</b></div></div>
-        ))}
-        {!holdings.length && <p className="muted small">Tokens you receive will appear here.</p>}
-      </section>
+            <nav className="actions" aria-label="Actions">
+              <button onClick={() => setModal("send")}><i>{Icon.send}</i><span>Send</span></button>
+              <button onClick={() => setModal("receive")}><i>{Icon.receive}</i><span>Receive</span></button>
+              <button onClick={() => setModal("add")}><i>{Icon.add}</i><span>Add <Wsk /></span></button>
+              <a href={`${EXPLORER}/address/${wallet.address}`} target="_blank" rel="noreferrer"><i>{Icon.history}</i><span>Explorer</span></a>
+            </nav>
 
-      <footer className="dfoot"><button className="link-btn" onClick={onReset}>Remove wallet from this browser</button></footer>
+            <h3 className="sect">Your assets</h3>
+            <div className="list">
+              <div className="row"><span className="coin gold" /><div><b><Wsk /></b><small>WorldStreet Kash</small></div><div className="r"><b>{balance === null ? "—" : fmt(balance)}</b><small>Native</small></div></div>
+              {holdings.map((h) => (
+                <div className="row" key={h.key}><span className="coin" /><div><b>{h.symbol}</b><small>Token</small></div><div className="r"><b>{fmt(h.amount)}</b><small>Token</small></div></div>
+              ))}
+            </div>
+            {!holdings.length && <p className="hint">Tokens you receive will show up here.</p>}
+
+            <button className="promo" onClick={() => setModal("add")}>
+              <div><b>Get <Wsk /> from USDC</b><small>Bring USDC over from Arbitrum, 1 USDC = 1 <Wsk />, straight to this wallet.</small></div>{Icon.chev}
+            </button>
+          </>
+        )}
+
+        {tab === "activity" && (
+          <>
+            <h2 className="title">Activity</h2>
+            {activity.length ? (
+              <div className="list">
+                {activity.map((a) => (
+                  <a className="row" key={a.id} href={a.hash ? (a.type === "add" ? `https://arbiscan.io/tx/${a.hash}` : `${EXPLORER}/tx/${a.hash}`) : undefined} target="_blank" rel="noreferrer">
+                    <span className={`ico ${a.type}`}>{a.type === "send" ? Icon.send : Icon.add}</span>
+                    <div><b>{a.type === "send" ? "Sent" : "Added"}</b><small>{when(a.time)}{a.to ? ` · to ${short(a.to, 8, 4)}` : ""}</small></div>
+                    <div className="r"><b>{a.type === "send" ? "−" : "+"}{a.amount} {a.type === "add" ? WSK_TEXT : a.asset}</b><small className={a.status === "pending" ? "pend" : ""}>{a.status === "pending" ? "Pending" : "Confirmed"}</small></div>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <div className="empty"><i>{Icon.history}</i><b>Nothing here yet</b><p>Sends and deposits you make in this wallet will appear here.</p></div>
+            )}
+            <a className="more" href={`${EXPLORER}/address/${wallet.address}`} target="_blank" rel="noreferrer">See full history on the explorer {Icon.out}</a>
+          </>
+        )}
+
+        {tab === "settings" && (
+          <>
+            <h2 className="title">Settings</h2>
+            <div className="list">
+              <button className="row" onClick={() => setModal("secret")}><span className="ico">{Icon.key}</span><div><b>Recovery phrase</b><small>Back it up. It is the only way to restore this wallet.</small></div>{Icon.chev}</button>
+              <button className="row" onClick={onLock}><span className="ico">{Icon.lock}</span><div><b>Lock wallet</b><small>Ask for your password next time.</small></div>{Icon.chev}</button>
+              <a className="row" href={EXPLORER} target="_blank" rel="noreferrer"><span className="ico">{Icon.out}</span><div><b>Block explorer</b><small>explorer.intertrain.online</small></div>{Icon.chev}</a>
+            </div>
+            <div className="list">
+              <div className="row static"><div><b>Network</b><small>Intertrain mainnet · intertrain-1</small></div></div>
+              <div className="row static"><div><b>Address</b><small className="mono">{wallet.address}</small></div></div>
+            </div>
+            <div className="list danger">
+              <button className="row" onClick={onReset}><span className="ico">{Icon.trash}</span><div><b>Remove wallet from this device</b><small>You will need your recovery phrase to get it back.</small></div></button>
+            </div>
+            <p className="hint">Intertrain Wallet · by WorldStreet. Never share your recovery phrase.</p>
+          </>
+        )}
+      </main>
+
+      <nav className="tabbar" aria-label="Main">
+        <button className={tab === "home" ? "on" : ""} onClick={() => setTab("home")}>{Icon.home}<span>Home</span></button>
+        <button className={tab === "activity" ? "on" : ""} onClick={() => setTab("activity")}>{Icon.history}<span>Activity</span></button>
+        <button className="fab" onClick={() => setModal("add")} aria-label="Add"><i>{Icon.add}</i></button>
+        <button className={tab === "settings" ? "on" : ""} onClick={() => setTab("settings")}>{Icon.gear}<span>Settings</span></button>
+      </nav>
 
       {modal === "receive" && <Receive address={wallet.address} onClose={() => setModal(null)} />}
       {modal === "send" && <Send wallet={wallet} balance={balance ?? "0"} holdings={holdings} fee={fee} onClose={() => setModal(null)} onSent={load} />}
@@ -271,7 +347,7 @@ export default function WalletApp() {
   };
 
   if (stage === "boot") return <div className="shell" />;
-  if (stage === "open") return <div className="shell"><Dashboard mnemonic={mnemonic} onLock={() => { setMnemonic(null); setStage("locked"); }} onReset={reset} /></div>;
+  if (stage === "open") return <Dashboard mnemonic={mnemonic} onLock={() => { setMnemonic(null); setStage("locked"); }} onReset={reset} />;
   return (
     <div className="shell center">
       <Brand />
