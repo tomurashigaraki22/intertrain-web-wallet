@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import qrcode from "qrcode-generator";
+import AddWsk from "./AddWsk";
 import { client, Wallet, fromBase, toBase, tryNormalize, generate, fromMnemonic, isValidMnemonic, seal, unseal, vaultStore, short, fmt, EXPLORER, FEE_FALLBACK } from "@/lib/chain";
 
 const tick = () => new Promise((r) => setTimeout(r, 30)); // let the UI paint before heavy KDF work
@@ -232,6 +233,7 @@ function Dashboard({ mnemonic, onLock, onReset }) {
         <div className="actions">
           <button onClick={() => setModal("send")}><b>↑</b>Send</button>
           <button onClick={() => setModal("receive")}><b>↓</b>Receive</button>
+          <button onClick={() => setModal("add")}><b>+</b>Add WSK</button>
           <a href={`${EXPLORER}/address/${wallet.address}`} target="_blank" rel="noreferrer"><b>↗</b>Activity</a>
         </div>
       </section>
@@ -250,6 +252,7 @@ function Dashboard({ mnemonic, onLock, onReset }) {
       {modal === "receive" && <Receive address={wallet.address} onClose={() => setModal(null)} />}
       {modal === "send" && <Send wallet={wallet} balance={balance ?? "0"} holdings={holdings} fee={fee} onClose={() => setModal(null)} onSent={load} />}
       {modal === "secret" && <Secret onClose={() => setModal(null)} />}
+      {modal === "add" && <AddWsk address={wallet.address} onClose={() => setModal(null)} onCredited={load} />}
     </div>
   );
 }
