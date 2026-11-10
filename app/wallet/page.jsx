@@ -383,9 +383,9 @@ function Dashboard({ mnemonic, onLock, onReset }) {
               <div className="list">
                 {activity.map((a) => (
                   <a className="row" key={a.id} href={a.hash ? (a.type === "add" ? `https://arbiscan.io/tx/${a.hash}` : `${EXPLORER}/tx/${a.hash}`) : undefined} target="_blank" rel="noreferrer">
-                    <span className={`ico ${a.type}`}>{a.type === "send" || a.type === "sell" ? Icon.send : Icon.receive}</span>
-                    <div><b>{a.type === "send" ? "Sent" : a.type === "sell" ? "Sold for USDC" : "Received"}</b><small>{when(a.time)}{a.to ? ` · to ${short(a.to, 8, 4)}` : ""}</small></div>
-                    <div className="r"><b>{a.type === "send" || a.type === "sell" ? "−" : "+"}{a.amount} {a.type === "add" || a.type === "sell" ? WSK_TEXT : a.asset}</b><small className={a.status === "pending" ? "pend" : ""}>{a.status === "pending" ? "Pending" : "Confirmed"}</small></div>
+                    <span className={`ico ${a.type}`}>{["send", "sell", "sold", "liq-add"].includes(a.type) ? Icon.send : Icon.receive}</span>
+                    <div><b>{{ send: "Sent", sell: "Sold for USDC", sold: "Sold", buy: "Bought", "liq-add": "Added liquidity", "liq-remove": "Removed liquidity" }[a.type] ?? "Received"}</b><small>{when(a.time)}{a.to ? ` · to ${short(a.to, 8, 4)}` : ""}</small></div>
+                    <div className="r"><b>{["send", "sell", "sold", "liq-add"].includes(a.type) ? "−" : "+"}{a.amount} {a.type === "add" || a.type === "sell" ? WSK_TEXT : a.asset}</b><small className={a.status === "pending" ? "pend" : ""}>{a.status === "pending" ? "Pending" : "Confirmed"}</small></div>
                   </a>
                 ))}
               </div>

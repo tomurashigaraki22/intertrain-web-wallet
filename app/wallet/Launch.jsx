@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Wsk, WSK_TEXT } from "@/lib/symbol";
-import { fmt, short } from "@/lib/chain";
+import { fmt } from "@/lib/chain";
 import { addActivity } from "@/lib/activity";
-import { MAX_KEEP_PCT, buyToken, iconUrl, launchToken, listPools, poolsEnabled, prepareIcon, previewLaunch, quote, sellToken, uploadIcon, validName, validSymbol } from "@/lib/launch";
+import { MAX_KEEP_PCT, addLiquidity, addQuote, buyToken, poolDetail, removeLiquidity, iconUrl, launchToken, listPools, poolsEnabled, prepareIcon, previewLaunch, quote, sellToken, uploadIcon, validName, validSymbol } from "@/lib/launch";
 
 const whole = (base, d = 6) => Number(base) / 10 ** d;
 const priceOf = (p) => Number(p.price_x1e6 ?? 0) / 1e6;
@@ -15,49 +15,99 @@ function Coin({ pool, size = 44 }) {
   return url ? <img className="tcoin" src={url} alt="" width={size} height={size} /> : <span className="tcoin fallback" style={{ width: size, height: size }}>{pool.symbol.slice(0, 2)}</span>;
 }
 
-/* ---------- trade sheet ---------- */
-function Trade({ wallet, pool, balance, holdings, onClose, onDone }) {
-  const [side, setSide] = useState("buy");
-  const [amt, setAmt] = useState(""); const [out, setOut] = useState(null);
+/* ---------- token sheet: buy, sell, add and remove liquidity ---------- */
+function Trade({ wallet, pool: first, balance, holdings, onClose, onDone }) {
+  const [pool, setPool] = useState(first);
+  const [mode, setMode] = useState("buy");
+  const [amt, setAmt] = useState(""); const [out, setOut] = useState(null); const [pct, setPct] = useState(100);
   const [phase, setPhase] = useState("form"); const [err, setErr] = useState("");
   const held = holdings.find((h) => h.tokenId === pool.token_id);
   const heldBase = held ? BigInt(held.raw) : 0n;
-  const inBase = (() => { const n = Number(amt); return Number.isFinite(n) && n > 0 ? BigInt(Math.floor(n * 1e6)) : 0n; })();
+  const pos = pool.position ? { shares: BigInt(pool.position.shares), wsk: BigInt(pool.position.wsk), tokens: BigInt(pool.position.tokens) } : { shares: 0n, wsk: 0n, tokens: 0n };
+  const amtBase = (() => { const n = Number(amt); return Number.isFinite(n) && n > 0 ? BigInt(Math.floor(n * 1e6)) : 0n; })();
 
+  const refresh = () => poolDetail(pool.token_id, wallet.address).then((p) => setPool((o) => ({ ...o, ...p }))).catch(() => {});
+  useEffect(() => { refresh(); }, []); // eslint-disable-line
+
+  // quotes for buy / sell
   useEffect(() => {
     let live = true; setOut(null);
-    if (inBase <= 0n) return;
-    const t = setTimeout(() => quote(pool.token_id, side, inBase).then((q) => live && setOut(BigInt(q.amount_out))).catch(() => live && setOut(null)), 250);
+    if (!(mode === "buy" || mode === "sell") || amtBase <= 0n) return;
+    const t = setTimeout(() => quote(pool.token_id, mode, amtBase).then((q) => live && setOut(BigInt(q.amount_out))).catch(() => live && setOut(null)), 250);
     return () => { live = false; clearTimeout(t); };
-  }, [amt, side, pool.token_id]); // eslint-disable-line
+  }, [amt, mode, pool.token_id]); // eslint-disable-line
 
-  const minOut = out != null ? (out * 99n) / 100n : 0n; // 1% slippage allowance
-  const over = side === "buy" ? Number(amt) > Number(balance) : inBase > heldBase;
+  const add = mode === "add" ? addQuote(pool, amtBase) : null;
+  const removeShares = (pos.shares * BigInt(pct)) / 100n;
+  const slip = (v) => (v * 99n) / 100n;
+
+  const tradeMin = out != null ? slip(out) : 0n;
+  const over = mode === "buy" ? Number(amt) > Number(balance)
+    : mode === "sell" ? amtBase > heldBase
+    : mode === "add" ? (Number(amt) > Number(balance) || (add && add.tokens > heldBase)) : false;
+
   const go = async () => {
     setPhase("working"); setErr("");
     try {
-      const r = side === "buy" ? await buyToken(wallet, pool.token_id, amt, minOut) : await sellToken(wallet, pool.token_id, inBase, minOut);
-      addActivity({ type: side === "buy" ? "send" : "add", asset: pool.symbol, amount: amt, status: r.confirmed ? "confirmed" : "pending", hash: r.operationId });
-      setPhase("done"); onDone?.();
+      let r;
+      if (mode === "buy") r = await buyToken(wallet, pool.token_id, amt, tradeMin);
+      else if (mode === "sell") r = await sellToken(wallet, pool.token_id, amtBase, tradeMin);
+      else if (mode === "add") r = await addLiquidity(wallet, pool.token_id, amtBase, (add.tokens * 101n) / 100n + 1n, slip(add.shares));
+      else r = await removeLiquidity(wallet, pool.token_id, removeShares, slip(pos.wsk * BigInt(pct) / 100n), slip(pos.tokens * BigInt(pct) / 100n));
+      addActivity({ type: { buy: "buy", sell: "sold", add: "liq-add", remove: "liq-remove" }[mode], asset: pool.symbol, amount: mode === "remove" ? `${pct}%` : amt, status: r.confirmed ? "confirmed" : "pending", hash: r.operationId });
+      setPhase("done"); onDone?.(); refresh();
     } catch (e) { setErr(e?.message || "That didn't go through."); setPhase("form"); }
   };
+
+  const labels = { buy: "Buy", sell: "Sell", add: "Add liquidity", remove: "Remove liquidity" };
+  const ready = mode === "remove" ? pos.shares > 0n : mode === "add" ? !!add && !over : !!out && !over;
 
   return (
     <div className="scrim" onClick={phase === "working" ? undefined : onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="mhead"><h2>{pool.symbol}</h2><button className="x" onClick={onClose} aria-label="Close">×</button></div>
-        {phase === "done" ? (<><div className="ok">✓</div><p className="muted" style={{ textAlign: "center" }}>Done. Your balances update in a moment.</p><button className="btn" onClick={onClose}>Close</button></>) : (
+        {phase === "done" ? (<><div className="ok">✓</div><p className="muted" style={{ textAlign: "center" }}>Done. Your balances update in a moment.</p><button className="btn" onClick={() => { setPhase("form"); setAmt(""); }}>Back to {pool.symbol}</button></>) : (
           <>
             <div className="pv-head"><span>{pool.name}</span><b>{money(priceOf(pool))} <Wsk /></b></div>
-            <div className="seg"><button className={side === "buy" ? "on" : ""} onClick={() => setSide("buy")}>Buy</button><button className={side === "sell" ? "on" : ""} onClick={() => setSide("sell")}>Sell</button></div>
-            <label>{side === "buy" ? <>You pay (<Wsk />)</> : <>You sell ({pool.symbol})</>}<div className="amt"><input inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0.00" />
-              <button type="button" onClick={() => setAmt(side === "buy" ? String(Math.max(0, Number(balance) - 0.01)) : String(whole(heldBase)))}>Max</button></div></label>
-            <p className="muted small">{side === "buy" ? `Available ${fmt(balance)} ${WSK_TEXT}` : `You hold ${fmt(whole(heldBase))} ${pool.symbol}`}</p>
-            <div className="list"><div className="row static"><div><b>You receive about</b><small>{out != null ? (side === "buy" ? `${fmt(whole(out))} ${pool.symbol}` : `${fmt(whole(out))} ${WSK_TEXT}`) : "Enter an amount"}</small></div></div></div>
-            <p className="muted small">Price can move before your trade lands. It's refused if you'd get more than 1% less than shown. 0.30% fee.</p>
-            {over && <p className="err">That's more than you have.</p>}
+            <div className="seg four">{["buy", "sell", "add", "remove"].map((m) => <button key={m} className={mode === m ? "on" : ""} onClick={() => { setMode(m); setAmt(""); setErr(""); }}>{m === "add" ? "Add" : m === "remove" ? "Remove" : labels[m]}</button>)}</div>
+
+            {(mode === "buy" || mode === "sell") && (
+              <>
+                <label>{mode === "buy" ? <>You pay (<Wsk />)</> : <>You sell ({pool.symbol})</>}<div className="amt"><input inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0.00" />
+                  <button type="button" onClick={() => setAmt(mode === "buy" ? String(Math.max(0, Number(balance) - 0.01)) : String(whole(heldBase)))}>Max</button></div></label>
+                <p className="muted small">{mode === "buy" ? `Available ${fmt(balance)} ${WSK_TEXT}` : `You hold ${fmt(whole(heldBase))} ${pool.symbol}`}</p>
+                <div className="list"><div className="row static"><div><b>You receive about</b><small>{out != null ? `${fmt(whole(out))} ${mode === "buy" ? pool.symbol : WSK_TEXT}` : "Enter an amount"}</small></div></div></div>
+                <p className="muted small">Refused if you'd get more than 1% less than shown. 0.30% fee.</p>
+              </>
+            )}
+
+            {mode === "add" && (
+              <>
+                <p className="muted small">Put <Wsk /> and {pool.symbol} into the pool in its current ratio and earn a share of every trade fee. You can take it back out any time.</p>
+                <label><span><Wsk /> to add</span><div className="amt"><input inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0.00" /></div></label>
+                <div className="list">
+                  <div className="row static"><div><b>You also add</b><small>{add ? `${fmt(whole(add.tokens))} ${pool.symbol}` : "Enter an amount"}</small></div></div>
+                  <div className="row static"><div><b>You hold</b><small>{fmt(whole(heldBase))} {pool.symbol} · {fmt(balance)} {WSK_TEXT}</small></div></div>
+                </div>
+                {add && add.tokens > heldBase && <p className="err">You need {fmt(whole(add.tokens))} {pool.symbol} to pair with that. Buy some first.</p>}
+              </>
+            )}
+
+            {mode === "remove" && (
+              pos.shares > 0n ? (
+                <>
+                  <div className="list">
+                    <div className="row static"><div><b>Your share of the pool</b><small>{fmt(whole(pos.wsk))} {WSK_TEXT} + {fmt(whole(pos.tokens))} {pool.symbol}</small></div></div>
+                  </div>
+                  <label>Remove <b className="pct">{pct}%</b><input type="range" min="1" max="100" step="1" value={pct} onChange={(e) => setPct(Number(e.target.value))} /></label>
+                  <div className="list"><div className="row static"><div><b>You receive about</b><small>{fmt(whole((pos.wsk * BigInt(pct)) / 100n))} {WSK_TEXT} + {fmt(whole((pos.tokens * BigInt(pct)) / 100n))} {pool.symbol}</small></div></div></div>
+                </>
+              ) : <div className="empty"><b>No liquidity of yours here</b><p>When you add liquidity to this token it shows up here, and you can take it out any time. Seed liquidity from a launch is locked and isn't removable.</p></div>
+            )}
+
+            {over && mode !== "add" && <p className="err">That's more than you have.</p>}
             {err && <p className="err">{err}</p>}
-            <button className="btn" disabled={!out || over || phase === "working"} onClick={go}>{phase === "working" ? "Signing…" : side === "buy" ? `Buy ${pool.symbol}` : `Sell ${pool.symbol}`}</button>
+            <button className="btn" disabled={!ready || phase === "working"} onClick={go}>{phase === "working" ? "Signing…" : mode === "buy" ? `Buy ${pool.symbol}` : mode === "sell" ? `Sell ${pool.symbol}` : mode === "add" ? "Add liquidity" : "Remove liquidity"}</button>
           </>
         )}
       </div>
