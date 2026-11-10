@@ -110,7 +110,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .more{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--gold);font-weight:600;font-size:14px;padding:6px}.more svg{width:16px;height:16px}
 
 /* floating tab bar */
-.tabbar{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(448px,calc(100% - 32px));height:64px;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;background:#15120bd9;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line2);border-radius:26px;z-index:10;box-shadow:0 18px 40px -16px #000}
+.tabbar{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(448px,calc(100% - 32px));height:64px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;background:#15120bd9;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line2);border-radius:26px;z-index:10;box-shadow:0 18px 40px -16px #000}
 .tabbar button{background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;font:500 11px "Space Grotesk",sans-serif;cursor:pointer;padding:8px 0;position:relative}
 .tabbar button.on{color:var(--gold)}
 .tabbar button.on::after{content:"";position:absolute;top:-1px;width:22px;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
@@ -128,3 +128,15 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .amt{display:flex;gap:8px}.amt button{background:var(--bg);border:1px solid var(--line2);color:var(--gold);border-radius:14px;padding:0 18px;font:600 14px "Space Grotesk";cursor:pointer}
 .ok{width:68px;height:68px;border-radius:50%;background:var(--up);color:#06281a;font-size:34px;display:grid;place-items:center;margin:6px auto}
 @media(prefers-reduced-motion:reduce){.wcard{transition:none}}
+
+/* forms, notices, launch preview */
+.notice{background:#241d09;border:1px solid #4a3f1a;color:#e3d7ae;border-radius:16px;padding:12px 14px;font-size:14px}
+.form{display:flex;flex-direction:column;gap:16px}
+.form label small{color:var(--mute);font-size:12px}.form label em{font-style:normal;font-size:12px}
+.form .pct{color:var(--gold);float:right}
+input[type=range]{padding:0;height:28px;background:none;border:0;accent-color:var(--gold)}
+.preview{background:var(--surface);border:1px solid var(--line2);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.pv-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pv-head span{color:var(--mute);font-size:14px}.pv-head b{font-size:26px;letter-spacing:-.03em;color:var(--gold2)}
+.pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding-top:12px;border-top:1px solid var(--line)}
+.pv-grid small{display:block;font:11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.pv-grid b{font-size:16px;letter-spacing:-.01em;word-break:break-word}
+.pv-note{font-size:12px;color:var(--mute);line-height:1.5}

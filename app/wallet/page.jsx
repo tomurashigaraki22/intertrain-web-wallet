@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import qrcode from "qrcode-generator";
 import AddWsk from "./AddWsk";
+import Sell from "./Sell";
+import Launch from "./Launch";
 import { Wsk, WSK_TEXT } from "@/lib/symbol";
 import { addActivity, getActivity } from "@/lib/activity";
 import { client, Wallet, fromBase, toBase, tryNormalize, generate, fromMnemonic, isValidMnemonic, seal, unseal, vaultStore, short, fmt, EXPLORER, FEE_FALLBACK } from "@/lib/chain";
@@ -253,6 +255,8 @@ const Icon = {
   send: <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>,
   receive: <svg viewBox="0 0 24 24"><path d="M17 7 7 17M15 17H7V9" /></svg>,
   add: <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>,
+  sell: <svg viewBox="0 0 24 24"><path d="M12 4v13M6 11l6 6 6-6M5 20h14" /></svg>,
+  launch: <svg viewBox="0 0 24 24"><path d="M12 3c3 2 5 5 5 9l-2 3H9l-2-3c0-4 2-7 5-9zM9 15l-2 5 5-2 5 2-2-5M12 10.5v.01" /></svg>,
   explore: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></svg>,
   history: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></svg>,
   home: <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" /></svg>,
@@ -339,7 +343,7 @@ function Dashboard({ mnemonic, onLock, onReset }) {
               <button onClick={() => setModal("send")}><i>{Icon.send}</i><span>Send</span></button>
               <button onClick={() => setModal("receive")}><i>{Icon.receive}</i><span>Receive</span></button>
               <button className="primary" onClick={() => setModal("add")}><i>{Icon.add}</i><span>Get <Wsk /></span></button>
-              <a href={`${EXPLORER}/address/${wallet.address}`} target="_blank" rel="noreferrer"><i>{Icon.explore}</i><span>Explorer</span></a>
+              <button onClick={() => setModal("sell")}><i>{Icon.sell}</i><span>Sell</span></button>
             </nav>
 
             <section>
@@ -367,6 +371,8 @@ function Dashboard({ mnemonic, onLock, onReset }) {
           </>
         )}
 
+        {tab === "launch" && <Launch balance={balance ?? "0"} />}
+
         {tab === "activity" && (
           <>
             <h2 className="title">Activity</h2>
@@ -374,9 +380,9 @@ function Dashboard({ mnemonic, onLock, onReset }) {
               <div className="list">
                 {activity.map((a) => (
                   <a className="row" key={a.id} href={a.hash ? (a.type === "add" ? `https://arbiscan.io/tx/${a.hash}` : `${EXPLORER}/tx/${a.hash}`) : undefined} target="_blank" rel="noreferrer">
-                    <span className={`ico ${a.type}`}>{a.type === "send" ? Icon.send : Icon.receive}</span>
-                    <div><b>{a.type === "send" ? "Sent" : "Received"}</b><small>{when(a.time)}{a.to ? ` · to ${short(a.to, 8, 4)}` : ""}</small></div>
-                    <div className="r"><b>{a.type === "send" ? "−" : "+"}{a.amount} {a.type === "add" ? WSK_TEXT : a.asset}</b><small className={a.status === "pending" ? "pend" : ""}>{a.status === "pending" ? "Pending" : "Confirmed"}</small></div>
+                    <span className={`ico ${a.type}`}>{a.type === "send" || a.type === "sell" ? Icon.send : Icon.receive}</span>
+                    <div><b>{a.type === "send" ? "Sent" : a.type === "sell" ? "Sold for USDC" : "Received"}</b><small>{when(a.time)}{a.to ? ` · to ${short(a.to, 8, 4)}` : ""}</small></div>
+                    <div className="r"><b>{a.type === "send" || a.type === "sell" ? "−" : "+"}{a.amount} {a.type === "add" || a.type === "sell" ? WSK_TEXT : a.asset}</b><small className={a.status === "pending" ? "pend" : ""}>{a.status === "pending" ? "Pending" : "Confirmed"}</small></div>
                   </a>
                 ))}
               </div>
@@ -410,6 +416,7 @@ function Dashboard({ mnemonic, onLock, onReset }) {
 
       <nav className="tabbar" aria-label="Main">
         <button className={tab === "home" ? "on" : ""} onClick={() => setTab("home")}>{Icon.home}<span>Home</span></button>
+        <button className={tab === "launch" ? "on" : ""} onClick={() => setTab("launch")}>{Icon.launch}<span>Launch</span></button>
         <button className={tab === "activity" ? "on" : ""} onClick={() => setTab("activity")}>{Icon.history}<span>Activity</span></button>
         <button className={tab === "settings" ? "on" : ""} onClick={() => setTab("settings")}>{Icon.gear}<span>Settings</span></button>
       </nav>
@@ -417,6 +424,7 @@ function Dashboard({ mnemonic, onLock, onReset }) {
       {modal === "receive" && <Receive address={wallet.address} onClose={() => setModal(null)} />}
       {modal === "send" && <Send wallet={wallet} balance={balance ?? "0"} holdings={holdings} fee={fee} onClose={() => setModal(null)} onSent={load} />}
       {modal === "secret" && <Secret onClose={() => setModal(null)} />}
+      {modal === "sell" && <Sell wallet={wallet} balance={balance ?? "0"} fee={fee} onClose={() => setModal(null)} onDone={load} />}
       {modal === "add" && <AddWsk address={wallet.address} onClose={() => setModal(null)} onCredited={load} />}
     </div>
   );
