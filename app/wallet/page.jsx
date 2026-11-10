@@ -326,7 +326,7 @@ function Dashboard({ mnemonic, onLock, onReset }) {
               <section className="wcard" ref={card}>
                 <div className="wcard-top">
                   <span className="lbl">Balance</span>
-                  <span className={online ? "pill on" : "pill"}><i />{online ? "Intertrain mainnet" : "Offline"}</span>
+                  <span className={online ? "pill on" : "pill"}><i />{online ? "Intertrain" : "Offline"}</span>
                 </div>
                 <div className="bal"><span>{whole}</span>{frac && <span className="dec">.{frac}</span>}<Wsk /></div>
                 <div className="wcard-foot">
@@ -396,7 +396,7 @@ function Dashboard({ mnemonic, onLock, onReset }) {
               <a className="row" href={EXPLORER} target="_blank" rel="noreferrer"><span className="ico">{Icon.out}</span><div><b>Block explorer</b><small>explorer.intertrain.online</small></div>{Icon.chev}</a>
             </div>
             <div className="list">
-              <div className="row static"><div><b>Network</b><small>Intertrain mainnet · intertrain-1</small></div></div>
+              <div className="row static"><div><b>Network</b><small>Intertrain</small></div></div>
               <div className="row static"><div><b>Your address</b><small className="mono">{wallet.address}</small></div></div>
               <div className="row static"><div><b>About <Wsk /></b><small><Wsk /> is the new name for WSK, the asset of Intertrain.</small></div></div>
             </div>
