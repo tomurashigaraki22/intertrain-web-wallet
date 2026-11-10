@@ -1,4 +1,5 @@
 import Image from "next/image";
+import LiveStats from "./LiveStats";
 
 const Arrow = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -71,6 +72,8 @@ export default function Home() {
           </div>
         </section>
 
+        <LiveStats />
+
         <div className="marquee" aria-label="Protocol facts">
           <div>{[...facts, ...facts].map((c, i) => <span key={i}>{c}</span>)}</div>
         </div>
@@ -110,7 +113,7 @@ export default function Home() {
               <a className="link" href="https://explorer.intertrain.online">Open explorer <Arrow /></a>
             </article>
           </div>
-          <p className="note">Supply starts at zero. WSK is minted only against bridged USDC, and the USDC bridge is next.</p>
+          <p className="note">WSK is minted against bridged USDC at a fixed 1 USDC = 1 WSK. The USDC bridge is live.</p>
         </section>
 
         <section className="final">
