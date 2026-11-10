@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Intertrain Wallet — Every chain, one wallet",
-  description: "Self-custody wallet to hold, swap and bridge across chains. Your keys never leave your device.",
+  title: "Intertrain Wallet — The wallet for Intertrain",
+  description: "Self-custody wallet for Intertrain. Send WSK, manage tokens and sign on your own device.",
   icons: { icon: "/favicon.png" },
 };
 

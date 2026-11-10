@@ -4,7 +4,7 @@ const Arrow = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 
-const chains = ["Intertrain", "Solana", "Ethereum", "Base", "Arbitrum", "Polygon", "BNB Chain", "Optimism"];
+const facts = ["Ed25519 signing", "Two-thirds quorum finality", "One wsk1… address", "Native token standard", "BIP-39 recovery", "Keys stay in your browser", "Mainnet intertrain-1"];
 
 function Spark({ up = true }) {
   return (
@@ -32,7 +32,7 @@ export default function Home() {
       <header className="nav">
         <a className="brand" href="#top"><Image src="/logo.png" alt="" width={28} height={26} />Intertrain</a>
         <nav>
-          <a href="#swap">Swap</a><a href="#bridge">Bridge</a><a href="#custody">Security</a>
+          <a href="#send">Wallet</a><a href="#tokens">Tokens</a><a href="#custody">Security</a>
         </nav>
         <a className="btn sm" href="/wallet">Open wallet</a>
       </header>
@@ -40,89 +40,89 @@ export default function Home() {
       <main id="top">
         <section className="hero">
           <div className="glow" />
-          <p className="tag"><span />Mainnet live</p>
-          <h1>Every chain.<br /><i>One wallet.</i></h1>
-          <p className="lead">Hold, swap and bridge across networks without leaving a single screen. Self-custody, in your browser, in under a minute.</p>
+          <p className="tag"><span />Mainnet intertrain-1 is live</p>
+          <h1>The wallet<br />for <i>Intertrain.</i></h1>
+          <p className="lead">Send WSK, manage your tokens and sign everything on your own device. One address holds every asset, and finality is a fact, not a wait.</p>
           <div className="cta">
             <a className="btn" href="/wallet">Create wallet <Arrow /></a>
             <a className="btn ghost" href="/wallet#import">Import existing</a>
           </div>
 
           <div className="device">
-            <div className="dtop"><span /><span /><span /><em>wallet.intertrain</em></div>
+            <div className="dtop"><span /><span /><span /><em>wallet · sample data</em></div>
             <div className="dbody">
               <div className="left">
-                <small>Portfolio</small>
-                <div className="big">$12,480.<span>32</span></div>
-                <p className="up">+ $286.10 · 2.3% today</p>
+                <small>Balance</small>
+                <div className="big">1,250.<span>00 WSK</span></div>
+                <p className="up">Finalized · block committed</p>
                 <Spark />
                 <div className="acts">
-                  {["Send", "Receive", "Swap", "Bridge"].map((a) => <button key={a} tabIndex={-1}>{a}</button>)}
+                  {["Send", "Receive", "Tokens", "Activity"].map((a) => <button key={a} tabIndex={-1}>{a}</button>)}
                 </div>
               </div>
               <div className="right">
-                <small>Assets</small>
-                <Row c="linear-gradient(135deg,#f7d35a,#e0a416)" name="Intertrain" amt="4,210 ITT" usd="$6,315" up="3.1%" />
-                <Row c="#2775ca" name="USDC" amt="3,400.00" usd="$3,400" />
-                <Row c="linear-gradient(135deg,#9945ff,#19fb9b)" name="Solana" amt="18.4 SOL" usd="$2,019" up="1.2%" />
-                <Row c="#627eea" name="Ethereum" amt="0.24 ETH" usd="$746" up="0.8%" />
+                <small>Your wsk1… address holds</small>
+                <Row c="linear-gradient(135deg,#f7d35a,#e0a416)" name="WSK" amt="Native asset" usd="1,250.00" />
+                <Row c="#3a3321" name="Sample token A" amt="Custom token" usd="5,000" />
+                <Row c="#2d2818" name="Sample token B" amt="Custom token" usd="320" />
+                <Row c="#1f1b10" name="Wrapped assets" amt="When bridges go live" usd="—" />
               </div>
             </div>
           </div>
         </section>
 
-        <div className="marquee" aria-label="Supported chains">
-          <div>{[...chains, ...chains].map((c, i) => <span key={i}>{c}</span>)}</div>
+        <div className="marquee" aria-label="Protocol facts">
+          <div>{[...facts, ...facts].map((c, i) => <span key={i}>{c}</span>)}</div>
         </div>
 
         <section className="bento">
-          <h2>Built to move value,<br />not just hold it.</h2>
+          <h2>Built for the chain<br />it was made for.</h2>
 
           <div className="grid">
-            <article id="swap" className="tile wide">
-              <h3>Swap at a glance</h3>
-              <p>Pick two assets, see the rate and fee, confirm. That is the whole flow.</p>
+            <article id="send" className="tile wide">
+              <h3>Send WSK</h3>
+              <p>WSK is the settlement and fee asset. Enter an address and an amount, check the fee, and sign locally.</p>
               <div className="swap">
-                <div className="leg"><small>You pay</small><b>250 <em>USDC</em></b></div>
+                <div className="leg"><small>To</small><b>wsk1q8…4tmz</b></div>
                 <div className="flip"><Arrow /></div>
-                <div className="leg"><small>You get</small><b>1.62 <em>SOL</em></b></div>
-                <div className="meta"><span>Rate 1 SOL = 154.3 USDC</span><span>Fee $0.04</span></div>
+                <div className="leg"><small>Amount</small><b>25.00 <em>WSK</em></b></div>
+                <div className="meta"><span>Signed on your device</span><span>Nonce-ordered</span></div>
               </div>
             </article>
 
-            <article id="bridge" className="tile">
-              <h3>Bridge across chains</h3>
-              <p>One flow, live status end to end.</p>
-              <svg viewBox="0 0 260 90" className="route" aria-hidden>
-                <circle cx="30" cy="45" r="16" fill="#2775ca" /><circle cx="230" cy="45" r="16" fill="#f5c842" />
-                <path d="M46 45 H214" stroke="#f5c842" strokeWidth="2" strokeDasharray="5 6" />
-                <circle cx="130" cy="45" r="7" fill="#f5c842"><animate attributeName="cx" values="60;200;60" dur="4s" repeatCount="indefinite" /></circle>
-              </svg>
+            <article id="tokens" className="tile">
+              <h3>One address, every asset</h3>
+              <p>Native WSK, custom tokens and wrapped assets all live under a single address. No juggling wallets.</p>
+              <div className="words" style={{gridTemplateColumns:"1fr"}}>
+                <span><i>WSK</i>native</span><span><i>TOKEN</i>custom</span><span><i>wUSDC</i>wrapped</span>
+              </div>
             </article>
 
             <article id="custody" className="tile">
-              <h3>You hold the keys</h3>
-              <p>Your recovery phrase is encrypted on your device. We never see it, and nobody can recover it for you.</p>
+              <h3>Keys never leave the browser</h3>
+              <p>Recovery material lives in an encrypted, browser-local vault. The node only ever sees a finished signature.</p>
               <div className="words">{["orbit", "amber", "linen", "tiger", "ocean", "plume"].map((w, i) => <span key={w}><i>{i + 1}</i>{w}</span>)}</div>
             </article>
 
             <article className="tile wide dark">
-              <h3>Fully transparent</h3>
-              <p>Every transaction is verifiable on the public explorer. See exactly what you signed and where it went.</p>
+              <h3>Finality you can point at</h3>
+              <p>Validators sign votes, and a two-thirds quorum finalises each block. Every transaction is verifiable on the public explorer.</p>
               <a className="link" href="https://explorer.intertrain.online">Open explorer <Arrow /></a>
             </article>
           </div>
+          <p className="note">Supply starts at zero. WSK is minted only against bridged USDC, and the USDC bridge is next.</p>
         </section>
 
         <section className="final">
           <Image src="/logo.png" alt="" width={64} height={59} />
-          <h2>Make your first move.</h2>
+          <h2>Open your Intertrain wallet.</h2>
           <a className="btn" href="/wallet">Create wallet <Arrow /></a>
         </section>
       </main>
 
       <footer>
         <span>© 2026 Intertrain Wallet</span>
+        <a href="https://intertrain.online">intertrain.online</a>
         <span>Never share your recovery phrase.</span>
       </footer>
     </>

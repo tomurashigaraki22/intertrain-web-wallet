@@ -72,3 +72,4 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;paddin
   .hero{padding-top:130px}
   .swap{grid-template-columns:1fr}.flip{margin:0 auto;transform:rotate(90deg)}
 }
+.note{margin-top:22px;color:var(--mute);font-size:14px;text-align:center}
