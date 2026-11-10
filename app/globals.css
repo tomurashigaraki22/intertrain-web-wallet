@@ -177,3 +177,6 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;paddin
 .coin3d img{position:absolute;inset:0;width:100%;height:100%;user-select:none;pointer-events:none}
 .floor{position:absolute;left:50%;bottom:6px;width:240px;height:34px;margin-left:-120px;border-radius:50%;background:radial-gradient(ellipse at center,#000 0,#0000 70%);opacity:.8}
 @media(prefers-reduced-motion:reduce){.coin3d{will-change:auto}}
+
+.bt{display:flex;flex-direction:column;line-height:1.05}
+.bt small{font:500 10px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:3px}

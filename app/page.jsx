@@ -35,7 +35,7 @@ export default function Home() {
   return (
     <>
       <header className="nav">
-        <a className="brand" href="#top"><Image src="/logo.png" alt="" width={28} height={26} />Intertrain</a>
+        <a className="brand" href="#top"><Image src="/logo.png" alt="" width={28} height={26} /><span className="bt">Intertrain<small>by WorldStreet</small></span></a>
         <nav>
           <a href="#send">Wallet</a><a href="#tokens">Tokens</a><a href="#custody">Security</a>
         </nav>
@@ -67,7 +67,7 @@ export default function Home() {
       </main>
 
       <footer>
-        <span>© 2026 Intertrain Wallet</span>
+        <span>© 2026 Intertrain Wallet · by WorldStreet</span>
         <a href="https://intertrain.online">intertrain.online</a>
         <span>Never share your recovery phrase.</span>
       </footer>

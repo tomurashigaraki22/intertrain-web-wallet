@@ -13,7 +13,7 @@ function Qr({ text }) {
 }
 
 function Brand() {
-  return <a className="wbrand" href="/"><Image src="/logo.png" alt="" width={26} height={24} />Intertrain</a>;
+  return <a className="wbrand" href="/"><Image src="/logo.png" alt="" width={26} height={24} /><span className="bt">Intertrain<small>by WorldStreet</small></span></a>;
 }
 
 /* ---------- onboarding ---------- */
