@@ -140,3 +140,13 @@ input[type=range]{padding:0;height:28px;background:none;border:0;accent-color:va
 .pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding-top:12px;border-top:1px solid var(--line)}
 .pv-grid small{display:block;font:11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.pv-grid b{font-size:16px;letter-spacing:-.01em;word-break:break-word}
 .pv-note{font-size:12px;color:var(--mute);line-height:1.5}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{background:none;border:0;color:var(--mute);padding:10px;border-radius:10px;font:600 14px "Space Grotesk",sans-serif;cursor:pointer}
+.seg button.on{background:var(--surface2);color:var(--gold)}
+.tcoin{border-radius:50%;object-fit:cover;flex:none;background:#2d2818}
+.tcoin.fallback{display:grid;place-items:center;font:600 13px "JetBrains Mono",monospace;color:var(--gold);border:1px solid var(--line2)}
+.iconpick{display:flex;align-items:center;gap:14px}
+.iconpick>div{display:flex;flex-direction:column;gap:2px;align-items:flex-start}.iconpick b{font-size:15px}.iconpick small{font-size:12px}
+.iconbox{width:72px;height:72px;border-radius:50%;border:1.5px dashed #5a4c20;background:var(--surface);color:var(--gold);font-size:28px;display:grid;place-items:center;cursor:pointer;overflow:hidden;padding:0;flex:none}
+.iconbox img{width:100%;height:100%;object-fit:cover}

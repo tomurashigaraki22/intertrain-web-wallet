@@ -8,6 +8,7 @@ import Sell from "./Sell";
 import Launch from "./Launch";
 import { Wsk, WSK_TEXT } from "@/lib/symbol";
 import { addActivity, getActivity } from "@/lib/activity";
+import { iconUrl } from "@/lib/launch";
 import { client, Wallet, fromBase, toBase, tryNormalize, generate, fromMnemonic, isValidMnemonic, seal, unseal, vaultStore, short, fmt, EXPLORER, FEE_FALLBACK } from "@/lib/chain";
 
 const tick = () => new Promise((r) => setTimeout(r, 30)); // let the UI paint before heavy KDF work
@@ -286,12 +287,14 @@ function Dashboard({ mnemonic, onLock, onReset }) {
   const [modal, setModal] = useState(null);
   const [copied, setCopied] = useState(false);
   const [activity, setActivity] = useState([]);
+  const [icons, setIcons] = useState({});
   const card = useRef(null);
 
   const load = useCallback(async () => {
     try {
       const [bal, hold, info] = await Promise.all([wallet.balance(), wallet.holdings(), client.chainInfo()]);
-      setBalance(bal); setHoldings(hold.filter((h) => h.symbol !== "WSK"));
+      client.tokens().then((ts) => setIcons(Object.fromEntries(ts.map((t) => [t.token_id, iconUrl(t.metadata_uri)])))).catch(() => {});
+      setBalance(bal); setHoldings(hold.filter((h) => h.symbol !== "WSK" && !h.key.startsWith("pool:")));
       setChain((c) => ({ ...(c || {}), latest: info.latest_height, finalized: info.finalized_height }));
       if (info.fee_minimum) setFee(BigInt(info.fee_minimum));
       setOnline(true);
@@ -351,7 +354,7 @@ function Dashboard({ mnemonic, onLock, onReset }) {
               <div className="list">
                 <div className="row"><span className="coin gold" /><div><b><Wsk /></b><small>WorldStreet Kash</small></div><div className="r"><b>{balance === null ? "—" : fmt(balance)}</b></div></div>
                 {holdings.map((h) => (
-                  <div className="row" key={h.key}><span className="coin" /><div><b>{h.symbol}</b><small>Token on Intertrain</small></div><div className="r"><b>{fmt(h.amount)}</b></div></div>
+                  <div className="row" key={h.key}>{icons[h.tokenId] ? <img className="tcoin" src={icons[h.tokenId]} alt="" width={44} height={44} /> : <span className="coin" />}<div><b>{h.symbol}</b><small>Token on Intertrain</small></div><div className="r"><b>{fmt(h.amount)}</b></div></div>
                 ))}
               </div>
               {!holdings.length && <p className="hint">Tokens sent to you will appear here.</p>}
@@ -371,7 +374,7 @@ function Dashboard({ mnemonic, onLock, onReset }) {
           </>
         )}
 
-        {tab === "launch" && <Launch balance={balance ?? "0"} />}
+        {tab === "launch" && <Launch wallet={wallet} balance={balance ?? "0"} holdings={holdings} onDone={load} />}
 
         {tab === "activity" && (
           <>
