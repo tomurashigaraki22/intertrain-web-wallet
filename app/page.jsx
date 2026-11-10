@@ -43,7 +43,7 @@ export default function Home() {
         <section className="hero">
           <div className="hero-copy">
           <p className="tag"><span />Mainnet intertrain-1 is live</p>
-          <h1>The wallet<br />for <i>Intertrain.</i></h1>
+          <h1>The wallet for<br /><i>Intertrain.</i></h1>
           <p className="lead">Send WSK, manage your tokens and sign everything on your own device. One address holds every asset, and finality is a fact, not a wait.</p>
           <div className="cta">
             <a className="btn" href="/wallet">Create wallet <Arrow /></a>
