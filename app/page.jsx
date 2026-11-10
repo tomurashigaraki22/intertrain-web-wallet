@@ -1,6 +1,7 @@
 import Image from "next/image";
 import LiveStats from "./LiveStats";
 import Scene from "./Scene";
+import TransferStory from "./TransferStory";
 
 const Arrow = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -59,6 +60,8 @@ export default function Home() {
         <div className="marquee" aria-label="Protocol facts">
           <div>{[...facts, ...facts].map((c, i) => <span key={i}>{c}</span>)}</div>
         </div>
+
+        <TransferStory />
 
         <section className="bento">
           <h2>Built for the chain<br />it was made for.</h2>
