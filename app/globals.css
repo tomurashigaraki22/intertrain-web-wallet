@@ -166,3 +166,14 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;paddin
 .l-usdc{background:#e9e2cf;border-color:#fff}.l-usdc b,.l-usdc code,.l-usdc span{color:#2b2514}
 @media(max-width:900px){.astack{grid-template-columns:1fr;min-height:0;padding:80px 24px}.astack-stage{height:460px;transform:scale(.8)}}
 @media(prefers-reduced-motion:reduce){.plate3,.iso{transition:none}}
+
+/* closing: the mark, struck solid */
+.minted{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;padding:90px 24px 130px}
+.minted h2{font-size:clamp(38px,5.4vw,74px);max-width:760px}
+.minted .lead{color:var(--mute);font-size:18px}
+.minted .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.mint-stage{position:relative;width:320px;height:330px;perspective:1100px;margin-bottom:10px}
+.coin3d{position:absolute;left:50%;top:50%;width:240px;height:221px;margin:-110px 0 0 -120px;transform-style:preserve-3d;will-change:transform}
+.coin3d img{position:absolute;inset:0;width:100%;height:100%;user-select:none;pointer-events:none}
+.floor{position:absolute;left:50%;bottom:6px;width:240px;height:34px;margin-left:-120px;border-radius:50%;background:radial-gradient(ellipse at center,#000 0,#0000 70%);opacity:.8}
+@media(prefers-reduced-motion:reduce){.coin3d{will-change:auto}}

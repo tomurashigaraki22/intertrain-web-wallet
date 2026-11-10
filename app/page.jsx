@@ -3,6 +3,7 @@ import LiveStats from "./LiveStats";
 import Scene from "./Scene";
 import TransferStory from "./TransferStory";
 import AddressStack from "./AddressStack";
+import MintedMark from "./MintedMark";
 
 const Arrow = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -62,11 +63,7 @@ export default function Home() {
 
         <AddressStack />
 
-        <section className="final">
-          <Image src="/logo.png" alt="" width={64} height={59} />
-          <h2>Open your Intertrain wallet.</h2>
-          <a className="btn" href="/wallet">Create wallet <Arrow /></a>
-        </section>
+        <MintedMark />
       </main>
 
       <footer>
