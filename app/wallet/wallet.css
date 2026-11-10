@@ -54,3 +54,4 @@ textarea{resize:none;font-family:"JetBrains Mono",monospace;font-size:14px}
 .addr{font:12px "JetBrains Mono",monospace;word-break:break-all;text-align:center;color:var(--mute)}
 .amt{display:flex;gap:8px}.amt button{background:var(--bg);border:1px solid var(--line);color:var(--gold);border-radius:14px;padding:0 16px;font:600 14px "Space Grotesk";cursor:pointer}
 .ok{width:64px;height:64px;border-radius:50%;background:var(--up);color:#06281a;font-size:32px;display:grid;place-items:center;margin:6px auto}
+.coin.gold{background:#1d1709 url(/wsk.png) center/62% no-repeat;border:1px solid #3a3115}

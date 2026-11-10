@@ -1,5 +1,6 @@
 import Image from "next/image";
 import LiveStats from "./LiveStats";
+import Scene from "./Scene";
 
 const Arrow = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -40,7 +41,7 @@ export default function Home() {
 
       <main id="top">
         <section className="hero">
-          <div className="glow" />
+          <div className="hero-copy">
           <p className="tag"><span />Mainnet intertrain-1 is live</p>
           <h1>The wallet<br />for <i>Intertrain.</i></h1>
           <p className="lead">Send WSK, manage your tokens and sign everything on your own device. One address holds every asset, and finality is a fact, not a wait.</p>
@@ -48,28 +49,9 @@ export default function Home() {
             <a className="btn" href="/wallet">Create wallet <Arrow /></a>
             <a className="btn ghost" href="/wallet#import">Import existing</a>
           </div>
-
-          <div className="device">
-            <div className="dtop"><span /><span /><span /><em>wallet · sample data</em></div>
-            <div className="dbody">
-              <div className="left">
-                <small>Balance</small>
-                <div className="big">1,250.<span>00 WSK</span></div>
-                <p className="up">Finalized · block committed</p>
-                <Spark />
-                <div className="acts">
-                  {["Send", "Receive", "Tokens", "Activity"].map((a) => <button key={a} tabIndex={-1}>{a}</button>)}
-                </div>
-              </div>
-              <div className="right">
-                <small>Your wsk1… address holds</small>
-                <Row c="linear-gradient(135deg,#f7d35a,#e0a416)" name="WSK" amt="Native asset" usd="1,250.00" />
-                <Row c="#3a3321" name="Sample token A" amt="Custom token" usd="5,000" />
-                <Row c="#2d2818" name="Sample token B" amt="Custom token" usd="320" />
-                <Row c="#1f1b10" name="Wrapped assets" amt="When bridges go live" usd="—" />
-              </div>
-            </div>
           </div>
+          <Scene />
+
         </section>
 
         <LiveStats />
