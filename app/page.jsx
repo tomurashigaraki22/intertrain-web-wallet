@@ -2,6 +2,7 @@ import Image from "next/image";
 import LiveStats from "./LiveStats";
 import Scene from "./Scene";
 import TransferStory from "./TransferStory";
+import AddressStack from "./AddressStack";
 
 const Arrow = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -57,49 +58,9 @@ export default function Home() {
 
         <LiveStats />
 
-        <div className="marquee" aria-label="Protocol facts">
-          <div>{[...facts, ...facts].map((c, i) => <span key={i}>{c}</span>)}</div>
-        </div>
-
         <TransferStory />
 
-        <section className="bento">
-          <h2>Built for the chain<br />it was made for.</h2>
-
-          <div className="grid">
-            <article id="send" className="tile wide">
-              <h3>Send WSK</h3>
-              <p>WSK is the settlement and fee asset. Enter an address and an amount, check the fee, and sign locally.</p>
-              <div className="swap">
-                <div className="leg"><small>To</small><b>wsk1q8…4tmz</b></div>
-                <div className="flip"><Arrow /></div>
-                <div className="leg"><small>Amount</small><b>25.00 <em>WSK</em></b></div>
-                <div className="meta"><span>Signed on your device</span><span>Nonce-ordered</span></div>
-              </div>
-            </article>
-
-            <article id="tokens" className="tile">
-              <h3>One address, every asset</h3>
-              <p>Native WSK, custom tokens and wrapped assets all live under a single address. No juggling wallets.</p>
-              <div className="words" style={{gridTemplateColumns:"1fr"}}>
-                <span><i>WSK</i>native</span><span><i>TOKEN</i>custom</span><span><i>wUSDC</i>wrapped</span>
-              </div>
-            </article>
-
-            <article id="custody" className="tile">
-              <h3>Keys never leave the browser</h3>
-              <p>Recovery material lives in an encrypted, browser-local vault. The node only ever sees a finished signature.</p>
-              <div className="words">{["orbit", "amber", "linen", "tiger", "ocean", "plume"].map((w, i) => <span key={w}><i>{i + 1}</i>{w}</span>)}</div>
-            </article>
-
-            <article className="tile wide dark">
-              <h3>Finality you can point at</h3>
-              <p>Validators sign votes, and a two-thirds quorum finalises each block. Every transaction is verifiable on the public explorer.</p>
-              <a className="link" href="https://explorer.intertrain.online">Open explorer <Arrow /></a>
-            </article>
-          </div>
-          <p className="note">WSK is minted against bridged USDC at a fixed 1 USDC = 1 WSK. The USDC bridge is live.</p>
-        </section>
+        <AddressStack />
 
         <section className="final">
           <Image src="/logo.png" alt="" width={64} height={59} />

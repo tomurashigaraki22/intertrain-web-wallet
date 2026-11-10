@@ -145,3 +145,24 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;paddin
   .story-copy h2{margin-bottom:12px}.story-copy li{padding:8px 0 8px 14px}.story-copy li p{display:none}
   .story-stage{height:380px;transform:scale(.78);transform-origin:50% 0}
 }
+
+/* exploded address stack */
+.astack{max-width:1180px;margin:0 auto;padding:120px 24px;display:grid;grid-template-columns:.9fr 1.1fr;gap:30px;align-items:center;min-height:100svh}
+.astack-copy h2{font-size:clamp(38px,5vw,68px);margin:14px 0 22px}
+.astack-copy .lead{color:var(--mute);font-size:17px;margin-bottom:28px;max-width:500px}
+.astack-copy code{font:15px "JetBrains Mono",monospace;color:var(--gold)}
+.facts{list-style:none;display:flex;flex-direction:column;gap:18px}
+.facts li{border-left:2px solid #6b5a25;padding-left:16px}.facts b{display:block;font-size:17px}.facts span{color:var(--mute);font-size:14px}
+.astack-stage{height:620px;perspective:1600px;display:grid;place-items:center}
+.iso{position:relative;width:340px;height:210px;transform-style:preserve-3d;transition:transform .25s ease-out}
+.axis{position:absolute;left:50%;top:50%;width:2px;margin-left:-1px;background:var(--gold);transform-origin:bottom;transform:translateZ(0) rotateX(-90deg);transform-style:flat;opacity:.7}
+.plate3{position:absolute;inset:0;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border:1.5px solid #cfc19a66;background:#14110acc;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s;cursor:default;box-shadow:0 30px 40px -24px #000a}
+.plate3 b{font-size:22px;letter-spacing:-.02em}.plate3 code{font:12px "JetBrains Mono",monospace;color:var(--mute)}.plate3 span{font-size:12px;color:var(--mute)}
+.plate3 img{position:absolute;right:20px;top:18px;width:62px;mix-blend-mode:multiply}
+.plate3.hot{border-color:var(--gold)}
+.l-addr{background:#0d0b06d9}.l-addr b{color:var(--gold)}
+.l-wsk{background:linear-gradient(150deg,#f6c334,#d69a0b);border-color:#ffe08a}.l-wsk b,.l-wsk code,.l-wsk span{color:#2b1f02}
+.l-tok{background:#2a2414}
+.l-usdc{background:#e9e2cf;border-color:#fff}.l-usdc b,.l-usdc code,.l-usdc span{color:#2b2514}
+@media(max-width:900px){.astack{grid-template-columns:1fr;min-height:0;padding:80px 24px}.astack-stage{height:460px;transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){.plate3,.iso{transition:none}}
