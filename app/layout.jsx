@@ -1,11 +1,13 @@
 import "./globals.css";
-import { Wsk, WSK_TEXT } from "@/lib/symbol";
+import { WSK_TEXT } from "@/lib/symbol";
 
 export const metadata = {
-  title: "Intertrain Wallet — The wallet for Intertrain",
-  description: `Self-custody wallet for Intertrain. Send ${WSK_TEXT}, manage tokens and sign on your own device.`,
+  title: "Intertrain Wallet",
+  description: `Get and hold ${WSK_TEXT} on Intertrain. A self-custody wallet: your keys never leave your device.`,
   icons: { icon: "/favicon.png" },
 };
+
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#090806" };
 
 export default function RootLayout({ children }) {
   return (

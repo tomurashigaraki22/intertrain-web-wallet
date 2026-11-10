@@ -20,6 +20,47 @@ function Brand() {
 }
 
 /* ---------- onboarding ---------- */
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+
+/* The mark, struck as a solid: stacked copies of the artwork give it real thickness, so the
+   edge catches light as it turns. It settles into place once, then only follows the pointer. */
+function Coin({ size = 220 }) {
+  const [rot, setRot] = useState({ y: -72, x: 10 });
+  const lean = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0, t0 = performance.now(), settled = reduce;
+    const base = () => {
+      const t = clamp01((performance.now() - t0) / 1500), e = 1 - Math.pow(1 - t, 3);
+      if (t >= 1) settled = true;
+      return settled ? -18 : -72 + 54 * e;
+    };
+    const tick = () => {
+      setRot({ y: base() + lean.current.x * 18, x: 10 - lean.current.y * 10 });
+      if (!settled || lean.current.x || lean.current.y) raf = requestAnimationFrame(tick); else raf = 0;
+    };
+    const move = (e) => { lean.current = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 }; if (!raf) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    addEventListener("pointermove", move);
+    return () => { removeEventListener("pointermove", move); cancelAnimationFrame(raf); };
+  }, []);
+  const L = 22;
+  return (
+    <div className="coin3d-wrap" style={{ width: size, height: size * 1.05 }} aria-hidden>
+      <div className="coin3d" style={{ width: size, height: size * 0.92, transform: `rotateX(${rot.x}deg) rotateY(${rot.y}deg)` }}>
+        {Array.from({ length: L }, (_, i) => (
+          <img key={i} src="/logo.png" alt="" draggable={false} style={{ transform: `translateZ(${(i - L / 2) * (size / 150)}px)`, filter: `brightness(${0.3 + 0.7 * (i / (L - 1))}) saturate(${0.7 + 0.5 * (i / (L - 1))})` }} />
+        ))}
+      </div>
+      <i className="coin-floor" />
+    </div>
+  );
+}
+
+function Steps({ n, of }) {
+  return <div className="steps" aria-label={`Step ${n} of ${of}`}>{Array.from({ length: of }, (_, i) => <i key={i} className={i < n ? "on" : ""} />)}</div>;
+}
+
 function Welcome({ onDone }) {
   const [mode, setMode] = useState("start"); // start | create | backup | import
   const [phrase, setPhrase] = useState("");
@@ -34,6 +75,7 @@ function Welcome({ onDone }) {
     try { vaultStore.set(seal({ mnemonic }, pw)); onDone(mnemonic); }
     catch (e) { setErr(e.message); setBusy(false); }
   };
+  const back = () => { setErr(""); setMode(mode === "backup" ? "create" : "start"); };
 
   const pwFields = (
     <>
@@ -43,47 +85,57 @@ function Welcome({ onDone }) {
   );
 
   if (mode === "start") return (
-    <div className="panel">
-      <h1>Your Intertrain wallet</h1>
-      <p className="muted">Keys are created and stored only in this browser. Nothing is sent to a server.</p>
-      <button className="btn" onClick={() => { const g = generate(); setPhrase(g.mnemonic); setMode("create"); }}>Create new wallet</button>
-      <button className="btn ghost" onClick={() => setMode("import")}>I have a recovery phrase</button>
-    </div>
-  );
-
-  if (mode === "create") return (
-    <div className="panel">
-      <h1>Back up your phrase</h1>
-      <p className="muted">Write these 24 words down, in order. Anyone with them controls your funds, and nobody can recover them for you.</p>
-      <div className="words">{phrase.split(" ").map((w, i) => <span key={i}><i>{i + 1}</i>{w}</span>)}</div>
-      <label className="check"><input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />I wrote it down and stored it somewhere safe</label>
-      <button className="btn" disabled={!saved} onClick={() => setMode("backup")}>Continue</button>
-    </div>
-  );
-
-  if (mode === "backup") return (
-    <div className="panel">
-      <h1>Set a password</h1>
-      <p className="muted">It encrypts your wallet on this device. You'll enter it to unlock.</p>
-      {pwFields}
-      {err && <p className="err">{err}</p>}
-      <button className="btn" disabled={busy} onClick={() => finish(phrase)}>{busy ? "Securing…" : "Create wallet"}</button>
+    <div className="onb">
+      <Brand />
+      <Coin />
+      <div className="onb-copy">
+        <p className="eyebrow">Intertrain Wallet</p>
+        <h1>Get your <Wsk /></h1>
+        <p className="sub"><Wsk /> is the new name for WSK. Create a wallet in under a minute. Your keys are made on this device and never leave it.</p>
+      </div>
+      <div className="onb-actions">
+        <button className="btn" onClick={() => { const g = generate(); setPhrase(g.mnemonic); setMode("create"); }}>Create a new wallet</button>
+        <button className="btn ghost" onClick={() => setMode("import")}>I already have a recovery phrase</button>
+      </div>
+      <p className="fine">Self-custody · No account · No email</p>
     </div>
   );
 
   return (
-    <div className="panel">
-      <h1>Import wallet</h1>
-      <p className="muted">Enter your 12 or 24-word recovery phrase. Phrases from the original Intertrain wallet restore the same address.</p>
-      <label>Recovery phrase<textarea rows={3} value={phrase} onChange={(e) => setPhrase(e.target.value)} spellCheck={false} /></label>
-      {pwFields}
-      {err && <p className="err">{err}</p>}
-      <button className="btn" disabled={busy} onClick={() => {
-        const m = phrase.trim().toLowerCase().split(/\s+/).join(" ");
-        if (!isValidMnemonic(m)) return setErr("That recovery phrase isn't valid. Check each word.");
-        finish(m);
-      }}>{busy ? "Securing…" : "Import wallet"}</button>
-      <button className="btn ghost" onClick={() => { setMode("start"); setErr(""); }}>Back</button>
+    <div className="onb step">
+      <header className="stephead"><button className="iconbtn" onClick={back} aria-label="Back">{Icon.back}</button>{mode !== "import" && <Steps n={mode === "create" ? 1 : 2} of={2} />}<span style={{ width: 40 }} /></header>
+      {mode === "create" && (
+        <>
+          <h2 className="steptitle">Write down your recovery phrase</h2>
+          <p className="muted">These 24 words, in order, are the only way to restore your wallet. Anyone who has them controls your <Wsk />. Nobody can recover them for you.</p>
+          <div className="words">{phrase.split(" ").map((w, i) => <span key={i}><i>{i + 1}</i>{w}</span>)}</div>
+          <label className="check"><input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />I wrote it down and stored it somewhere safe</label>
+          <button className="btn" disabled={!saved} onClick={() => setMode("backup")}>Continue</button>
+        </>
+      )}
+      {mode === "backup" && (
+        <>
+          <h2 className="steptitle">Set a password</h2>
+          <p className="muted">It locks your wallet on this device. You'll enter it each time you open the wallet.</p>
+          {pwFields}
+          {err && <p className="err">{err}</p>}
+          <button className="btn" disabled={busy} onClick={() => finish(phrase)}>{busy ? "Securing your wallet…" : "Create wallet"}</button>
+        </>
+      )}
+      {mode === "import" && (
+        <>
+          <h2 className="steptitle">Import your wallet</h2>
+          <p className="muted">Enter your 12 or 24-word recovery phrase. A phrase from the original Intertrain wallet opens the same address.</p>
+          <label>Recovery phrase<textarea rows={3} value={phrase} onChange={(e) => setPhrase(e.target.value)} spellCheck={false} /></label>
+          {pwFields}
+          {err && <p className="err">{err}</p>}
+          <button className="btn" disabled={busy} onClick={() => {
+            const m = phrase.trim().toLowerCase().split(/\s+/).join(" ");
+            if (!isValidMnemonic(m)) return setErr("That recovery phrase isn't valid. Check each word.");
+            finish(m);
+          }}>{busy ? "Securing your wallet…" : "Import wallet"}</button>
+        </>
+      )}
     </div>
   );
 }
@@ -93,16 +145,19 @@ function Unlock({ onUnlock, onReset }) {
   const go = async (e) => {
     e.preventDefault(); setBusy(true); setErr(""); await tick();
     try { onUnlock(unseal(vaultStore.get(), pw).mnemonic); }
-    catch (x) { setErr("Wrong password."); setBusy(false); }
+    catch (x) { setErr("That password isn't right."); setBusy(false); }
   };
   return (
-    <form className="panel" onSubmit={go}>
-      <h1>Welcome back</h1>
-      <p className="muted">Enter your password to unlock this wallet.</p>
-      <label>Password<input type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></label>
-      {err && <p className="err">{err}</p>}
-      <button className="btn" disabled={busy || !pw}>{busy ? "Unlocking…" : "Unlock"}</button>
-      <button type="button" className="link-btn" onClick={onReset}>Forgot password? Start over with a recovery phrase</button>
+    <form className="onb" onSubmit={go}>
+      <Brand />
+      <Coin size={170} />
+      <div className="onb-copy"><h1 className="small">Welcome back</h1><p className="sub">Enter your password to open your wallet.</p></div>
+      <div className="onb-actions">
+        <label>Password<input type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></label>
+        {err && <p className="err">{err}</p>}
+        <button className="btn" disabled={busy || !pw}>{busy ? "Unlocking…" : "Unlock"}</button>
+        <button type="button" className="link-btn" onClick={onReset}>Forgot password? Start over with a recovery phrase</button>
+      </div>
     </form>
   );
 }
@@ -124,7 +179,7 @@ function Receive({ address, onClose }) {
   return (
     <Modal title="Receive" onClose={onClose}>
       <Qr text={address} />
-      <p className="addr">{address}</p>
+      <p className="addr-text">{address}</p>
       <button className="btn" onClick={() => { navigator.clipboard?.writeText(address); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? "Copied ✓" : "Copy address"}</button>
       <p className="muted small">Only send assets on the Intertrain network to this address.</p>
     </Modal>
@@ -198,6 +253,7 @@ const Icon = {
   send: <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>,
   receive: <svg viewBox="0 0 24 24"><path d="M17 7 7 17M15 17H7V9" /></svg>,
   add: <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>,
+  explore: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></svg>,
   history: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></svg>,
   home: <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" /></svg>,
   gear: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /></svg>,
@@ -206,6 +262,9 @@ const Icon = {
   out: <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>,
   trash: <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>,
   chev: <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>,
+  back: <svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></svg>,
+  copy: <svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2" /><path d="M5 15V6a1 1 0 0 1 1-1h9" /></svg>,
+  check: <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>,
 };
 
 const when = (t) => new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -218,26 +277,40 @@ function Dashboard({ mnemonic, onLock, onReset }) {
   const [balance, setBalance] = useState(null);
   const [holdings, setHoldings] = useState([]);
   const [fee, setFee] = useState(FEE_FALLBACK);
-  const [height, setHeight] = useState(null);
+  const [chain, setChain] = useState(null); // { latest, finalized, validators }
   const [online, setOnline] = useState(true);
   const [modal, setModal] = useState(null);
   const [copied, setCopied] = useState(false);
   const [activity, setActivity] = useState([]);
+  const card = useRef(null);
 
   const load = useCallback(async () => {
     try {
       const [bal, hold, info] = await Promise.all([wallet.balance(), wallet.holdings(), client.chainInfo()]);
-      setBalance(bal); setHoldings(hold.filter((h) => h.symbol !== "WSK")); setHeight(info.finalized_height ?? info.latest_height);
+      setBalance(bal); setHoldings(hold.filter((h) => h.symbol !== "WSK"));
+      setChain((c) => ({ ...(c || {}), latest: info.latest_height, finalized: info.finalized_height }));
       if (info.fee_minimum) setFee(BigInt(info.fee_minimum));
       setOnline(true);
     } catch { setOnline(false); }
     setActivity(getActivity());
   }, [wallet]);
   useEffect(() => { load(); const t = setInterval(load, 10000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { client.rpc("validator_set").then((v) => setChain((c) => ({ ...(c || {}), validators: v?.validators?.length ?? null }))).catch(() => {}); }, []);
   useEffect(() => { if (!modal) setActivity(getActivity()); }, [modal]);
+
+  // the card tilts a few degrees toward the pointer, and a highlight follows it
+  const tilt = (e) => {
+    const el = card.current; if (!el || e.pointerType === "touch") return;
+    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--ry", `${x * 7}deg`); el.style.setProperty("--rx", `${-y * 6}deg`);
+    el.style.setProperty("--hx", `${(x + 0.5) * 100}%`); el.style.setProperty("--hy", `${(y + 0.5) * 100}%`);
+  };
+  const untilt = () => { const el = card.current; if (!el) return; ["--ry", "--rx"].forEach((k) => el.style.setProperty(k, "0deg")); el.style.setProperty("--hx", "70%"); el.style.setProperty("--hy", "10%"); };
 
   const copy = () => { navigator.clipboard?.writeText(wallet.address); setCopied(true); setTimeout(() => setCopied(false), 1500); };
   const [whole, frac = ""] = balance === null ? ["—"] : fmt(balance).split(".");
+  const quorum = chain?.validators ? Math.floor((chain.validators * 2) / 3) + 1 : null;
+  const behind = chain?.latest && chain?.finalized ? Number(chain.latest) - Number(chain.finalized) : null;
 
   return (
     <div className="app">
@@ -249,32 +322,48 @@ function Dashboard({ mnemonic, onLock, onReset }) {
       <main className="screen">
         {tab === "home" && (
           <>
-            <section className="balance">
-              <small>Total balance</small>
-              <div className="bal"><span>{whole}</span>{frac && <span className="dec">.{frac}</span>}<Wsk /></div>
-              <button className="addrchip" onClick={copy}>{short(wallet.address, 10, 6)}<em>{copied ? "copied" : "copy"}</em></button>
-              <p className="net"><i className={online ? "dot on" : "dot"} />{online ? `Mainnet · block ${height ? Number(height).toLocaleString() : "…"}` : "Can't reach the network"}</p>
-            </section>
+            <div className="cardwrap" onPointerMove={tilt} onPointerLeave={untilt}>
+              <section className="wcard" ref={card}>
+                <div className="wcard-top">
+                  <span className="lbl">Balance</span>
+                  <span className={online ? "pill on" : "pill"}><i />{online ? "Intertrain mainnet" : "Offline"}</span>
+                </div>
+                <div className="bal"><span>{whole}</span>{frac && <span className="dec">.{frac}</span>}<Wsk /></div>
+                <div className="wcard-foot">
+                  <button className="addr" onClick={copy} aria-label="Copy address"><span>{short(wallet.address, 11, 7)}</span><i>{copied ? Icon.check : Icon.copy}</i></button>
+                </div>
+              </section>
+            </div>
 
             <nav className="actions" aria-label="Actions">
               <button onClick={() => setModal("send")}><i>{Icon.send}</i><span>Send</span></button>
               <button onClick={() => setModal("receive")}><i>{Icon.receive}</i><span>Receive</span></button>
-              <button onClick={() => setModal("add")}><i>{Icon.add}</i><span>Add <Wsk /></span></button>
-              <a href={`${EXPLORER}/address/${wallet.address}`} target="_blank" rel="noreferrer"><i>{Icon.history}</i><span>Explorer</span></a>
+              <button className="primary" onClick={() => setModal("add")}><i>{Icon.add}</i><span>Get <Wsk /></span></button>
+              <a href={`${EXPLORER}/address/${wallet.address}`} target="_blank" rel="noreferrer"><i>{Icon.explore}</i><span>Explorer</span></a>
             </nav>
 
-            <h3 className="sect">Your assets</h3>
-            <div className="list">
-              <div className="row"><span className="coin gold" /><div><b><Wsk /></b><small>WorldStreet Kash</small></div><div className="r"><b>{balance === null ? "—" : fmt(balance)}</b><small>Native</small></div></div>
-              {holdings.map((h) => (
-                <div className="row" key={h.key}><span className="coin" /><div><b>{h.symbol}</b><small>Token</small></div><div className="r"><b>{fmt(h.amount)}</b><small>Token</small></div></div>
-              ))}
-            </div>
-            {!holdings.length && <p className="hint">Tokens you receive will show up here.</p>}
+            <section>
+              <div className="sect"><h3>Assets</h3><span>{1 + holdings.length}</span></div>
+              <div className="list">
+                <div className="row"><span className="coin gold" /><div><b><Wsk /></b><small>WorldStreet Kash</small></div><div className="r"><b>{balance === null ? "—" : fmt(balance)}</b></div></div>
+                {holdings.map((h) => (
+                  <div className="row" key={h.key}><span className="coin" /><div><b>{h.symbol}</b><small>Token on Intertrain</small></div><div className="r"><b>{fmt(h.amount)}</b></div></div>
+                ))}
+              </div>
+              {!holdings.length && <p className="hint">Tokens sent to you will appear here.</p>}
+            </section>
 
             <button className="promo" onClick={() => setModal("add")}>
-              <div><b>Get <Wsk /> from USDC</b><small>Bring USDC over from Arbitrum, 1 USDC = 1 <Wsk />, straight to this wallet.</small></div>{Icon.chev}
+              <span className="promo-badge">Arbitrum</span>
+              <div><b>Get <Wsk /> with USDC</b><small>1 USDC = 1 <Wsk />, credited straight to this wallet.</small></div>{Icon.chev}
             </button>
+
+            <section className="chain" aria-label="Network">
+              <div><small>Block</small><b>{chain?.latest ? Number(chain.latest).toLocaleString() : "—"}</b></div>
+              <div><small>Finalized</small><b>{chain?.finalized ? Number(chain.finalized).toLocaleString() : "—"}</b></div>
+              <div><small>Validators</small><b>{chain?.validators ?? "—"}</b></div>
+              <p>{quorum ? `${quorum} of ${chain.validators} validators sign every block` : "Finality by validator quorum"}{behind != null ? ` · ${behind.toLocaleString()} blocks to finality` : ""}</p>
+            </section>
           </>
         )}
 
@@ -285,16 +374,16 @@ function Dashboard({ mnemonic, onLock, onReset }) {
               <div className="list">
                 {activity.map((a) => (
                   <a className="row" key={a.id} href={a.hash ? (a.type === "add" ? `https://arbiscan.io/tx/${a.hash}` : `${EXPLORER}/tx/${a.hash}`) : undefined} target="_blank" rel="noreferrer">
-                    <span className={`ico ${a.type}`}>{a.type === "send" ? Icon.send : Icon.add}</span>
-                    <div><b>{a.type === "send" ? "Sent" : "Added"}</b><small>{when(a.time)}{a.to ? ` · to ${short(a.to, 8, 4)}` : ""}</small></div>
+                    <span className={`ico ${a.type}`}>{a.type === "send" ? Icon.send : Icon.receive}</span>
+                    <div><b>{a.type === "send" ? "Sent" : "Received"}</b><small>{when(a.time)}{a.to ? ` · to ${short(a.to, 8, 4)}` : ""}</small></div>
                     <div className="r"><b>{a.type === "send" ? "−" : "+"}{a.amount} {a.type === "add" ? WSK_TEXT : a.asset}</b><small className={a.status === "pending" ? "pend" : ""}>{a.status === "pending" ? "Pending" : "Confirmed"}</small></div>
                   </a>
                 ))}
               </div>
             ) : (
-              <div className="empty"><i>{Icon.history}</i><b>Nothing here yet</b><p>Sends and deposits you make in this wallet will appear here.</p></div>
+              <div className="empty"><i>{Icon.history}</i><b>No activity yet</b><p>What you send and get in this wallet shows up here.</p></div>
             )}
-            <a className="more" href={`${EXPLORER}/address/${wallet.address}`} target="_blank" rel="noreferrer">See full history on the explorer {Icon.out}</a>
+            <a className="more" href={`${EXPLORER}/address/${wallet.address}`} target="_blank" rel="noreferrer">Full history on the explorer {Icon.out}</a>
           </>
         )}
 
@@ -302,18 +391,19 @@ function Dashboard({ mnemonic, onLock, onReset }) {
           <>
             <h2 className="title">Settings</h2>
             <div className="list">
-              <button className="row" onClick={() => setModal("secret")}><span className="ico">{Icon.key}</span><div><b>Recovery phrase</b><small>Back it up. It is the only way to restore this wallet.</small></div>{Icon.chev}</button>
+              <button className="row" onClick={() => setModal("secret")}><span className="ico">{Icon.key}</span><div><b>Recovery phrase</b><small>Back it up. It restores this wallet anywhere.</small></div>{Icon.chev}</button>
               <button className="row" onClick={onLock}><span className="ico">{Icon.lock}</span><div><b>Lock wallet</b><small>Ask for your password next time.</small></div>{Icon.chev}</button>
               <a className="row" href={EXPLORER} target="_blank" rel="noreferrer"><span className="ico">{Icon.out}</span><div><b>Block explorer</b><small>explorer.intertrain.online</small></div>{Icon.chev}</a>
             </div>
             <div className="list">
               <div className="row static"><div><b>Network</b><small>Intertrain mainnet · intertrain-1</small></div></div>
-              <div className="row static"><div><b>Address</b><small className="mono">{wallet.address}</small></div></div>
+              <div className="row static"><div><b>Your address</b><small className="mono">{wallet.address}</small></div></div>
+              <div className="row static"><div><b>About <Wsk /></b><small><Wsk /> is the new name for WSK, the asset of Intertrain.</small></div></div>
             </div>
             <div className="list danger">
-              <button className="row" onClick={onReset}><span className="ico">{Icon.trash}</span><div><b>Remove wallet from this device</b><small>You will need your recovery phrase to get it back.</small></div></button>
+              <button className="row" onClick={onReset}><span className="ico">{Icon.trash}</span><div><b>Remove wallet from this device</b><small>You'll need your recovery phrase to get it back.</small></div></button>
             </div>
-            <p className="hint">Intertrain Wallet · by WorldStreet. Never share your recovery phrase.</p>
+            <p className="hint">Intertrain Wallet · by WorldStreet</p>
           </>
         )}
       </main>
@@ -321,7 +411,6 @@ function Dashboard({ mnemonic, onLock, onReset }) {
       <nav className="tabbar" aria-label="Main">
         <button className={tab === "home" ? "on" : ""} onClick={() => setTab("home")}>{Icon.home}<span>Home</span></button>
         <button className={tab === "activity" ? "on" : ""} onClick={() => setTab("activity")}>{Icon.history}<span>Activity</span></button>
-        <button className="fab" onClick={() => setModal("add")} aria-label="Add"><i>{Icon.add}</i></button>
         <button className={tab === "settings" ? "on" : ""} onClick={() => setTab("settings")}>{Icon.gear}<span>Settings</span></button>
       </nav>
 
@@ -346,11 +435,10 @@ export default function WalletApp() {
     }
   };
 
-  if (stage === "boot") return <div className="shell" />;
+  if (stage === "boot") return <div className="stage" />;
   if (stage === "open") return <Dashboard mnemonic={mnemonic} onLock={() => { setMnemonic(null); setStage("locked"); }} onReset={reset} />;
   return (
-    <div className="shell center">
-      <Brand />
+    <div className="stage">
       {stage === "welcome"
         ? <Welcome onDone={(m) => { setMnemonic(m); setStage("open"); }} />
         : <Unlock onUnlock={(m) => { setMnemonic(m); setStage("open"); }} onReset={reset} />}
