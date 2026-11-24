@@ -328,3 +328,13 @@ input[type=range]{padding:0;height:28px;background:none;border:0;accent-color:va
 .p2p-sum div{display:flex;flex-direction:column;min-width:0}.p2p-sum div:last-of-type{text-align:right}
 .p2p-sum small{font-size:12px}.p2p-sum b{font:700 clamp(16px,5.2vw,21px) "Space Grotesk",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .p2p-sum p{grid-column:1/-1;color:var(--mute);font-size:12px;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+/* P2P is Espees only */
+.esp-tag{display:inline-block;font:600 .62em "JetBrains Mono",monospace;letter-spacing:.08em;color:#15110a;background:var(--gold);border-radius:6px;padding:.18em .45em;vertical-align:.18em;margin-left:2px}
+.p2p-fund{display:flex;flex-direction:column;gap:12px}
+.p2p-fund a.btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box}
+.p2p-fund a.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.p2p-howto{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:#d8cfb4;font-size:14px;line-height:1.45}
+.p2p-howto b{color:var(--gold2)}
+.p2p-wait{display:flex;align-items:center;gap:10px;margin:0}
+.linkbtn{background:none;border:0;color:var(--gold);font:500 13px "Space Grotesk",sans-serif;padding:4px 0;cursor:pointer;text-align:center;text-decoration:underline;text-underline-offset:3px}
+.mono{font-family:"JetBrains Mono",monospace}

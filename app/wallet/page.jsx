@@ -458,12 +458,12 @@ function Dashboard({ mnemonic, onLock, onReset }) {
 
             <button className="promo" onClick={() => setTab("p2p")}>
               <span className="promo-badge">P2P</span>
-              <div><b>Trade <Wsk /> with people</b><small>Set your own price. Every trade is protected by escrow.</small></div>{Icon.chev}
+              <div><b>Trade Espees with people</b><small>Buy and sell Espees for naira at your own price, protected by escrow.</small></div>{Icon.chev}
             </button>
           </>
         )}
 
-        {tab === "p2p" && <P2P wallet={wallet} balance={balance ?? "0"} fee={fee} onDone={load} />}
+        {tab === "p2p" && <P2P wallet={wallet} onDone={load} />}
 
         {tab === "launch" && <Launch wallet={wallet} balance={balance ?? "0"} holdings={holdings} onDone={load} />}
 
