@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import qrcode from "qrcode-generator";
 import AddWsk from "./AddWsk";
 import Sell from "./Sell";
@@ -21,8 +20,19 @@ function Qr({ text }) {
   return <div className="qr" dangerouslySetInnerHTML={{ __html: q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }) }} />;
 }
 
+/** The Kash Wallet mark: a gold K with a superscript +. */
+function Mark({ size = 34 }) {
+  return (
+    <svg className="kmark" width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="10" fill="var(--surface2)" stroke="none" />
+      <path d="M12 10v16M21 10l-8 8 8.5 8" stroke="var(--gold)" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M27 7v6M24 10h6" stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
 function Brand() {
-  return <a className="wbrand" href="/"><Image src="/logo.png" alt="" width={26} height={24} /><span className="bt">Intertrain<small>by WorldStreet</small></span></a>;
+  return <a className="wbrand" href="/wallet/"><Mark /><span className="bt">Kash Wallet<small>on Intertrain</small></span></a>;
 }
 
 /* ---------- onboarding ---------- */
@@ -55,7 +65,7 @@ function Coin({ size = 220 }) {
     <div className="coin3d-wrap" style={{ width: size, height: size * 1.05 }} aria-hidden>
       <div className="coin3d" style={{ width: size, height: size * 0.92, transform: `rotateX(${rot.x}deg) rotateY(${rot.y}deg)` }}>
         {Array.from({ length: L }, (_, i) => (
-          <img key={i} src="/logo.png" alt="" draggable={false} style={{ transform: `translateZ(${(i - L / 2) * (size / 150)}px)`, filter: `brightness(${0.3 + 0.7 * (i / (L - 1))}) saturate(${0.7 + 0.5 * (i / (L - 1))})` }} />
+          <img key={i} src="/kash.png" alt="" draggable={false} style={{ transform: `translateZ(${(i - L / 2) * (size / 150)}px)`, filter: `brightness(${0.3 + 0.7 * (i / (L - 1))}) saturate(${0.7 + 0.5 * (i / (L - 1))})` }} />
         ))}
       </div>
       <i className="coin-floor" />
@@ -95,9 +105,9 @@ function Welcome({ onDone }) {
       <Brand />
       <Coin />
       <div className="onb-copy">
-        <p className="eyebrow">Intertrain Wallet</p>
-        <h1>Get your <Wsk /></h1>
-        <p className="sub"><Wsk /> is the new name for WSK. Create a wallet in under a minute. Your keys are made on this device and never leave it.</p>
+        <p className="eyebrow">Kash Wallet</p>
+        <h1>Your money on <span>Intertrain</span></h1>
+        <p className="sub">Hold, send and trade <Wsk />, buy with naira, and trade Espees with people. Create a wallet in under a minute: your keys are made on this device and never leave it.</p>
       </div>
       <div className="onb-actions">
         <button className="btn" onClick={() => { const g = generate(); setPhrase(g.mnemonic); setMode("create"); }}>Create a new wallet</button>
@@ -255,10 +265,23 @@ function Send({ wallet, balance, holdings, fee, onClose, onSent }) {
       {byName && named.state === "missing" && <p className="err">No one has the username @{cleanName(to)}.</p>}
       {byName && named.state === "error" && <p className="err">Couldn't look that username up. Try again.</p>}
       {to && !byName && !dest && <p className="err">Not a valid Intertrain address.</p>}
-      <label>Amount<div className="amt"><input inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0.00" /><button type="button" onClick={() => setAmt(asset === "WSK" ? fromBase(BigInt(toBase(balance, 6)) - fee > 0n ? BigInt(toBase(balance, 6)) - fee : 0n, 6) : held?.amount ?? "0")}>Max</button></div></label>
-      <p className="muted small">Available {fmt(held?.amount ?? "0")} {asset === "WSK" ? WSK_TEXT : asset} · Network fee {feeWsk} {WSK_TEXT}</p>
+      <div className="amtbig send-amt">
+        <div className="amtbig-row">
+          <input inputMode="decimal" aria-label="Amount" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0" style={{ width: `${Math.max(1, (amt || "0").length) + 0.4}ch` }} />
+          <span className="unit">{asset === "WSK" ? WSK_TEXT : asset}</span>
+        </div>
+        <div className="amtbig-meta">
+          <span>You have <span className="num">{fmt(held?.amount ?? "0")}</span></span>
+          <button type="button" className="linkbtn" onClick={() => setAmt(asset === "WSK" ? fromBase(BigInt(toBase(balance, 6)) - fee > 0n ? BigInt(toBase(balance, 6)) - fee : 0n, 6) : held?.amount ?? "0")}>Max</button>
+        </div>
+      </div>
+      <div className="kesp-rows">
+        <div><span>Network</span><b>Intertrain</b></div>
+        <div><span>Network fee</span><b className="num">{feeWsk} {WSK_TEXT}</b></div>
+        <div><span>Arrives</span><b>In seconds</b></div>
+      </div>
       {state.phase === "error" && <p className="err">{state.msg}</p>}
-      <button className="btn" disabled={bad || state.phase === "sending"} onClick={submit}>{state.phase === "sending" ? "Signing & confirming…" : "Send"}</button>
+      <button className="btn" disabled={bad || state.phase === "sending"} onClick={submit}>{state.phase === "sending" ? "Signing & confirming…" : `Send${amt ? ` ${amt} ${asset === "WSK" ? WSK_TEXT : asset}` : ""}`}</button>
     </Modal>
   );
 }
@@ -352,6 +375,14 @@ const Icon = {
   check: <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>,
 };
 
+const NAV = [
+  { id: "home", label: "Home", icon: Icon.home, tab: true },
+  { id: "p2p", label: "P2P market", short: "P2P", icon: Icon.p2p, tab: true },
+  { id: "tokens", label: "Tokens", icon: Icon.launch },
+  { id: "activity", label: "Activity", icon: Icon.history, tab: true },
+  { id: "settings", label: "Settings", icon: Icon.gear, tab: true },
+];
+
 const when = (t) => new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 function Dashboard({ mnemonic, onLock, onReset }) {
@@ -359,6 +390,12 @@ function Dashboard({ mnemonic, onLock, onReset }) {
   if (!walletRef.current) walletRef.current = new Wallet(fromMnemonic(mnemonic), client);
   const wallet = walletRef.current;
   const [tab, setTab] = useState("home");
+  // each section has its own address (#p2p, #activity…), so it can be bookmarked and the back button works
+  useEffect(() => {
+    const read = () => { const h = location.hash.slice(1); setTab(NAV.some((n) => n.id === h) ? h : "home"); };
+    read(); addEventListener("hashchange", read);
+    return () => removeEventListener("hashchange", read);
+  }, []);
   const [balance, setBalance] = useState(null);
   const [holdings, setHoldings] = useState([]);
   const [fee, setFee] = useState(FEE_FALLBACK);
@@ -369,7 +406,6 @@ function Dashboard({ mnemonic, onLock, onReset }) {
   const [activity, setActivity] = useState([]);
   const [icons, setIcons] = useState({});
   const [username, setUsername] = useState(null);
-  const card = useRef(null);
   useEffect(() => {
     setUsername(cachedName(wallet.address));
     nameOf(wallet.address).then((n) => { setUsername(n); cacheName(wallet.address, n); }).catch(() => {});
@@ -391,129 +427,151 @@ function Dashboard({ mnemonic, onLock, onReset }) {
   useEffect(() => { client.rpc("validator_set").then((v) => setChain((c) => ({ ...(c || {}), validators: v?.validators?.length ?? null }))).catch(() => {}); }, []);
   useEffect(() => { if (!modal) setActivity(getActivity()); }, [modal]);
 
-  // the card tilts a few degrees toward the pointer, and a highlight follows it
-  const tilt = (e) => {
-    const el = card.current; if (!el || e.pointerType === "touch") return;
-    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty("--ry", `${x * 7}deg`); el.style.setProperty("--rx", `${-y * 6}deg`);
-    el.style.setProperty("--hx", `${(x + 0.5) * 100}%`); el.style.setProperty("--hy", `${(y + 0.5) * 100}%`);
-  };
-  const untilt = () => { const el = card.current; if (!el) return; ["--ry", "--rx"].forEach((k) => el.style.setProperty(k, "0deg")); el.style.setProperty("--hx", "70%"); el.style.setProperty("--hy", "10%"); };
-
   const copy = () => { navigator.clipboard?.writeText(wallet.address); setCopied(true); setTimeout(() => setCopied(false), 1500); };
-  const [whole, frac = ""] = balance === null ? ["—"] : fmt(balance).split(".");
+  const usd = balance === null ? "—" : `$${Number(balance).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const sendish = (t) => ["send", "sell", "sold", "liq-add"].includes(t);
+  const actLabel = (a) => ({ send: "Sent", sell: "Sold", sold: "Sold", buy: "Bought", "liq-add": "Added liquidity", "liq-remove": "Removed liquidity" }[a.type] ?? "Received");
+  const actHref = (a) => (a.hash ? (a.type === "add" ? `https://arbiscan.io/tx/${a.hash}` : `${EXPLORER}/tx/${a.hash}`) : undefined);
+  const actSub = (a) => `${when(a.time)}${a.toLabel ? ` · ${a.toLabel}` : a.to ? ` · to ${short(a.to, 8, 4)}` : ""}`;
+  const actAmt = (a) => `${sendish(a.type) ? "−" : "+"}${a.amount} ${a.type === "add" || a.type === "sell" ? WSK_TEXT : a.asset}`;
+  const activityRow = (a) => (
+    <a className="row" key={a.id} href={actHref(a)} target="_blank" rel="noreferrer">
+      <span className={`ico ${sendish(a.type) ? "out" : "in"}`}>{sendish(a.type) ? Icon.send : Icon.receive}</span>
+      <div><b>{actLabel(a)}</b><small>{actSub(a)}</small></div>
+      <div className="r"><b className={sendish(a.type) ? "num" : "num up"}>{actAmt(a)}</b><small className={a.status === "pending" ? "pend" : ""}>{a.status === "pending" ? "Pending" : "Confirmed"}</small></div>
+    </a>
+  );
+  const title = NAV.find((n) => n.id === tab)?.label ?? "Home";
 
   return (
     <div className="app">
-      <header className="topbar">
+      <aside className="side" aria-label="Wallet">
         <Brand />
-        <button className="iconbtn" onClick={onLock} aria-label="Lock wallet">{Icon.lock}</button>
-      </header>
+        <nav className="side-nav" aria-label="Main">
+          {NAV.map((n) => (
+            <a key={n.id} href={`#${n.id}`} title={n.label} className={tab === n.id ? "on" : ""} aria-current={tab === n.id ? "page" : undefined}>{n.icon}<span>{n.label}</span></a>
+          ))}
+        </nav>
+        <div className="side-quick">
+          <button className="btn" onClick={() => setModal("send")}>{Icon.send}Send</button>
+          <button className="btn ghost" onClick={() => setModal("receive")}>{Icon.receive}Receive</button>
+        </div>
+        <div className="side-net">
+          <span className="lbl">Network</span>
+          <span className="side-net-name"><i className={online ? "dot on" : "dot"} />{online ? "Intertrain" : "Offline"}</span>
+          <button className="side-addr" onClick={copy} aria-label="Copy wallet address"><span>{username ? `@${username}` : short(wallet.address, 8, 6)}</span><em>{copied ? "Copied" : "Copy"}</em></button>
+        </div>
+      </aside>
 
-      <main className="screen">
-        {tab === "home" && (
-          <>
-            <div className="cardwrap" onPointerMove={tilt} onPointerLeave={untilt}>
-              <section className="wcard" ref={card}>
-                <div className="wcard-top">
-                  <span className="lbl">Balance</span>
-                  <span className={online ? "pill on" : "pill"}><i />{online ? "Intertrain" : "Offline"}</span>
+      <div className="main">
+        <header className="topbar">
+          <span className="topbar-brand"><Brand /></span>
+          <h1 className="topbar-title">{title}</h1>
+          <button className="iconbtn" onClick={onLock} aria-label="Lock wallet" title="Lock wallet">{Icon.lock}</button>
+        </header>
+
+        <main className={`screen s-${tab}`}>
+          {tab === "home" && (
+            <div className="home">
+              <section className="balcard" aria-label="Balance">
+                <div className="balcard-top">
+                  <span className="lbl">Total balance</span>
+                  <span className={online ? "pill on" : "pill"}><i />{online ? "Live" : "Offline"}</span>
                 </div>
-                <div className="bal"><span>{whole}</span>{frac && <span className="dec">.{frac}</span>}<Wsk /></div>
-                <div className="wcard-foot">
-                  <button className="addr" onClick={copy} aria-label="Copy address"><span>{short(wallet.address, 11, 7)}</span><i>{copied ? Icon.check : Icon.copy}</i></button>
+                <div className="balcard-amt">
+                  <span className="bal-usd">{usd}</span>
+                  <span className="bal-sub"><span className="num">{balance === null ? "—" : fmt(balance)}</span> <Wsk /> · 1 <Wsk /> = $1.00</span>
                 </div>
+                <nav className="actions" aria-label="Actions">
+                  <button className="primary" onClick={() => setModal("send")}><i>{Icon.send}</i><span>Send</span></button>
+                  <button onClick={() => setModal("receive")}><i>{Icon.receive}</i><span>Receive</span></button>
+                  <button onClick={() => setModal("buy")}><i>{Icon.add}</i><span>Buy</span></button>
+                  <button onClick={() => setModal("sell")}><i>{Icon.sell}</i><span>Sell</span></button>
+                </nav>
+              </section>
+
+              <div className="home-side">
+                {!username && (
+                  <button className="promo uprompt" onClick={() => setModal("username")}>
+                    <span className="promo-badge">New</span>
+                    <div><b>Claim your @username</b><small>Get paid with a short name instead of an address. Free.</small></div>{Icon.chev}
+                  </button>
+                )}
+                <a className="p2pcard" href="#p2p">
+                  <span className="lbl gold">P2P · Espees</span>
+                  <b>Trade Espees with people</b>
+                  <small>Buy or sell ESP for naira at your price. The seller’s Espees stay in escrow until they confirm your transfer.</small>
+                  <span className="p2pcard-go">Open market {Icon.chev}</span>
+                </a>
+              </div>
+
+              <section className="panel holdings" aria-label="Holdings">
+                <div className="panel-head"><h2>Holdings</h2><a href="#tokens">Launch a token</a></div>
+                <div className="hold-table">
+                  <div className="hrow hhead"><span>Asset</span><span>Balance</span></div>
+                  <div className="hrow">
+                    <span className="hasset"><span className="coin gold" /><span><b><Wsk /></b><small>Intertrain native · $1.00</small></span></span>
+                    <span className="num">{balance === null ? "—" : fmt(balance)}</span>
+                  </div>
+                  {holdings.map((h) => (
+                    <div className="hrow" key={h.key}>
+                      <span className="hasset">{icons[h.tokenId] ? <img className="tcoin" src={icons[h.tokenId]} alt="" width={40} height={40} /> : <span className="coin">{h.symbol.slice(0, 1)}</span>}<span><b>{h.symbol}</b><small>Token on Intertrain</small></span></span>
+                      <span className="num">{fmt(h.amount)}</span>
+                    </div>
+                  ))}
+                </div>
+                {!holdings.length && <p className="hint">Tokens sent to you appear here.</p>}
+              </section>
+
+              <section className="panel recent" aria-label="Recent activity">
+                <div className="panel-head"><h2>Recent activity</h2><a href="#activity">See all</a></div>
+                {activity.length ? <div className="list flat">{activity.slice(0, 5).map((a) => activityRow(a))}</div>
+                  : <p className="hint pad">What you send and get shows up here.</p>}
               </section>
             </div>
+          )}
 
-            <nav className="actions" aria-label="Actions">
-              <button onClick={() => setModal("send")}><i>{Icon.send}</i><span>Send</span></button>
-              <button onClick={() => setModal("receive")}><i>{Icon.receive}</i><span>Receive</span></button>
-              <button className="primary" onClick={() => setModal("buy")}><i>{Icon.add}</i><span>Get <Wsk /></span></button>
-              <button onClick={() => setModal("sell")}><i>{Icon.sell}</i><span>Sell</span></button>
-            </nav>
+          {tab === "p2p" && <P2P wallet={wallet} onDone={load} />}
 
-            {!username && (
-              <button className="promo uprompt" onClick={() => setModal("username")}>
-                <span className="promo-badge">New</span>
-                <div><b>Claim your @username</b><small>Get paid with a short name instead of an address. Free.</small></div>{Icon.chev}
-              </button>
-            )}
+          {tab === "tokens" && <Launch wallet={wallet} balance={balance ?? "0"} holdings={holdings} onDone={load} />}
 
-            <section>
-              <div className="sect"><h3>Assets</h3><span>{1 + holdings.length}</span></div>
+          {tab === "activity" && (
+            <div className="narrow">
+              {activity.length ? (
+                <div className="list">{activity.map((a) => activityRow(a))}</div>
+              ) : (
+                <div className="empty"><i>{Icon.history}</i><b>No activity yet</b><p>What you send and get in this wallet shows up here.</p></div>
+              )}
+              <a className="more" href={`${EXPLORER}/address/${wallet.address}`} target="_blank" rel="noreferrer">Full history on the explorer {Icon.out}</a>
+            </div>
+          )}
+
+          {tab === "settings" && (
+            <div className="narrow settings">
               <div className="list">
-                <div className="row"><span className="coin gold" /><div><b><Wsk /></b><small>WorldStreet Kash</small></div><div className="r"><b>{balance === null ? "—" : fmt(balance)}</b></div></div>
-                {holdings.map((h) => (
-                  <div className="row" key={h.key}>{icons[h.tokenId] ? <img className="tcoin" src={icons[h.tokenId]} alt="" width={44} height={44} /> : <span className="coin" />}<div><b>{h.symbol}</b><small>Token on Intertrain</small></div><div className="r"><b>{fmt(h.amount)}</b></div></div>
-                ))}
+                <button className="row" onClick={() => setModal("username")}><span className="ico">{Icon.user}</span><div><b>Username</b><small>{username ? `@${username}` : "Claim one so people can pay you by name."}</small></div>{Icon.chev}</button>
+                <button className="row" onClick={() => setModal("secret")}><span className="ico">{Icon.key}</span><div><b>Recovery phrase</b><small>Back it up. It restores this wallet anywhere.</small></div>{Icon.chev}</button>
+                <button className="row" onClick={onLock}><span className="ico">{Icon.lock}</span><div><b>Lock wallet</b><small>Ask for your password next time.</small></div>{Icon.chev}</button>
+                <a className="row" href={EXPLORER} target="_blank" rel="noreferrer"><span className="ico">{Icon.out}</span><div><b>Block explorer</b><small>explorer.intertrain.online</small></div>{Icon.chev}</a>
               </div>
-              {!holdings.length && <p className="hint">Tokens sent to you will appear here.</p>}
-            </section>
-
-            <button className="promo" onClick={() => setModal("buy")}>
-              <span className="promo-badge">Naira</span>
-              <div><b>Buy <Wsk /> with naira</b><small>Pay by bank transfer, credited straight to this wallet.</small></div>{Icon.chev}
-            </button>
-
-            <button className="promo" onClick={() => setTab("p2p")}>
-              <span className="promo-badge">P2P</span>
-              <div><b>Trade Espees with people</b><small>Buy and sell Espees for naira at your own price, protected by escrow.</small></div>{Icon.chev}
-            </button>
-          </>
-        )}
-
-        {tab === "p2p" && <P2P wallet={wallet} onDone={load} />}
-
-        {tab === "launch" && <Launch wallet={wallet} balance={balance ?? "0"} holdings={holdings} onDone={load} />}
-
-        {tab === "activity" && (
-          <>
-            <h2 className="title">Activity</h2>
-            {activity.length ? (
               <div className="list">
-                {activity.map((a) => (
-                  <a className="row" key={a.id} href={a.hash ? (a.type === "add" ? `https://arbiscan.io/tx/${a.hash}` : `${EXPLORER}/tx/${a.hash}`) : undefined} target="_blank" rel="noreferrer">
-                    <span className={`ico ${a.type}`}>{["send", "sell", "sold", "liq-add"].includes(a.type) ? Icon.send : Icon.receive}</span>
-                    <div><b>{{ send: "Sent", sell: "Sold", sold: "Sold", buy: "Bought", "liq-add": "Added liquidity", "liq-remove": "Removed liquidity" }[a.type] ?? "Received"}</b><small>{when(a.time)}{a.toLabel ? ` · ${a.toLabel}` : a.to ? ` · to ${short(a.to, 8, 4)}` : ""}</small></div>
-                    <div className="r"><b>{["send", "sell", "sold", "liq-add"].includes(a.type) ? "−" : "+"}{a.amount} {a.type === "add" || a.type === "sell" ? WSK_TEXT : a.asset}</b><small className={a.status === "pending" ? "pend" : ""}>{a.status === "pending" ? "Pending" : "Confirmed"}</small></div>
-                  </a>
-                ))}
+                <div className="row static"><div><b>Network</b><small>Intertrain</small></div></div>
+                <div className="row static"><div><b>Your address</b><small className="mono">{wallet.address}</small></div></div>
+                <div className="row static"><div><b>About <Wsk /></b><small><Wsk /> is the asset of Intertrain, held 1:1 against USD.</small></div></div>
               </div>
-            ) : (
-              <div className="empty"><i>{Icon.history}</i><b>No activity yet</b><p>What you send and get in this wallet shows up here.</p></div>
-            )}
-            <a className="more" href={`${EXPLORER}/address/${wallet.address}`} target="_blank" rel="noreferrer">Full history on the explorer {Icon.out}</a>
-          </>
-        )}
-
-        {tab === "settings" && (
-          <>
-            <h2 className="title">Settings</h2>
-            <div className="list">
-              <button className="row" onClick={() => setModal("username")}><span className="ico">{Icon.user}</span><div><b>Username</b><small>{username ? `@${username}` : "Claim one so people can pay you by name."}</small></div>{Icon.chev}</button>
-              <button className="row" onClick={() => setModal("secret")}><span className="ico">{Icon.key}</span><div><b>Recovery phrase</b><small>Back it up. It restores this wallet anywhere.</small></div>{Icon.chev}</button>
-              <button className="row" onClick={onLock}><span className="ico">{Icon.lock}</span><div><b>Lock wallet</b><small>Ask for your password next time.</small></div>{Icon.chev}</button>
-              <a className="row" href={EXPLORER} target="_blank" rel="noreferrer"><span className="ico">{Icon.out}</span><div><b>Block explorer</b><small>explorer.intertrain.online</small></div>{Icon.chev}</a>
+              <div className="list danger">
+                <button className="row" onClick={onReset}><span className="ico">{Icon.trash}</span><div><b>Remove wallet from this device</b><small>You'll need your recovery phrase to get it back.</small></div></button>
+              </div>
+              <p className="hint">Kash Wallet · by WorldStreet</p>
             </div>
-            <div className="list">
-              <div className="row static"><div><b>Network</b><small>Intertrain</small></div></div>
-              <div className="row static"><div><b>Your address</b><small className="mono">{wallet.address}</small></div></div>
-              <div className="row static"><div><b>About <Wsk /></b><small><Wsk /> is the new name for WSK, the asset of Intertrain.</small></div></div>
-            </div>
-            <div className="list danger">
-              <button className="row" onClick={onReset}><span className="ico">{Icon.trash}</span><div><b>Remove wallet from this device</b><small>You'll need your recovery phrase to get it back.</small></div></button>
-            </div>
-            <p className="hint">Intertrain Wallet · by WorldStreet</p>
-          </>
-        )}
-      </main>
+          )}
+        </main>
+      </div>
 
       <nav className="tabbar" aria-label="Main">
-        <button className={tab === "home" ? "on" : ""} onClick={() => setTab("home")}>{Icon.home}<span>Home</span></button>
-        <button className={tab === "p2p" ? "on" : ""} onClick={() => setTab("p2p")}>{Icon.p2p}<span>P2P</span></button>
-        <button className={tab === "activity" ? "on" : ""} onClick={() => setTab("activity")}>{Icon.history}<span>Activity</span></button>
-        <button className={tab === "settings" ? "on" : ""} onClick={() => setTab("settings")}>{Icon.gear}<span>Settings</span></button>
+        {NAV.filter((n) => n.tab).map((n) => (
+          <a key={n.id} href={`#${n.id}`} className={tab === n.id ? "on" : ""} aria-current={tab === n.id ? "page" : undefined}>{n.icon}<span>{n.short ?? n.label}</span></a>
+        ))}
       </nav>
 
       {modal === "receive" && <Receive address={wallet.address} username={username} onClose={() => setModal(null)} />}

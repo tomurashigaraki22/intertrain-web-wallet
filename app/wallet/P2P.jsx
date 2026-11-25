@@ -61,14 +61,14 @@ function Copy({ text, label }) {
   return <button className="p2p-copy" onClick={() => { navigator.clipboard?.writeText(text); setOk(true); setTimeout(() => setOk(false), 1400); }} aria-label={`Copy ${label}`}>{ok ? I.check : I.copy}</button>;
 }
 
-function Sheet({ title, onClose, onBack, children, foot, busy }) {
+function Sheet({ title, onClose, onBack, children, foot, busy, wide }) {
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape" && !busy) onClose(); };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
   }, [onClose, busy]);
   return (
     <div className="sheet-scrim" onClick={busy ? undefined : onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : "P2P"} onClick={(e) => e.stopPropagation()}>
+      <div className={wide ? "sheet wide" : "sheet"} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : "P2P"} onClick={(e) => e.stopPropagation()}>
         <header className="sheet-head">
           {onBack ? <button className="sheet-btn" onClick={onBack} aria-label="Back" disabled={busy}>{I.back}</button> : <span className="sheet-btn ghost" aria-hidden="true" />}
           <h2>{title}</h2>
@@ -309,7 +309,7 @@ function TradeRoom({ wallet, tradeId, onClose, onChanged }) {
   else if (!open) foot = <button className="btn" onClick={onClose}>Done</button>;
 
   return (
-    <Sheet title={buyer ? <>Buying <Esp /></> : <>Selling <Esp /></>} onClose={onClose} foot={foot}>
+    <Sheet wide title={buyer ? <>Buying <Esp /></> : <>Selling <Esp /></>} onClose={onClose} foot={foot}>
       <div className={`p2p-status s-${t.status}`}>
         <b>{STATUS_TEXT[t.status]}</b>
         {left && <span>{I.clock}{left}</span>}
@@ -465,7 +465,7 @@ export default function P2P({ wallet, onDone }) {
   return (
     <>
       <div className="p2p-head">
-        <h2 className="title">P2P <Esp /></h2>
+        <h2 className="title p2p-title">P2P <Esp /></h2>
         <button className="p2p-post" onClick={() => setSheet({ kind: "post" })}>{I.plus}<span>Post ad</span></button>
       </div>
 
@@ -491,7 +491,25 @@ export default function P2P({ wallet, onDone }) {
           {ads === null ? <p className="muted" style={{ textAlign: "center" }}>Loading offers…</p>
             : list.length === 0 ? (
               <div className="empty"><i>{I.shield}</i><b>No offers yet</b><p>{side === "buy" ? "Nobody is selling Espees right now." : "Nobody is buying Espees right now."} Post an ad and be the first.</p><button className="btn ghost" style={{ width: "auto" }} onClick={() => setSheet({ kind: "post" })}>Post an ad</button></div>
-            ) : list.map((a) => (
+            ) : (<>
+              <div className="p2p-table" role="region" aria-label="Offers" tabIndex={0}>
+                <table>
+                  <thead><tr><th>{side === "buy" ? "Seller" : "Buyer"}</th><th>Price / ESP</th><th>Available</th><th>Limits</th><th>Pay within</th><th><span className="sr">Action</span></th></tr></thead>
+                  <tbody>
+                    {list.map((a) => (
+                      <tr key={a.adId}>
+                        <td><span className="p2p-who"><span className="p2p-avatar">{initial(who(a.owner))}</span><span><b>{who(a.owner)}</b><small>{a.ownerStats?.completed ?? 0} trades{a.ownerStats?.completionRate != null ? ` · ${a.ownerStats.completionRate}% completed` : ""}</small></span></span></td>
+                        <td className="p2p-tprice">{naira(a.price)}</td>
+                        <td className="num">{a.available != null ? `${esp(a.available)} ESP` : "Any"}</td>
+                        <td className="num dim">{naira(a.minNgn)} – {naira(a.maxNgn)}</td>
+                        <td className="dim">{a.payWindowMinutes} min</td>
+                        <td className="r"><button className={side === "buy" ? "p2p-cta buy" : "p2p-cta sell"} onClick={() => setSheet({ kind: "take", ad: a })}>{side === "buy" ? "Buy" : "Sell"}</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="p2p-cards">{list.map((a) => (
               <article className="p2p-ad" key={a.adId}>
                 <div className="p2p-ad-top">
                   <span className="p2p-avatar">{initial(who(a.owner))}</span>
@@ -508,7 +526,8 @@ export default function P2P({ wallet, onDone }) {
                   <div><dt>Pay by</dt><dd>Bank transfer</dd></div>
                 </dl>
               </article>
-            ))}
+            ))}</div>
+            </>)}
           <p className="p2p-safe">{I.shield}<span>Every trade is escrowed. The seller's Espees are locked before you pay and only sent to your Espees wallet when they confirm your payment. Disputes go to WorldStreet support.</span></p>
         </section>
       ) : (

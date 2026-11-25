@@ -1,14 +1,23 @@
+/* Kash Wallet design tokens. Warm near-black ground, one gold accent, green only for money coming in.
+   Headings: Space Grotesk. Body: Inter. Every figure: JetBrains Mono, so columns of amounts line up. */
 :root{
-  --bg:#09080600;--bg:#090806;--surface:#13110a;--surface2:#1a170d;--line:#272217;--line2:#3a3115;
-  --ink:#f6f1e3;--mute:#9a927d;--gold:#f2b51d;--gold2:#f7cf5e;--up:#4fd9a0;--down:#ff7b72;
+  --bg:#0c0b09;--side:#0f0e0b;--surface:#15130f;--surface2:#1d1a15;--surface3:#24201a;
+  --line:#2b2620;--line2:#3a332a;--line-soft:#221e18;
+  --ink:#f5efe1;--ink2:#c9bfa6;--mute:#a9a08b;
+  --gold:#e8b84a;--gold2:#f3cf6b;--on-gold:#1a1408;--gold-soft:#2a2213;--gold-line:#4a3b17;
+  --up:#5bcb94;--up-soft:#13261c;--on-up:#0c1a12;--down:#f0876c;--down-soft:#2a1712;
+  --radius-lg:24px;--radius:16px;--radius-sm:12px;
+  --font-head:"Space Grotesk",system-ui,sans-serif;--font-body:Inter,system-ui,sans-serif;--font-num:"JetBrains Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100svh}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100svh}
+h1,h2,h3{font-family:var(--font-head);letter-spacing:-.02em;line-height:1.15}
 a{color:inherit;text-decoration:none}
 small{color:var(--mute);font-size:12px}
 button{font:inherit;color:inherit}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:#14110a;font-weight:600;padding:16px 26px;border-radius:16px;border:0;cursor:pointer;transition:transform .15s,filter .15s}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:var(--on-gold);font:600 15px var(--font-head);padding:15px 24px;border-radius:var(--radius);border:0;cursor:pointer;transition:transform .15s,filter .15s}
 .btn:hover{filter:brightness(1.06)}.btn:active{transform:scale(.985)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
 .btn.ghost:hover{border-color:var(--mute);filter:none}
