@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import qrcode from "qrcode-generator";
 import AddWsk from "./AddWsk";
 import Sell from "./Sell";
 import BuyNaira from "./BuyNaira";
 import Launch from "./Launch";
 import P2P from "./P2P";
+import Bills, { BillSheet, BillIcon } from "./Bills";
 import { Wsk, WSK_TEXT } from "@/lib/symbol";
 import { addActivity, getActivity } from "@/lib/activity";
+import { getBillsConfig, categoryOf } from "@/lib/bills";
 import { iconUrl } from "@/lib/launch";
 import { NAME_RE, cleanName, looksLikeName, checkName, resolveName, nameOf, claimName, cachedName, cacheName } from "@/lib/names";
 import { client, Wallet, fromBase, toBase, tryNormalize, generate, fromMnemonic, isValidMnemonic, seal, unseal, vaultStore, short, fmt, EXPLORER, FEE_FALLBACK } from "@/lib/chain";
@@ -22,11 +24,13 @@ function Qr({ text }) {
 
 /** The Kash Wallet mark: a gold K with a superscript +. */
 function Mark({ size = 34 }) {
+  const g = `kmark${useId().replace(/:/g, "")}`; // unique per copy: a gradient inside a hidden copy would not paint
   return (
     <svg className="kmark" width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
-      <rect width="36" height="36" rx="10" fill="var(--surface2)" stroke="none" />
-      <path d="M12 10v16M21 10l-8 8 8.5 8" stroke="var(--gold)" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <path d="M27 7v6M24 10h6" stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" fill="none" />
+      <defs><linearGradient id={g} x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stopColor="var(--ws-gold-hi)" /><stop offset=".7" stopColor="var(--ws-gold)" /></linearGradient></defs>
+      <rect width="36" height="36" rx="10" fill={`url(#${g})`} stroke="none" />
+      <path d="M12 10v16M21 10l-8 8 8.5 8" stroke="var(--ws-ink)" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M27 7v6M24 10h6" stroke="var(--ws-ink)" strokeWidth="2" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
@@ -377,12 +381,14 @@ const Icon = {
 
 const NAV = [
   { id: "home", label: "Home", icon: Icon.home, tab: true },
+  { id: "bills", label: "Pay bills", short: "Bills", icon: BillIcon.bills, tab: true },
   { id: "p2p", label: "P2P market", short: "P2P", icon: Icon.p2p, tab: true },
   { id: "tokens", label: "Tokens", icon: Icon.launch },
   { id: "activity", label: "Activity", icon: Icon.history, tab: true },
   { id: "settings", label: "Settings", icon: Icon.gear, tab: true },
 ];
 
+const CUR_KEY = "intertrain-wallet.currency.v1";
 const when = (t) => new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 function Dashboard({ mnemonic, onLock, onReset }) {
@@ -406,6 +412,17 @@ function Dashboard({ mnemonic, onLock, onReset }) {
   const [activity, setActivity] = useState([]);
   const [icons, setIcons] = useState({});
   const [username, setUsername] = useState(null);
+  const [billsCfg, setBillsCfg] = useState(null);
+  const [receipt, setReceipt] = useState(null); // a bill's order id, reopened from Activity
+  const [buyNgn, setBuyNgn] = useState(null);
+  // Naira is the default view when the rate is known; the choice is remembered on this device.
+  const [cur, setCur] = useState("ngn");
+  useEffect(() => { try { const c = localStorage.getItem(CUR_KEY); if (c === "usd" || c === "ngn") setCur(c); } catch {} }, []);
+  const pickCur = (c) => { setCur(c); try { localStorage.setItem(CUR_KEY, c); } catch {} };
+  useEffect(() => {
+    const get = () => getBillsConfig().then(setBillsCfg);
+    get(); const t = setInterval(get, 60_000); return () => clearInterval(t);
+  }, []);
   useEffect(() => {
     setUsername(cachedName(wallet.address));
     nameOf(wallet.address).then((n) => { setUsername(n); cacheName(wallet.address, n); }).catch(() => {});
@@ -429,12 +446,23 @@ function Dashboard({ mnemonic, onLock, onReset }) {
 
   const copy = () => { navigator.clipboard?.writeText(wallet.address); setCopied(true); setTimeout(() => setCopied(false), 1500); };
   const usd = balance === null ? "—" : `$${Number(balance).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const sendish = (t) => ["send", "sell", "sold", "liq-add"].includes(t);
-  const actLabel = (a) => ({ send: "Sent", sell: "Sold", sold: "Sold", buy: "Bought", "liq-add": "Added liquidity", "liq-remove": "Removed liquidity" }[a.type] ?? "Received");
+  const rate = billsCfg?.enabled ? Number(billsCfg.rateNgnPerKesp) : 0;
+  const inNgn = cur === "ngn" && rate > 0;
+  const ngnBal = balance === null ? "—" : `₦${(Number(balance) * rate).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const shown = inNgn ? ngnBal : usd;
+  const sendish = (t) => ["send", "sell", "sold", "liq-add", "bill"].includes(t);
+  const actLabel = (a) => a.type === "bill" ? (categoryOf(a.category)?.label ?? "Bill") : ({ send: "Sent", sell: "Sold", sold: "Sold", buy: "Bought", "liq-add": "Added liquidity", "liq-remove": "Removed liquidity" }[a.type] ?? "Received");
   const actHref = (a) => (a.hash ? (a.type === "add" ? `https://arbiscan.io/tx/${a.hash}` : `${EXPLORER}/tx/${a.hash}`) : undefined);
   const actSub = (a) => `${when(a.time)}${a.toLabel ? ` · ${a.toLabel}` : a.to ? ` · to ${short(a.to, 8, 4)}` : ""}`;
-  const actAmt = (a) => `${sendish(a.type) ? "−" : "+"}${a.amount} ${a.type === "add" || a.type === "sell" ? WSK_TEXT : a.asset}`;
-  const activityRow = (a) => (
+  const actAmt = (a) => a.type === "bill" ? `−₦${Number(a.ngn || 0).toLocaleString("en-NG")}` : `${sendish(a.type) ? "−" : "+"}${a.amount} ${a.type === "add" || a.type === "sell" ? WSK_TEXT : a.asset}`;
+  const BILL_STATUS = { pending: "Pending", refunded: "Returned", review: "Checking", expired: "Not paid", confirmed: "Paid" };
+  const activityRow = (a) => a.type === "bill" ? (
+    <button className="row" key={a.id} onClick={() => setReceipt(a.billId)}>
+      <span className="ico out">{BillIcon[a.category] ?? BillIcon.bills}</span>
+      <div><b>{actLabel(a)}</b><small>{when(a.time)}{a.toLabel ? ` · ${a.toLabel}` : ""}</small></div>
+      <div className="r"><b className="num">{actAmt(a)}</b><small className={a.status === "pending" || a.status === "review" ? "pend" : ""}>{BILL_STATUS[a.status] ?? "Paid"}</small></div>
+    </button>
+  ) : (
     <a className="row" key={a.id} href={actHref(a)} target="_blank" rel="noreferrer">
       <span className={`ico ${sendish(a.type) ? "out" : "in"}`}>{sendish(a.type) ? Icon.send : Icon.receive}</span>
       <div><b>{actLabel(a)}</b><small>{actSub(a)}</small></div>
@@ -442,13 +470,15 @@ function Dashboard({ mnemonic, onLock, onReset }) {
     </a>
   );
   const title = NAV.find((n) => n.id === tab)?.label ?? "Home";
+  // Bills only show once the server has them switched on.
+  const nav = NAV.filter((n) => n.id !== "bills" || billsCfg?.enabled);
 
   return (
     <div className="app">
       <aside className="side" aria-label="Wallet">
         <Brand />
         <nav className="side-nav" aria-label="Main">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <a key={n.id} href={`#${n.id}`} title={n.label} className={tab === n.id ? "on" : ""} aria-current={tab === n.id ? "page" : undefined}>{n.icon}<span>{n.label}</span></a>
           ))}
         </nav>
@@ -476,17 +506,26 @@ function Dashboard({ mnemonic, onLock, onReset }) {
               <section className="balcard" aria-label="Balance">
                 <div className="balcard-top">
                   <span className="lbl">Total balance</span>
-                  <span className={online ? "pill on" : "pill"}><i />{online ? "Live" : "Offline"}</span>
+                  <span className="balcard-tools">
+                    {rate > 0 && (
+                      <span className="cur-toggle" role="group" aria-label="Show balance in">
+                        <button type="button" aria-pressed={inNgn} onClick={() => pickCur("ngn")}>₦</button>
+                        <button type="button" aria-pressed={!inNgn} onClick={() => pickCur("usd")}>$</button>
+                      </span>
+                    )}
+                    <span className={online ? "pill on" : "pill"}><i />{online ? "Live" : "Offline"}</span>
+                  </span>
                 </div>
                 <div className="balcard-amt">
-                  <span className="bal-usd">{usd}</span>
-                  <span className="bal-sub"><span className="num">{balance === null ? "—" : fmt(balance)}</span> <Wsk /> · 1 <Wsk /> = $1.00</span>
+                  <span className="bal-usd">{balance === null ? shown : <><span className="cur">{shown[0]}</span>{shown.slice(1).split(".")[0]}<span className="cents">.{shown.split(".")[1]}</span></>}</span>
+                  <span className="bal-sub"><span className="num">{balance === null ? "—" : fmt(balance)}</span> <Wsk /> · 1 <Wsk /> = {inNgn ? `₦${rate.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "$1.00"}{inNgn && " to spend on bills"}</span>
                 </div>
                 <nav className="actions" aria-label="Actions">
                   <button className="primary" onClick={() => setModal("send")}><i>{Icon.send}</i><span>Send</span></button>
                   <button onClick={() => setModal("receive")}><i>{Icon.receive}</i><span>Receive</span></button>
                   <button onClick={() => setModal("buy")}><i>{Icon.add}</i><span>Buy</span></button>
                   <button onClick={() => setModal("sell")}><i>{Icon.sell}</i><span>Sell</span></button>
+                  {billsCfg?.enabled && <button onClick={() => { location.hash = "bills"; }}><i>{BillIcon.bills}</i><span>Pay bills</span></button>}
                 </nav>
               </section>
 
@@ -496,6 +535,12 @@ function Dashboard({ mnemonic, onLock, onReset }) {
                     <span className="promo-badge">New</span>
                     <div><b>Claim your @username</b><small>Get paid with a short name instead of an address. Free.</small></div>{Icon.chev}
                   </button>
+                )}
+                {billsCfg?.enabled && (
+                  <a className="promo billcard" href="#bills">
+                    <span className="bill-mini" aria-hidden="true">{BillIcon.airtime}{BillIcon.electricity}</span>
+                    <div><b>Pay bills with your naira</b><small>Airtime, data, electricity and cable TV in a few taps.</small></div>{Icon.chev}
+                  </a>
                 )}
                 <a className="p2pcard" href="#p2p">
                   <span className="lbl gold">P2P · Espees</span>
@@ -533,6 +578,8 @@ function Dashboard({ mnemonic, onLock, onReset }) {
 
           {tab === "p2p" && <P2P wallet={wallet} onDone={load} />}
 
+          {tab === "bills" && <Bills wallet={wallet} balance={balance ?? "0"} fee={fee} cfg={billsCfg} receiptOpen={!!receipt} onDone={load} onBuy={(n) => { setBuyNgn(n); setModal("buy"); }} onOpenReceipt={setReceipt} />}
+
           {tab === "tokens" && <Launch wallet={wallet} balance={balance ?? "0"} holdings={holdings} onDone={load} />}
 
           {tab === "activity" && (
@@ -569,7 +616,7 @@ function Dashboard({ mnemonic, onLock, onReset }) {
       </div>
 
       <nav className="tabbar" aria-label="Main">
-        {NAV.filter((n) => n.tab).map((n) => (
+        {nav.filter((n) => n.tab).map((n) => (
           <a key={n.id} href={`#${n.id}`} className={tab === n.id ? "on" : ""} aria-current={tab === n.id ? "page" : undefined}>{n.icon}<span>{n.short ?? n.label}</span></a>
         ))}
       </nav>
@@ -579,7 +626,8 @@ function Dashboard({ mnemonic, onLock, onReset }) {
       {modal === "send" && <Send wallet={wallet} balance={balance ?? "0"} holdings={holdings} fee={fee} onClose={() => setModal(null)} onSent={load} />}
       {modal === "secret" && <Secret onClose={() => setModal(null)} />}
       {modal === "sell" && <Sell wallet={wallet} balance={balance ?? "0"} fee={fee} onClose={() => setModal(null)} onDone={load} />}
-      {modal === "buy" && <BuyNaira address={wallet.address} onClose={() => setModal(null)} onCredited={load} onUsdc={() => setModal("add")} />}
+      {receipt && <BillSheet wallet={wallet} balance={balance ?? "0"} fee={fee} cfg={billsCfg} resumeOrderId={receipt} onClose={() => { setReceipt(null); setActivity(getActivity()); }} onDone={load} />}
+      {modal === "buy" && <BuyNaira address={wallet.address} initialNgn={buyNgn} onClose={() => { setModal(null); setBuyNgn(null); }} onCredited={load} onUsdc={() => setModal("add")} />}
       {modal === "add" && <AddWsk address={wallet.address} onClose={() => setModal(null)} onCredited={load} />}
     </div>
   );

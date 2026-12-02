@@ -23,7 +23,7 @@ function Mark({ name, uid }) {
     case "usdc": return (<><circle cx="16" cy="16" r="16" fill="#2775CA" /><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" strokeWidth="1.8" /><text x="16" y="20.2" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#fff" fontFamily="system-ui,sans-serif">$</text></>);
     case "ngn": return (<><circle cx="16" cy="16" r="16" fill="#008751" /><text x="16" y="21.4" textAnchor="middle" fontSize="15" fontWeight="700" fill="#fff" fontFamily="system-ui,sans-serif">₦</text></>);
     case "usdt": return (<><circle cx="16" cy="16" r="16" fill="#26A17B" /><path d="M9.6 9.6h12.8v2.7h-5.2v1.3c2.9.15 5 .8 5 1.6s-2.1 1.45-5 1.6V23h-2.6v-5.2c-2.9-.15-5-.8-5-1.6s2.1-1.45 5-1.6v-1.3H9.6z" fill="#fff" /></>);
-    default: return (<><circle cx="16" cy="16" r="16" fill="#3a3322" /><circle cx="16" cy="16" r="5" fill="none" stroke="#cdbf94" strokeWidth="2" /></>);
+    default: return (<><circle cx="16" cy="16" r="16" fill="var(--ws-stone-card)" /><circle cx="16" cy="16" r="5" fill="none" stroke="var(--ws-gold-pale)" strokeWidth="2" /></>);
   }
 }
 

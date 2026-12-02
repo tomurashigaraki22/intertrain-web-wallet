@@ -11,8 +11,9 @@ const PRESETS = [5000, 10000, 25000, 50000];
 const micro = (v) => { const n = BigInt(v || 0); const f = (n % 1000000n).toString().padStart(6, "0").replace(/0+$/, ""); return (n / 1000000n).toString() + (f ? "." + f : ""); };
 
 /* Buy K-ESP with naira: bank transfer in, settled as USDC, then K-ESP minted 1:1 against that USDC to this wallet. */
-export default function BuyNaira({ address, onClose, onCredited, onUsdc }) {
-  const [amount, setAmount] = useState("");
+export default function BuyNaira({ address, initialNgn, onClose, onCredited, onUsdc }) {
+  // Opened from a bill that is short: start at what is missing (never under the minimum).
+  const [amount, setAmount] = useState(initialNgn ? String(Math.max(MIN, Math.ceil(initialNgn))) : "");
   const [quote, setQuote] = useState(null);
   const [phase, setPhase] = useState("form"); // form | paying | done | expired | error
   const [busy, setBusy] = useState(false);

@@ -65,7 +65,7 @@ export default function AddWsk({ address, onClose, onCredited }) {
           <>
             <p className="muted small">You are getting <Wsk />, the new name for WSK. Send USDC on {ARB.name} and receive the same amount of <Wsk /> on Intertrain, 1 USDC = 1 <Wsk />. It lands directly in this wallet.</p>
             <label>Amount (USDC)<input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0.00" /></label>
-            <label>You receive at<input readOnly value={address} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }} /></label>
+            <label>You receive at<input readOnly value={address} className="mono" style={{ fontSize: 13 }} /></label>
             <p className="muted small">You'll need a little ETH on Arbitrum for network fees. Connected with MetaMask or any browser EVM wallet.</p>
             {err && <p className="err">{err}</p>}
             <button className="btn" disabled={!amount} onClick={run}>{acct ? "Deposit" : "Connect wallet & deposit"}</button>
