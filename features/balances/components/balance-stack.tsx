@@ -21,7 +21,6 @@ import { useState } from "react";
 import { Amount } from "@/components/ui/amount";
 import { MoneyFigure } from "@/components/ui/money-figure";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
 import { useHiddenBalances } from "@/hooks/use-hidden-balances";
 import { CurrencySheet } from "@/components/ui/currency-sheet";
 import { GlassAction } from "@/components/ui/glass-action";
@@ -30,12 +29,11 @@ import { SPENDABLE_CURRENCIES, useSpendableCurrency } from "@/hooks/use-spendabl
 import { KASH_VALUE_CURRENCIES } from "@/lib/currency";
 import { formatKash, formatMoneyWhole, kashParts, kashToMinor, moneyParts } from "@/lib/money";
 import { duration, ease } from "@/lib/motion-tokens";
-import { notReadyMessage } from "@/lib/not-ready";
 import type { Balances, Pocket } from "../api/schema";
 import { MoveSheet } from "./move-sheet";
 import { useBalances } from "../hooks/use-balances";
 
-type HeroAction = { label: string; icon: WorldStreetIcon; href?: string; isPrimary?: boolean };
+type HeroAction = { label: string; icon: WorldStreetIcon; href: string; isPrimary?: boolean };
 
 const ACTIONS: Record<Pocket, HeroAction[]> = {
   kash: [
@@ -54,11 +52,6 @@ const ACTIONS: Record<Pocket, HeroAction[]> = {
 
 const LABEL: Record<Pocket, string> = { kash: "Kash ESP", spendable: "Spend" };
 
-function comingSoon(feature: string) {
-  const { title, description } = notReadyMessage(feature);
-  toast.info(title, { description });
-}
-
 function HeroActionButton({ action }: { action: HeroAction }) {
   return (
     <GlassAction
@@ -66,7 +59,6 @@ function HeroActionButton({ action }: { action: HeroAction }) {
       icon={action.icon}
       tone={action.isPrimary ? "brand" : "neutral"}
       href={action.href}
-      onClick={action.href ? undefined : () => comingSoon(action.label)}
     />
   );
 }

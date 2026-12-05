@@ -13,6 +13,7 @@ import {
   WalletIcon,
   type WorldStreetIcon,
 } from "@worldstreet/icons";
+import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 import { FlowScreen } from "@/components/patterns/flow-screen";
 import {
@@ -23,8 +24,6 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
-import { toast } from "@/components/ui/toast";
-import { notReadyMessage } from "@/lib/not-ready";
 import { cn } from "@/lib/utils";
 import { FAQS, type Topic } from "./faqs";
 
@@ -35,17 +34,21 @@ const TOPICS: { id: Topic; label: string; icon: WorldStreetIcon }[] = [
   { id: "account", label: "Account", icon: UserIcon },
 ];
 
-const CONTACT: { label: string; detail: string; icon: WorldStreetIcon }[] = [
-  { label: "Chat with us", detail: "Replies in about 5 minutes, 24/7", icon: MessageCircleIcon },
-  { label: "Email support", detail: "Replies within a day", icon: MailIcon },
-  { label: "Call us", detail: "Weekdays, 8am to 8pm", icon: PhoneIcon },
+const CONTACT: { label: string; detail: string; icon: WorldStreetIcon; href: string }[] = [
+  {
+    label: "Chat with us",
+    detail: "Replies in about 5 minutes, 24/7",
+    icon: MessageCircleIcon,
+    href: "/help/chat/",
+  },
+  { label: "Email support", detail: "Replies within a day", icon: MailIcon, href: "/help/email/" },
+  {
+    label: "Get a call back",
+    detail: "Weekdays, 8am to 8pm",
+    icon: PhoneIcon,
+    href: "/help/callback/",
+  },
 ];
-
-// support channels open once the support desk is connected
-function contact(label: string) {
-  const { title, description } = notReadyMessage(label);
-  toast.info(title, { description });
-}
 
 export function HelpScreen({ onBack }: { onBack: () => void }) {
   const [query, setQuery] = useState("");
@@ -158,14 +161,11 @@ export function HelpScreen({ onBack }: { onBack: () => void }) {
             </p>
           </div>
         </div>
-        <Button
-          variant="destructive"
-          size="lg"
-          className="w-full"
-          iconStart={<ShieldAlertIcon aria-hidden />}
-          onClick={() => contact("Report a scam")}
-        >
-          Report a scam
+        <Button variant="destructive" size="lg" className="w-full" asChild>
+          <Link href="/help/chat/?about=scam">
+            <ShieldAlertIcon aria-hidden />
+            Report a scam
+          </Link>
         </Button>
       </section>
 
@@ -174,11 +174,10 @@ export function HelpScreen({ onBack }: { onBack: () => void }) {
           Talk to a person
         </h2>
         <ul className="flex flex-col rounded-dialog bg-surface-default p-1">
-          {CONTACT.map(({ label, detail, icon: Icon }) => (
+          {CONTACT.map(({ label, detail, icon: Icon, href }) => (
             <li key={label}>
-              <button
-                type="button"
-                onClick={() => contact(label)}
+              <Link
+                href={href}
                 className="press flex w-full cursor-pointer items-center gap-3 rounded-card px-3 py-3 text-left transition-[background-color,scale] hover:bg-surface-hover"
               >
                 <span className="grid size-10 place-items-center rounded-pill bg-surface-elevated">
@@ -189,7 +188,7 @@ export function HelpScreen({ onBack }: { onBack: () => void }) {
                   <span className="type-caption text-fg-muted">{detail}</span>
                 </span>
                 <ChevronRightIcon aria-hidden className="size-glyph-sm text-fg-muted" />
-              </button>
+              </Link>
             </li>
           ))}
         </ul>

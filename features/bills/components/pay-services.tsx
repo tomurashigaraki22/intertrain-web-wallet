@@ -15,20 +15,17 @@ import {
 } from "@worldstreet/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stagger, StaggerItem } from "@/components/ui/stagger";
-import { toast } from "@/components/ui/toast";
 import type { CurrencyCode } from "@/lib/currency";
 import { formatMoney } from "@/lib/money";
-import { notReadyMessage } from "@/lib/not-ready";
 
 type Service = {
   title: string;
   detail: string;
   icon: WorldStreetIcon;
-  href?: string;
+  href: string;
   badge?: ReactNode;
 };
 
@@ -44,14 +41,9 @@ const GROUPS: { title: string; services: Service[] }[] = [
       },
       {
         title: "Send abroad",
-        detail: "Kenya, Ghana, the UK and more",
+        detail: "Ghana, Kenya, South Africa and the UK",
         icon: InternationalTransferIcon,
         href: "/pay/send-abroad/",
-        badge: (
-          <Badge tone="info" size="xs" variant="subtle">
-            Soon
-          </Badge>
-        ),
       },
     ],
   },
@@ -183,20 +175,9 @@ function ServiceRow({ service }: { service: Service }) {
   const className =
     "press flex w-full cursor-pointer items-center gap-3 rounded-card px-2.5 py-3 text-left transition-[background-color,scale] hover:bg-surface-hover";
 
-  return service.href ? (
+  return (
     <Link href={service.href} className={className}>
       {body}
     </Link>
-  ) : (
-    <button
-      type="button"
-      className={className}
-      onClick={() => {
-        const { title, description } = notReadyMessage(service.title);
-        toast.info(title, { description });
-      }}
-    >
-      {body}
-    </button>
   );
 }
