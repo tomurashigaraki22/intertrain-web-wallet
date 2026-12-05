@@ -17,32 +17,32 @@ export function EspeesArt() {
 
       <Drift distance={4}>
         <g transform="rotate(-6 160 140)">
-          <rect x="92" y="14" width="136" height="250" rx="28" fill="#0F1A15" />
+          <rect x="92" y="14" width="136" height="250" rx="28" fill="#111518" />
           <rect x="98" y="20" width="124" height="238" rx="23" fill={`url(#${id}-paper)`} />
-          <rect x="140" y="26" width="40" height="8" rx="4" fill="#0F1A15" />
+          <rect x="140" y="26" width="40" height="8" rx="4" fill="#111518" />
 
           <rect x="106" y="44" width="108" height="86" rx="16" fill={`url(#${id}-ink)`} />
           <Guilloche x={106} y={44} width={108} height={86} opacity={0.25} />
-          <KashMark x={150} y={40} width={70} height={70} color="#F4FAF6" opacity={0.06} />
-          <text x="116" y="64" fill="#A6C4B6" fontSize="7.5" fontWeight="600">
+          <KashMark x={150} y={40} width={70} height={70} color="#F6F7F8" opacity={0.06} />
+          <text x="116" y="64" fill="#ADB6BD" fontSize="7.5" fontWeight="600">
             Kash
             <tspan fontSize="5" dy="-3">
               ESP
             </tspan>
           </text>
-          <text x="116" y="90" fill="#F4FAF6" fontSize="19" fontWeight="300">
+          <text x="116" y="90" fill="#F6F7F8" fontSize="19" fontWeight="300">
             1,250
-            <tspan fill="#A6C4B6" fontSize="11">
+            <tspan fill="#ADB6BD" fontSize="11">
               .00
             </tspan>
           </text>
-          <text x="116" y="104" fill="#A6C4B6" fontSize="6.5">
+          <text x="116" y="104" fill="#ADB6BD" fontSize="6.5">
             ≈ ₦2,125,000
           </text>
           <rect x="116" y="112" width="34" height="10" rx="5" fill="#FFC42E" />
-          <rect x="154" y="112" width="26" height="10" rx="5" fill="#F4FAF6" fillOpacity="0.16" />
+          <rect x="154" y="112" width="26" height="10" rx="5" fill="#F6F7F8" fillOpacity="0.16" />
 
-          <text x="108" y="148" fill="#5B6D63" fontSize="6.5" fontWeight="600">
+          <text x="108" y="148" fill="#5F6569" fontSize="6.5" fontWeight="600">
             Today
           </text>
           <g>
@@ -52,16 +52,16 @@ export function EspeesArt() {
               x="120"
               y="171.5"
               textAnchor="middle"
-              fill="#0B2A20"
+              fill="#263038"
               fontSize="4.5"
               fontWeight="800"
             >
               ESP
             </text>
-            <text x="133" y="166" fill="#0F1A15" fontSize="7" fontWeight="600">
+            <text x="133" y="166" fill="#111518" fontSize="7" fontWeight="600">
               Espees top-up
             </text>
-            <text x="133" y="176" fill="#5B6D63" fontSize="6">
+            <text x="133" y="176" fill="#5F6569" fontSize="6">
               Instant, no fee
             </text>
             <text x="208" y="172" textAnchor="end" fill="#15803D" fontSize="7" fontWeight="600">
@@ -74,10 +74,10 @@ export function EspeesArt() {
             <text x="120" y="208" textAnchor="middle" fill="#7A5806" fontSize="8" fontWeight="700">
               ₦
             </text>
-            <text x="133" y="202" fill="#0F1A15" fontSize="7" fontWeight="600">
+            <text x="133" y="202" fill="#111518" fontSize="7" fontWeight="600">
               Added with naira
             </text>
-            <text x="133" y="212" fill="#5B6D63" fontSize="6">
+            <text x="133" y="212" fill="#5F6569" fontSize="6">
               ₦50,000.00
             </text>
             <text x="208" y="208" textAnchor="end" fill="#15803D" fontSize="7" fontWeight="600">
@@ -112,7 +112,7 @@ export function EspeesArt() {
         <text x="18.5" y="189" fill="#7A5806" fontSize="11" fontWeight="700">
           ₦
         </text>
-        <text x="38" y="188.5" fill="#F4FAF6" fontSize="8" fontWeight="600">
+        <text x="38" y="188.5" fill="#F6F7F8" fontSize="8" fontWeight="600">
           Naira or Espees
         </text>
       </Drift>
@@ -121,10 +121,10 @@ export function EspeesArt() {
         <g transform="rotate(5 268 214)">
           <rect x="226" y="196" width="88" height="38" rx="12" fill="#FFFFFF" />
           <Tick id={id} cx={243} cy={215} r={8} />
-          <text x="256" y="212" fill="#0F1A15" fontSize="8" fontWeight="600">
+          <text x="256" y="212" fill="#111518" fontSize="8" fontWeight="600">
             +50.00 Kash
           </text>
-          <text x="256" y="223" fill="#5B6D63" fontSize="6.5">
+          <text x="256" y="223" fill="#5F6569" fontSize="6.5">
             From Espees
           </text>
         </g>
@@ -150,10 +150,10 @@ function Receipt({
     <g>
       <rect x={x} y={y} width="112" height="46" rx="14" fill="#FFFFFF" />
       <Tick id={id} cx={x + 20} cy={y + 23} r={9} />
-      <text x={x + 36} y={y + 20} fill="#0F1A15" fontSize="8.5" fontWeight="600">
+      <text x={x + 36} y={y + 20} fill="#111518" fontSize="8.5" fontWeight="600">
         {title}
       </text>
-      <text x={x + 36} y={y + 33} fill="#5B6D63" fontSize="7.5">
+      <text x={x + 36} y={y + 33} fill="#5F6569" fontSize="7.5">
         {detail}
       </text>
     </g>
@@ -175,7 +175,7 @@ export function GlobalArt() {
 
       <Drift distance={4}>
         <circle cx="160" cy="138" r="88" fill={`url(#${id}-ink)`} />
-        <g clipPath={`url(#${id}-globe)`} fill="none" stroke="#A6C4B6" strokeOpacity="0.32">
+        <g clipPath={`url(#${id}-globe)`} fill="none" stroke="#ADB6BD" strokeOpacity="0.32">
           {[88, 62, 34].map((rx) => (
             <ellipse key={rx} cx="160" cy="138" rx={rx} ry="88" />
           ))}
@@ -211,7 +211,7 @@ export function GlobalArt() {
       </g>
       <Drift delay={0.4} distance={6}>
         <circle cx="282" cy="104" r="17" fill={`url(#${id}-gold)`} />
-        <KashMark x={272} y={94} width={20} height={20} color="#0B2A20" />
+        <KashMark x={272} y={94} width={20} height={20} color="#263038" />
       </Drift>
 
       <Drift delay={0.8} distance={7}>
@@ -229,20 +229,20 @@ function CardFace({ id, x, y }: { id: string; x: number; y: number }) {
     <g>
       <rect x={x} y={y} width="200" height="126" rx="14" fill={`url(#${id}-ink)`} />
       <Guilloche x={x} y={y} width={200} height={126} opacity={0.3} />
-      <KashMark x={x + 120} y={y - 14} width={110} height={110} color="#F4FAF6" opacity={0.06} />
+      <KashMark x={x + 120} y={y - 14} width={110} height={110} color="#F6F7F8" opacity={0.06} />
       <KashMark x={x + 16} y={y + 14} width={18} height={18} color="#FFC42E" />
-      <text x={x + 39} y={y + 27.5} fill="#F4FAF6" fontSize="13" fontWeight="600">
+      <text x={x + 39} y={y + 27.5} fill="#F6F7F8" fontSize="13" fontWeight="600">
         Kash
       </text>
-      <text x={x + 18} y={y + 113} fill="#A6C4B6" fontSize="8" letterSpacing="1">
+      <text x={x + 18} y={y + 113} fill="#ADB6BD" fontSize="8" letterSpacing="1">
         •••• 4821
       </text>
       <KashMark x={x + 168} y={y + 88} width={16} height={16} color="#FFC42E" />
       <text x={x + 186} y={y + 115} textAnchor="end" fontSize="7" letterSpacing="1.3">
-        <tspan fill="#F4FAF6" fontWeight="600">
+        <tspan fill="#F6F7F8" fontWeight="600">
           KASH
         </tspan>
-        <tspan fill="#A6C4B6"> CARD</tspan>
+        <tspan fill="#ADB6BD"> CARD</tspan>
       </text>
       <rect x={x} y={y} width="200" height="126" rx="14" fill={`url(#${id}-sheen)`} />
     </g>
@@ -260,7 +260,7 @@ export function CardArt() {
         <Drift delay={0.9} distance={4}>
           <g transform="rotate(12 200 110)">
             <rect x="104" y="52" width="200" height="126" rx="14" fill={`url(#${id}-paper)`} />
-            <rect x="122" y="98" width="30" height="23" rx="5" fill="#CFDDD3" />
+            <rect x="122" y="98" width="30" height="23" rx="5" fill="#D2D7DA" />
           </g>
         </Drift>
 

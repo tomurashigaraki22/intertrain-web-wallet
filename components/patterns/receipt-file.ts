@@ -4,16 +4,16 @@ import { canvasToBlob, pdfFromCanvases, shareFile } from "@/lib/pdf";
 // A shareable receipt drawn on a canvas: always the light Kash ticket, whatever the app theme.
 // Canvas can't read Tailwind classes, so the brand colours live here.
 const INK = {
-  page: "#eef3ef",
+  page: "#eff1f2",
   card: "#ffffff",
-  heroTop: "#144232",
-  heroBottom: "#0a261d",
-  heroText: "#f4faf6",
-  heroMuted: "#a6c4b6",
+  heroTop: "#36454f",
+  heroBottom: "#263038",
+  heroText: "#f6f7f8",
+  heroMuted: "#adb6bd",
   gold: "#ffc42e",
-  text: "#0f1a15",
-  muted: "#5b6d63",
-  line: "#d5e2d8",
+  text: "#111518",
+  muted: "#5f6569",
+  line: "#d8dcdf",
   tokenBg: "#fdf3d0",
   tokenText: "#7a5806",
 } as const;

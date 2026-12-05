@@ -8,7 +8,7 @@ type KashCardArtProps = ComponentProps<"div"> & {
   holder?: string;
 };
 
-// the Kash Card face, flat: greenback ink, a large cropped mark as the pattern, our own card mark bottom right
+// the Kash Card face, flat: charcoal ink, a large cropped mark as the pattern, our own card mark bottom right
 export function KashCardArt({
   last4 = "4821",
   kind = "Virtual",

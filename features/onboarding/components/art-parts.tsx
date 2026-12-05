@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
-// shared paint for the intro art: one light from the top left, gold, greenback ink and paper
+// shared paint for the intro art: one light from the top left, gold, charcoal ink and paper
 export function ArtDefs({ id }: { id: string }) {
   return (
     <defs>
@@ -18,12 +18,12 @@ export function ArtDefs({ id }: { id: string }) {
         <stop offset="1" stopColor="#7A5806" />
       </linearGradient>
       <linearGradient id={`${id}-ink`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#1F5A45" />
-        <stop offset="1" stopColor="#0B2A20" />
+        <stop offset="0" stopColor="#45545F" />
+        <stop offset="1" stopColor="#263038" />
       </linearGradient>
       <linearGradient id={`${id}-paper`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#F7FAF8" />
-        <stop offset="1" stopColor="#DFE9E2" />
+        <stop offset="0" stopColor="#F8F9F9" />
+        <stop offset="1" stopColor="#E1E4E7" />
       </linearGradient>
       <linearGradient id={`${id}-sheen`} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.35" />
@@ -108,7 +108,7 @@ export function Guilloche({
         key={row}
         points={points.join(" ")}
         fill="none"
-        stroke="#A6C4B6"
+        stroke="#ADB6BD"
         strokeWidth="0.8"
       />
     );

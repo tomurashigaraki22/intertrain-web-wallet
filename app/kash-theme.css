@@ -1,50 +1,55 @@
-/* Kash colour layer over WorldStreet: only the 30% (surfaces, text, the hero) is greenback green. The canvas (60%) and gold (10%) are WorldStreet's own. */
+/* Kash colour layer over WorldStreet: only the 30% (surfaces, text, the hero) is charcoal. The canvas (60%) and gold (10%) are WorldStreet's own. The earlier green is saved in docs/themes/greenback.md. */
 
 :root,
 .light {
   --ws-bg-canvas: #ffffff;
   --ws-bg-subtle: #fafafc;
-  --ws-surface-default: #e2ebe4;
-  --ws-surface-hover: #d5e2d8;
-  --ws-surface-strong: #c5d6ca;
+  --ws-surface-default: #e4e7e9;
+  --ws-surface-hover: #d8dcdf;
+  --ws-surface-strong: #c9ced2;
   --ws-surface-elevated: #ffffff;
-  --ws-text-primary: #0f1a15;
-  --ws-text-secondary: #35463d;
-  --ws-text-muted: #5b6d63;
-  --ws-focus-ring: #11392c;
+  --ws-text-primary: #111518;
+  --ws-text-secondary: #393e42;
+  --ws-text-muted: #5f6569;
+  --ws-focus-ring: #36454f;
 
-  --kash-hero: #11392c;
-  --kash-hero-deep: #0a261d;
-  --kash-hero-fg: #f4faf6;
-  --kash-hero-muted: #a6c4b6;
+  --kash-hero: #36454f;
+  --kash-hero-deep: #263038;
+  --kash-hero-fg: #f6f7f8;
+  --kash-hero-muted: #adb6bd;
   --kash-hero-tile: rgb(255 255 255 / 0.1);
   --kash-hero-glow: rgb(234 179 8 / 0.2);
   --kash-glass: rgb(255 255 255 / 0.92);
   --kash-glass-edge: rgb(255 255 255 / 0.8);
-  --kash-glass-ring: rgb(15 26 21 / 0.08);
+  --kash-glass-ring: rgb(17 21 24 / 0.08);
 }
 
 .dark {
   --ws-bg-canvas: #0c0c0f;
   --ws-bg-subtle: #19191d;
-  --ws-surface-default: #102019;
-  --ws-surface-hover: #172b22;
-  --ws-surface-strong: #20372c;
-  --ws-surface-elevated: #172b22;
-  --ws-text-primary: #f1f7f3;
-  --ws-text-secondary: #d3e1d8;
-  --ws-text-muted: #94ab9f;
-  --ws-focus-ring: #a6c4b6;
+  --ws-surface-default: #14191c;
+  --ws-surface-hover: #1c2227;
+  --ws-surface-strong: #252d32;
+  --ws-surface-elevated: #1c2227;
+  --ws-text-primary: #f3f4f5;
+  --ws-text-secondary: #d6dbde;
+  --ws-text-muted: #99a1a6;
+  --ws-focus-ring: #adb6bd;
 
-  --kash-hero: #144232;
-  --kash-hero-deep: #0b2a20;
-  --kash-hero-fg: #f4faf6;
-  --kash-hero-muted: #a6c4b6;
+  --kash-hero: #36454f;
+  --kash-hero-deep: #263038;
+  --kash-hero-fg: #f6f7f8;
+  --kash-hero-muted: #adb6bd;
   --kash-hero-tile: rgb(255 255 255 / 0.09);
   --kash-hero-glow: rgb(234 179 8 / 0.18);
-  --kash-glass: rgb(16 32 25 / 0.92);
+  --kash-glass: rgb(20 25 28 / 0.92);
   --kash-glass-edge: rgb(255 255 255 / 0.08);
   --kash-glass-ring: rgb(255 255 255 / 0.12);
+
+  /* WorldStreet's dark amber and gold tints read brown next to charcoal; the text and ring keep the meaning */
+  --ws-warning-bg-subtle: #262e35;
+  --ws-warning-bg-hover: #2e373f;
+  --ws-brand-bg-subtle: #262e35;
 }
 
 @theme inline {
@@ -76,7 +81,7 @@
   --color-glass: var(--kash-glass);
 }
 
-/* the hero is a banknote: deep greenback ink, faint guilloche engraving and one gold glow */
+/* the hero is a banknote: deep charcoal ink, faint guilloche engraving and one gold glow */
 @utility hero-surface {
   background-color: var(--kash-hero);
   background-image:
@@ -96,12 +101,12 @@
     0 12px 32px -12px rgb(0 0 0 / 0.28);
 }
 
-/* the intro: the dark canvas, dollar green pooled into it and a faint dot grid above */
+/* the intro: the dark canvas, charcoal pooled into it and a faint dot grid above */
 @utility onboarding-surface {
   background-color: #0c0c0f;
   background-image:
-    radial-gradient(110% 60% at 90% -5%, rgb(20 66 50 / 0.95), transparent 60%),
-    radial-gradient(80% 50% at -10% 105%, rgb(17 57 44 / 0.9), transparent 65%),
+    radial-gradient(110% 60% at 90% -5%, rgb(54 69 79 / 0.95), transparent 60%),
+    radial-gradient(80% 50% at -10% 105%, rgb(54 69 79 / 0.9), transparent 65%),
     radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.5px);
   background-size:
     auto,
@@ -110,13 +115,13 @@
   background-repeat: no-repeat, no-repeat, repeat;
 }
 
-/* the swells under it (components/patterns/ocean-waves.tsx): greenback inks, deepest at the front */
+/* the swells under it (components/patterns/ocean-waves.tsx): charcoal inks, deepest at the front */
 .ocean {
   height: 55dvh;
-  --kash-wave-1: rgb(13 42 32 / 0.55);
-  --kash-wave-2: rgb(17 57 44 / 0.6);
-  --kash-wave-3: rgb(20 66 50 / 0.7);
-  --kash-wave-4: rgb(11 42 32 / 0.9);
+  --kash-wave-1: rgb(22 28 33 / 0.55);
+  --kash-wave-2: rgb(54 69 79 / 0.6);
+  --kash-wave-3: rgb(54 69 79 / 0.7);
+  --kash-wave-4: rgb(38 48 56 / 0.9);
 }
 
 /* swell rolls one way at a steady pace, and lifts and settles like water, never in step */
@@ -155,7 +160,7 @@
   }
 }
 
-/* a primary action that cannot run yet keeps its weight in greenback ink, with quiet text */
+/* a primary action that cannot run yet keeps its weight in charcoal ink, with quiet text */
 [data-slot="button"][data-variant="default"]:disabled {
   background-color: var(--kash-hero);
   color: var(--kash-hero-muted);
