@@ -19,8 +19,8 @@ const STEPS: Step[] = [
     visual: <EspeesArt />,
   },
   {
-    lead: "Part of the",
-    accent: "global economy",
+    lead: "The currency of",
+    accent: "the new economy",
     body: "Kash moves across borders in seconds. Pay, get paid and spend Kash anywhere in the world.",
     visual: <GlobalArt />,
   },

@@ -30,19 +30,15 @@ import { ListGroup, ListRow, RowIcon } from "@/components/ui/list-group";
 import { toast } from "@/components/ui/toast";
 import { useDisplayCurrency } from "@/hooks/use-display-currency";
 import { currencyOf } from "@/lib/currency";
-import { notReadyMessage } from "@/lib/not-ready";
 import pkg from "@/package.json";
 import { Appearance } from "./appearance";
 import { InviteSheet } from "./invite-sheet";
 import { LimitsSheet } from "./limits-sheet";
+import { LanguageSheet } from "./language-sheet";
 import { NotificationsSheet } from "./notifications-sheet";
+import { LANGUAGES, useSupportLanguage } from "../hooks/use-support-language";
 
-type Sheet = "currency" | "invite" | "limits" | "notifications" | null;
-
-function comingSoon(what: string) {
-  const { title, description } = notReadyMessage(what);
-  toast.info(title, { description });
-}
+type Sheet = "currency" | "invite" | "language" | "limits" | "notifications" | null;
 
 function Icon({ icon: Glyph, tone }: { icon: WorldStreetIcon; tone?: "danger" }) {
   return (
@@ -75,6 +71,8 @@ export function SettingsList({
 }) {
   const { currency, setCurrency } = useDisplayCurrency();
   const [sheet, setSheet] = useState<Sheet>(null);
+  const { language } = useSupportLanguage();
+  const languageName = LANGUAGES.find((option) => option.id === language)?.native ?? "English";
   const { flag, name } = currencyOf(currency);
   const close = (open: boolean) => !open && setSheet(null);
 
@@ -180,9 +178,9 @@ export function SettingsList({
         />
         <ListRow
           title="Language"
-          detail="English. More languages are on the way"
+          detail={`${languageName} for support and messages`}
           leading={<Icon icon={LanguagesIcon} />}
-          onSelect={() => comingSoon("More languages")}
+          onSelect={() => setSheet("language")}
         />
       </ListGroup>
 
@@ -197,7 +195,7 @@ export function SettingsList({
           title="Chat with us"
           detail="A real person, any time"
           leading={<Icon icon={MessageCircleIcon} />}
-          onSelect={() => comingSoon("Live chat")}
+          href="/help/chat/"
         />
         <ListRow
           title="Report a scam"
@@ -208,11 +206,7 @@ export function SettingsList({
       </ListGroup>
 
       <ListGroup title="About">
-        <ListRow
-          title="Terms and privacy"
-          leading={<Icon icon={ScaleIcon} />}
-          onSelect={() => comingSoon("Terms and privacy")}
-        />
+        <ListRow title="Terms and privacy" leading={<Icon icon={ScaleIcon} />} href="/legal/" />
         <ListRow
           title="See the intro again"
           leading={<Icon icon={BookOpenIcon} />}
@@ -242,6 +236,7 @@ export function SettingsList({
       <InviteSheet username={username} isOpen={sheet === "invite"} onOpenChange={close} />
       <LimitsSheet isOpen={sheet === "limits"} onOpenChange={close} />
       <NotificationsSheet isOpen={sheet === "notifications"} onOpenChange={close} />
+      <LanguageSheet isOpen={sheet === "language"} onOpenChange={close} />
     </div>
   );
 }

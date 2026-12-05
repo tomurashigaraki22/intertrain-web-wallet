@@ -12,10 +12,8 @@ import {
   type WorldStreetIcon,
 } from "@worldstreet/icons";
 import Link from "next/link";
-import { toast } from "@/components/ui/toast";
-import { notReadyMessage } from "@/lib/not-ready";
 
-type Service = { label: string; icon: WorldStreetIcon; href?: string };
+type Service = { label: string; icon: WorldStreetIcon; href: string };
 
 const SERVICES: Service[] = [
   { label: "Airtime", icon: AirtimeIcon, href: "/pay/airtime/" },
@@ -42,18 +40,10 @@ function ServiceTile({ service }: { service: Service }) {
     </>
   );
 
-  if (service.href) {
-    return (
-      <Link href={service.href} className={tile}>
-        {body}
-      </Link>
-    );
-  }
-  const { title, description } = notReadyMessage(service.label);
   return (
-    <button type="button" className={tile} onClick={() => toast.info(title, { description })}>
+    <Link href={service.href} className={tile}>
       {body}
-    </button>
+    </Link>
   );
 }
 
