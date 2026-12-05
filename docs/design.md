@@ -77,3 +77,29 @@ The WorldStreet Figma branch (Buttons & Badges, Finance) is ahead of the publish
 6. Touch targets at least 44 px. Labels on every control. Focus is visible.
 7. Copy is plain and web2: no "swap", "bridge", "gas", "on-ramp" or wallet addresses as main content.
 8. Works in light and dark.
+
+## Design review
+
+Run this on every screen before it ships. Each line is a principle turned into something you can check.
+
+**Hierarchy.** One focal point per screen: the amount, the card, or the one decision. Headings step down by size and weight (`type-heading-1` for a flow title, `type-heading-3` for a sheet, `type-label` for a group). Muted text is for support, never for the thing the person came to do.
+
+**Consistency.** Grouped lists use `ListGroup` or the same recipe: `rounded-dialog`, `bg-surface-default`, `p-1.5`, rows `rounded-card px-2.5 py-3`. Group labels are `type-label text-fg-muted`. Flow screens use `FlowScreen`; money flows end in `PaymentFlow`. A pattern used twice becomes a component.
+
+**Spacing and proximity.** 4 px grid. Inside a row: 12 px between icon and text. Between related rows: none, they share a container. Between groups: 28 px. Page gutter: `px-gutter` on tabs, `px-6` in flows. Padding is symmetric unless content demands otherwise.
+
+**Alignment.** Text and icons share one left edge per container. Amounts right-align with `tabular-nums`. Badges sit on the line they describe, never floating.
+
+**Contrast and colour.** 60/30/10: canvas, greenback surfaces, gold. Gold is the one primary action or the selected state, never decoration. Body text meets WCAG 4.5:1, large text 3:1, in light and dark. Meaning is never colour alone: errors have words, statuses have labels, selections have a check.
+
+**Simplicity and progressive disclosure.** One task per screen in a flow. Advanced options (filters, custom dates, limits) live in a sheet. No duplicated entry points on the same screen. Copy fits on one line at 390 px; if it truncates with "…", rewrite it.
+
+**Feedback.** Every press scales, every async action shows a spinner or skeleton, every result has a success or error state with words. Money uses `StatefulButton` or the receipt. Numbers that change roll.
+
+**Error prevention and user control.** Validate inline, before submit. Amounts check balance and limits as they are typed. Destructive actions use `HoldButton` and approval. Crypto that leaves the wallet uses `SlideToConfirm`. Every screen has a way back; Back from review keeps what was typed.
+
+**Closure.** Every flow ends on a screen that says what happened, what it cost, and what to do next (Done, Share, View in Activity).
+
+**Familiarity.** Follow money-app conventions: keypad for amounts and PINs, bottom sheets for choices, tabs at the bottom, back at top left. Novelty belongs in brand moments (splash, receipt, card), not in navigation.
+
+**Accessibility.** Touch targets at least 44 px. Every icon-only button has `aria-label`. Focus is visible, never auto-focused into a keypad. Live regions announce errors and status. Reduced motion keeps the result and drops the travel. Sheets prevent auto-focus on open.

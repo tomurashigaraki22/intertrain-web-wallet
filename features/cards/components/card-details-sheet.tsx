@@ -18,7 +18,7 @@ const SHOW_FOR_S = 30;
 function copy(label: string, value: string) {
   navigator.clipboard
     .writeText(value)
-    .then(() => toast.success(`${label} copied`))
+    .then(() => toast.success(`${label} copied`, { icon: CopyIcon }))
     .catch(() => toast.error("Couldn't copy. Press and hold to select it instead."));
 }
 
@@ -36,6 +36,7 @@ export function CardDetailsSheet({
     <Sheet open={secrets !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="bottom"
+        onOpenAutoFocus={(event) => event.preventDefault()}
         className="rounded-t-dialog px-6 pt-6 pb-[max(env(safe-area-inset-bottom),1.5rem)]"
       >
         {secrets && <Details secrets={secrets} nameOnCard={nameOnCard} onClose={onClose} />}

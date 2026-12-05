@@ -1,7 +1,7 @@
 "use client";
 
 import { BellIcon, CheckIcon } from "@worldstreet/icons";
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { FlowScreen } from "@/components/patterns/flow-screen";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,12 +20,12 @@ const CORRIDORS = [
 
 // Send abroad runs through Centiiv, which isn't connected yet; this says so plainly and takes a sign-up
 export default function SendAbroadPage() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const { isOn: isWaiting, setOn: setWaiting } = useStoredFlag("kash.waitlist.send-abroad");
 
   return (
     <FlowScreen
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       title="Send money abroad"
       description="Pay family, school fees and suppliers in their own currency, straight from Spendable."
       footer={

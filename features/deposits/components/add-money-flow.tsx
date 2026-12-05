@@ -159,7 +159,6 @@ export function AddMoneyFlow({ onExit, onDone }: { onExit: () => void; onDone: (
         description="It's yours alone. Save it to add money any time."
         footer={
           <Button
-            variant="inverse"
             size="xl"
             className="w-full"
             isLoading={report.isPending}
@@ -373,6 +372,7 @@ function AccountCard({ account, kobo }: { account: DepositAccount; kobo: bigint 
 
       <div className="flex gap-2">
         <Button
+          variant="secondary"
           size="lg"
           className="flex-1"
           iconStart={<CopyIcon aria-hidden />}

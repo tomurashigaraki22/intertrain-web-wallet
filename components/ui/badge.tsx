@@ -69,7 +69,7 @@ const badgeVariants = cva(
       size: {
         xs: "min-h-5 px-2 text-12 [&>svg]:size-glyph-xs",
         sm: "min-h-6 px-2 text-12 [&>svg]:size-glyph-xs",
-        md: "min-h-7 px-3 text-13 [&>svg]:size-glyph-md",
+        md: "min-h-7 px-3 fs-13 [&>svg]:size-glyph-md",
         lg: "min-h-8 px-3 text-14 [&>svg]:size-glyph-sm",
       },
     },

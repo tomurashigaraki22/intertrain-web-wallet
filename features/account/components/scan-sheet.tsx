@@ -49,7 +49,7 @@ export function ScanSheet({
   const copy = () =>
     navigator.clipboard
       .writeText(handle)
-      .then(() => toast.success("Username copied"))
+      .then(() => toast.success("Username copied", { icon: CopyIcon }))
       .catch(() => toast.error("Couldn't copy. Long-press the name instead."));
 
   // the phone's share sheet where there is one, copying where there isn't

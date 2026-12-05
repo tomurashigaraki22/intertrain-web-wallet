@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { HelpScreen } from "@/features/help";
 
 export default function HelpPage() {
-  const router = useRouter();
-  return <HelpScreen onBack={() => router.back()} />;
+  const goBack = useGoBack();
+  return <HelpScreen onBack={() => goBack()} />;
 }

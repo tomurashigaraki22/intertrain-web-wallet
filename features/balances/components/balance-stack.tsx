@@ -26,7 +26,14 @@ import { useHiddenBalances } from "@/hooks/use-hidden-balances";
 import { CurrencySheet } from "@/components/ui/currency-sheet";
 import { GlassAction } from "@/components/ui/glass-action";
 import { useDisplayCurrency } from "@/hooks/use-display-currency";
-import { formatKash, formatMoneyWhole, kashToMinor, moneyParts } from "@/lib/money";
+import { SPENDABLE_CURRENCIES, useSpendableCurrency } from "@/hooks/use-spendable-currency";
+import {
+  formatKash,
+  formatKashDollars,
+  formatMoneyWhole,
+  kashToMinor,
+  moneyParts,
+} from "@/lib/money";
 import { duration, ease } from "@/lib/motion-tokens";
 import { notReadyMessage } from "@/lib/not-ready";
 import type { Balances, Pocket } from "../api/schema";
@@ -69,17 +76,26 @@ function HeroActionButton({ action }: { action: HeroAction }) {
   );
 }
 
+// Kash shows in the display currency; Spendable is local money, so it shows in its own currency
+function usePocketCurrency(pocket: Pocket) {
+  const display = useDisplayCurrency();
+  const spendable = useSpendableCurrency();
+  return pocket === "kash" ? display : spendable;
+}
+
 function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
   const { isHidden, toggle } = useHiddenBalances();
-  const { currency, setCurrency } = useDisplayCurrency();
+  const { currency, setCurrency } = usePocketCurrency(pocket);
   const [isPickingCurrency, setIsPickingCurrency] = useState(false);
   const reduced = useReducedMotion() ?? false;
   const amount = pocket === "kash" ? balances.kash : balances.spendable;
   const shown = kashToMinor(amount, balances.rates[currency]);
   const reference =
-    currency === "USD"
-      ? `≈ ${formatMoneyWhole("NGN", kashToMinor(amount, balances.rates.NGN))}`
-      : formatKash(amount);
+    pocket === "spendable"
+      ? `≈ ${formatKashDollars(amount)}`
+      : currency === "USD"
+        ? `≈ ${formatMoneyWhole("NGN", kashToMinor(amount, balances.rates.NGN))}`
+        : formatKash(amount);
 
   return (
     <section
@@ -125,7 +141,7 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
           <div className="relative overflow-hidden">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
-                key={`${currency}-${String(shown)}-${isHidden}`}
+                key={`${currency}-${isHidden}`}
                 initial={reduced ? { opacity: 0 } : { opacity: 0, y: "60%", filter: "blur(6px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 exit={reduced ? { opacity: 0 } : { opacity: 0, y: "-60%", filter: "blur(6px)" }}
@@ -162,6 +178,13 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
         onOpenChange={setIsPickingCurrency}
         value={currency}
         onChange={setCurrency}
+        {...(pocket === "spendable"
+          ? {
+              codes: SPENDABLE_CURRENCIES,
+              title: "Spendable currency",
+              description: "Spendable holds your local money. Pick the currency you spend in.",
+            }
+          : {})}
       />
     </section>
   );
@@ -177,7 +200,7 @@ function BackTab({
   onSwap: () => void;
 }) {
   const { isHidden } = useHiddenBalances();
-  const { currency } = useDisplayCurrency();
+  const { currency } = usePocketCurrency(pocket);
   const amount = pocket === "kash" ? balances.kash : balances.spendable;
 
   return (

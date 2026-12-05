@@ -33,8 +33,10 @@ const activitySchema = z.object({
   detail: z.string(),
   counterparty: counterpartySchema,
   kobo: z.bigint().positive(),
+  // the Kash that moved, shown first in dollars; kobo stays for totals and statements
+  kash: z.bigint().positive().optional(),
   direction: z.enum(["in", "out", "internal"]),
-  status: z.enum(["success", "pending", "failed"]),
+  status: z.enum(["success", "pending", "failed", "canceled"]),
   at: z.iso.datetime(),
   // rows kept for the receipt, such as the phone number or the electricity token
   receipt: z.array(z.tuple([z.string(), z.string()])).optional(),

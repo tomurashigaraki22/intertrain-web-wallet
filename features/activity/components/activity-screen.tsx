@@ -3,6 +3,7 @@
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
+  DownloadIcon,
   SearchIcon,
   SlidersHorizontalIcon,
   XIcon,
@@ -29,6 +30,7 @@ import {
   type Filters,
 } from "./filters";
 import { FiltersSheet } from "./filters-sheet";
+import { StatementSheet } from "./statement-sheet";
 
 const shortDate = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short" });
 
@@ -42,11 +44,12 @@ function periodLabel(filters: Filters) {
   return `${from} to ${to}`;
 }
 
-export function ActivityScreen() {
+export function ActivityScreen({ holder }: { holder: { name: string; username: string } }) {
   const { data, status, error, refetch } = useActivity();
   const { isHidden } = useHiddenBalances();
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [isFiltering, setIsFiltering] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query);
   const shown = useMemo(
@@ -91,9 +94,21 @@ export function ActivityScreen() {
         aria-label="Totals"
         className="flex flex-col gap-4 rounded-dialog bg-surface-default p-4"
       >
-        <p className="type-label text-fg-secondary">
-          {isFiltered ? `${periodLabel(filters)} · ${shown.length} shown` : "All time"}
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="type-label text-fg-secondary">
+            {isFiltered ? `${periodLabel(filters)} · ${shown.length} shown` : "All time"}
+          </p>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="-my-1"
+            iconStart={<DownloadIcon aria-hidden />}
+            disabled={status !== "success"}
+            onClick={() => setIsExporting(true)}
+          >
+            Statement
+          </Button>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <Total
             label="Money in"
@@ -240,6 +255,14 @@ export function ActivityScreen() {
             )}
           </div>
         ))}
+      <StatementSheet
+        isOpen={isExporting}
+        onOpenChange={setIsExporting}
+        items={data ?? []}
+        shown={shown}
+        shownLabel={isFiltered ? periodLabel(filters) : "All time"}
+        holder={holder}
+      />
       <FiltersSheet
         isOpen={isFiltering}
         onOpenChange={setIsFiltering}

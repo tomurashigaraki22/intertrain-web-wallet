@@ -141,7 +141,7 @@ export function SecurityScreen({ onBack }: { onBack: () => void }) {
         <StaticRow
           icon={<TimerIcon aria-hidden className="size-icon-sm" />}
           title="Auto-lock"
-          detail="After 5 minutes away from Kash"
+          detail="After 5 minutes without use, or 5 minutes in the background"
           trailing={
             <Badge size="sm" variant="subtle">
               5 min

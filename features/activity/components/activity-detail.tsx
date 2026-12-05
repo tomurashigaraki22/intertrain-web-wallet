@@ -1,8 +1,9 @@
 "use client";
 
-import { CopyIcon, FlagIcon, SearchIcon, ShareIcon } from "@worldstreet/icons";
+import { CopyIcon, FileTextIcon, FlagIcon, SearchIcon, ShareIcon } from "@worldstreet/icons";
 import { useState } from "react";
 import { FlowScreen } from "@/components/patterns/flow-screen";
+import { exportReceipt } from "@/components/patterns/receipt-file";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PartyMark } from "@/components/ui/party-mark";
@@ -13,12 +14,21 @@ import type { TransactionStatus } from "@/lib/transaction-states";
 import { cn } from "@/lib/utils";
 import type { Activity } from "../api/schema";
 import { useActivityItem } from "../hooks/use-activity";
+import { amountParts, didMove } from "./amount";
 import { ReportSheet } from "./report-sheet";
 
 const STATUS: Record<Activity["status"], TransactionStatus> = {
   success: "completed",
   pending: "pending",
   failed: "failed",
+  canceled: "canceled",
+};
+
+const STEP_END: Record<Activity["status"], string> = {
+  success: "Completed",
+  pending: "Completed",
+  failed: "Failed",
+  canceled: "Canceled",
 };
 
 const when = new Intl.DateTimeFormat("en-NG", {
@@ -37,7 +47,7 @@ function referenceFor(item: Activity) {
 function copy(label: string, value: string) {
   navigator.clipboard
     .writeText(value)
-    .then(() => toast.success(`${label} copied`))
+    .then(() => toast.success(`${label} copied`, { icon: CopyIcon }))
     .catch(() => toast.error("Couldn't copy. Press and hold to select it instead."));
 }
 
@@ -86,24 +96,42 @@ function Detail({ item, onBack }: { item: Activity; onBack: () => void }) {
   const [isReporting, setIsReporting] = useState(false);
   const reference = referenceFor(item);
   const sign = item.direction === "in" ? "+" : item.direction === "out" ? "−" : "";
-  const amount = formatMoney("NGN", item.kobo);
+  const parts = amountParts(item);
+  const amount = `${parts.whole}${parts.fraction}`;
   const rows: [string, string][] = [
+    ...(item.kash !== undefined && !item.receipt?.some(([label]) => label === "Naira")
+      ? [["In naira", formatMoney("NGN", item.kobo)] as [string, string]]
+      : []),
     ...(item.receipt ?? []),
     ["Date", when.format(new Date(item.at))],
   ];
 
-  const share = () => {
-    const text = [
-      `Kash receipt: ${item.title}`,
-      `Amount: ${sign}${amount}`,
-      ...rows.map(([label, value]) => `${label}: ${value}`),
-      `Reference: ${reference}`,
-    ].join("\n");
-    if (!navigator.share) return copy("Receipt", text);
-    navigator.share({ title: "Kash receipt", text }).catch((reason: unknown) => {
-      if (reason instanceof DOMException && reason.name === "AbortError") return;
-      copy("Receipt", text);
-    });
+  const [making, setMaking] = useState<"png" | "pdf" | null>(null);
+
+  // the same ticket as the one shown right after paying, so any past payment can be re-sent
+  const save = async (format: "png" | "pdf") => {
+    setMaking(format);
+    try {
+      const outcome = await exportReceipt(
+        {
+          title: item.title,
+          detail: item.detail,
+          amount: `${sign}${amount}`,
+          status: item.status,
+          rows,
+          highlights: [],
+          reference,
+        },
+        format
+      );
+      if (outcome === "downloaded") {
+        toast.success(format === "png" ? "Receipt image saved" : "Receipt PDF saved");
+      }
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Couldn't make the receipt.");
+    } finally {
+      setMaking(null);
+    }
   };
 
   return (
@@ -111,18 +139,31 @@ function Detail({ item, onBack }: { item: Activity; onBack: () => void }) {
       onBack={onBack}
       title="Transaction"
       footer={
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            variant="secondary"
-            size="lg"
-            iconStart={<ShareIcon aria-hidden />}
-            onClick={share}
-          >
-            Share receipt
-          </Button>
+        <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant="secondary"
+              size="lg"
+              isLoading={making === "png"}
+              iconStart={<ShareIcon aria-hidden />}
+              onClick={() => void save("png")}
+            >
+              Share image
+            </Button>
+            <Button
+              variant="secondary"
+              size="lg"
+              isLoading={making === "pdf"}
+              iconStart={<FileTextIcon aria-hidden />}
+              onClick={() => void save("pdf")}
+            >
+              Save PDF
+            </Button>
+          </div>
           <Button
             variant="ghost"
             size="lg"
+            className="w-full text-fg-secondary"
             iconStart={<FlagIcon aria-hidden />}
             onClick={() => setIsReporting(true)}
           >
@@ -141,7 +182,7 @@ function Detail({ item, onBack }: { item: Activity; onBack: () => void }) {
           className={cn(
             "font-sans text-40 font-light tracking-tighter tabular-nums",
             item.direction === "in" && "text-gain-text",
-            item.status === "failed" && "text-fg-muted line-through"
+            !didMove(item) && "text-fg-muted line-through"
           )}
         >
           {sign}
@@ -191,27 +232,41 @@ function Detail({ item, onBack }: { item: Activity; onBack: () => void }) {
 // three steps every payment goes through; the last one says how it ended
 function Timeline({ item }: { item: Activity }) {
   const at = new Date(item.at);
+  const isP2p = item.kind === "p2p";
   const steps = [
     { label: "Started", detail: when.format(at), state: "done" as const },
     {
-      label: "Processing",
-      detail: item.status === "pending" ? "Waiting for the provider" : "Sent to the provider",
+      label: isP2p ? "In escrow" : "Processing",
+      detail: isP2p
+        ? item.status === "pending"
+          ? "Waiting for the buyer to pay you"
+          : "Kash held safely while the trade ran"
+        : item.status === "pending"
+          ? "Waiting for the provider"
+          : "Sent to the provider",
       state: item.status === "pending" ? ("current" as const) : ("done" as const),
     },
     {
-      label: item.status === "failed" ? "Failed" : "Completed",
+      label: STEP_END[item.status],
       detail:
         item.status === "failed"
           ? "Nothing left your balance"
-          : item.status === "pending"
-            ? "Most finish within 10 minutes"
-            : "Delivered",
-      state:
-        item.status === "failed"
-          ? ("failed" as const)
-          : item.status === "pending"
-            ? ("next" as const)
-            : ("done" as const),
+          : item.status === "canceled"
+            ? isP2p
+              ? "Your Kash came back from escrow"
+              : "Nothing left your balance"
+            : item.status === "pending"
+              ? isP2p
+                ? "You release the Kash once the naira lands"
+                : "Most finish within 10 minutes"
+              : isP2p
+                ? "Kash released, trade done"
+                : "Delivered",
+      state: !didMove(item)
+        ? ("failed" as const)
+        : item.status === "pending"
+          ? ("next" as const)
+          : ("done" as const),
     },
   ];
 

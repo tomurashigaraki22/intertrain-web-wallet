@@ -15,17 +15,33 @@ export type LedgerEntry = {
   creditKash?: bigint;
   // what Activity shows, in kobo
   kobo: bigint;
+  // the Kash that moved, when the person thinks of it in dollars rather than naira
+  kash?: bigint;
   direction: "in" | "out" | "internal";
-  status: "success" | "pending" | "failed";
+  // canceled is money that never moved, like failed, but by choice
+  status: "success" | "pending" | "failed" | "canceled";
   at: string;
   receipt: [label: string, value: string][];
 };
 
-type Stored = Omit<LedgerEntry, "debitKash" | "kobo" | "creditKash"> & {
+type Stored = Omit<LedgerEntry, "debitKash" | "kobo" | "creditKash" | "kash"> & {
   debitKash: string;
   kobo: string;
   creditKash?: string;
+  kash?: string;
 };
+
+function toStored(entry: LedgerEntry): Stored {
+  return {
+    ...entry,
+    debitKash: String(entry.debitKash),
+    kobo: String(entry.kobo),
+    creditKash: entry.creditKash === undefined ? undefined : String(entry.creditKash),
+    kash: entry.kash === undefined ? undefined : String(entry.kash),
+  };
+}
+
+const counts = (entry: LedgerEntry) => entry.status !== "failed" && entry.status !== "canceled";
 
 const KEY = "kash.mock.ledger.v1";
 
@@ -35,25 +51,31 @@ export function ledgerEntries(): LedgerEntry[] {
     ...entry,
     debitKash: BigInt(entry.debitKash),
     creditKash: entry.creditKash ? BigInt(entry.creditKash) : undefined,
+    kash: entry.kash ? BigInt(entry.kash) : undefined,
     kobo: BigInt(entry.kobo),
   }));
 }
 
 export function addLedgerEntry(entry: LedgerEntry) {
   const stored = readDevice<Stored[]>(KEY) ?? [];
-  const next: Stored = {
-    ...entry,
-    debitKash: String(entry.debitKash),
-    kobo: String(entry.kobo),
-    creditKash: entry.creditKash === undefined ? undefined : String(entry.creditKash),
-  };
-  writeDevice(KEY, [next, ...stored].slice(0, 200));
+  writeDevice(KEY, [toStored(entry), ...stored].slice(0, 200));
 }
 
-// how much each pocket has spent, failed payments excluded
+// for money that settles later, such as a sale held in escrow
+export function updateLedgerEntry(
+  id: string,
+  patch: Partial<Pick<LedgerEntry, "status" | "title" | "detail">>
+) {
+  writeDevice(
+    KEY,
+    ledgerEntries().map((entry) => toStored(entry.id === id ? { ...entry, ...patch } : entry))
+  );
+}
+
+// how much each pocket has spent, failed and canceled payments excluded
 export function ledgerSpent(pocket: LedgerEntry["pocket"]): bigint {
   return ledgerEntries()
-    .filter((entry) => entry.pocket === pocket && entry.status !== "failed")
+    .filter((entry) => entry.pocket === pocket && counts(entry))
     .reduce(
       (sum, entry) => sum + (entry.direction === "in" ? -entry.debitKash : entry.debitKash),
       0n
@@ -64,6 +86,6 @@ export function ledgerSpent(pocket: LedgerEntry["pocket"]): bigint {
 export function ledgerCredited(pocket: LedgerEntry["pocket"]): bigint {
   const other = pocket === "kash" ? "spendable" : "kash";
   return ledgerEntries()
-    .filter((entry) => entry.pocket === other && entry.status !== "failed" && entry.creditKash)
+    .filter((entry) => entry.pocket === other && counts(entry) && entry.creditKash)
     .reduce((sum, entry) => sum + (entry.creditKash ?? 0n), 0n);
 }

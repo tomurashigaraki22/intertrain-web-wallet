@@ -160,7 +160,12 @@ export function getCardTransactions(): Promise<CardTransaction[]> {
       detail: "From Kash ESP",
       kind: "top_up",
       amount: entry.debitKash,
-      status: entry.status === "success" ? "completed" : entry.status,
+      status:
+        entry.status === "success"
+          ? "completed"
+          : entry.status === "canceled"
+            ? "failed"
+            : entry.status,
       at: entry.at,
     }));
   // a card older than a day shows the kind of spending it would have

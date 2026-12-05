@@ -16,9 +16,22 @@ type CurrencySheetProps = {
   onOpenChange: (isOpen: boolean) => void;
   value: CurrencyCode;
   onChange: (code: CurrencyCode) => void;
+  // a subset to choose from, with its own heading
+  codes?: CurrencyCode[];
+  title?: string;
+  description?: string;
 };
 
-export function CurrencySheet({ isOpen, onOpenChange, value, onChange }: CurrencySheetProps) {
+export function CurrencySheet({
+  isOpen,
+  onOpenChange,
+  value,
+  onChange,
+  codes,
+  title = "Display currency",
+  description = "Kash is always held in dollars. This only changes how your balances are shown.",
+}: CurrencySheetProps) {
+  const shown = codes ? CURRENCIES.filter((currency) => codes.includes(currency.code)) : CURRENCIES;
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent
@@ -26,13 +39,11 @@ export function CurrencySheet({ isOpen, onOpenChange, value, onChange }: Currenc
         className="max-h-[85dvh] overscroll-contain rounded-t-dialog pb-[max(env(safe-area-inset-bottom),1rem)]"
       >
         <SheetHeader className="px-6 pt-6 pb-2 text-left">
-          <SheetTitle className="type-heading-3">Display currency</SheetTitle>
-          <SheetDescription className="type-body-sm text-fg-muted">
-            Kash is always held in dollars. This only changes how your balances are shown.
-          </SheetDescription>
+          <SheetTitle className="type-heading-3">{title}</SheetTitle>
+          <SheetDescription className="type-body-sm text-fg-muted">{description}</SheetDescription>
         </SheetHeader>
-        <ul aria-label="Display currency" className="flex flex-col overflow-y-auto px-3 pb-2">
-          {CURRENCIES.map((currency) => {
+        <ul aria-label={title} className="flex flex-col overflow-y-auto px-3 pb-2">
+          {shown.map((currency) => {
             const isSelected = currency.code === value;
             return (
               <li key={currency.code}>

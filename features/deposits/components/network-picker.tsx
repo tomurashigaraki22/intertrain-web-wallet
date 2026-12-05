@@ -10,6 +10,7 @@ import {
   type DepositToken,
 } from "../api/schema";
 import { TokenMark } from "./token-mark";
+import { NetworkLogo } from "@/components/ui/network-logo";
 
 export function TokenTabs({
   value,
@@ -66,12 +67,7 @@ export function NetworkList({
             onClick={() => onPick(network)}
             className="press flex w-full cursor-pointer items-center gap-3 rounded-dialog bg-surface-default px-4 py-3.5 text-left transition-[background-color,scale] hover:bg-surface-hover"
           >
-            <span
-              aria-hidden
-              className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-hover type-label text-fg-secondary"
-            >
-              {network.name.slice(0, 2)}
-            </span>
+            <NetworkLogo id={network.id} name={network.name} />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="type-body font-medium">{network.name}</span>
               <span className="flex items-center gap-1 type-caption text-fg-muted">

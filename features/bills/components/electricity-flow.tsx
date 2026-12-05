@@ -172,7 +172,7 @@ function MeterStep({
             }}
             aria-invalid={fieldError ? true : undefined}
             aria-describedby="meter-check"
-            className="h-control-lg font-sans text-18 tracking-widest tabular-nums"
+            className="h-control-lg font-sans fs-18 tracking-widest tabular-nums"
           />
         </label>
 

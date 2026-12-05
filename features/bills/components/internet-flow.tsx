@@ -134,7 +134,7 @@ function AccountStep({
             }}
             aria-invalid={fieldError ? true : undefined}
             aria-describedby="internet-check"
-            className="h-control-lg font-sans text-18 tracking-wide uppercase placeholder:normal-case placeholder:tracking-normal"
+            className="h-control-lg font-sans fs-18 tracking-wide uppercase placeholder:normal-case placeholder:tracking-normal"
           />
         </label>
         <CustomerCheck

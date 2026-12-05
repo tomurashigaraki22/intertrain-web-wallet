@@ -24,7 +24,7 @@ const SERVICES: Service[] = [
   { label: "Cable TV", icon: CableTvIcon, href: "/pay/cable/" },
   { label: "Internet", icon: InternetIcon, href: "/pay/internet/" },
   { label: "Send abroad", icon: InternationalTransferIcon, href: "/pay/send-abroad/" },
-  { label: "P2P market", icon: P2pTradingIcon },
+  { label: "P2P market", icon: P2pTradingIcon, href: "/p2p/" },
   { label: "More", icon: MoreIcon, href: "/pay/" },
 ];
 

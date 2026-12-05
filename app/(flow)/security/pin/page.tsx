@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { ChangePinFlow } from "@/features/vault";
 
 export default function ChangePinPage() {
   const router = useRouter();
-  return <ChangePinFlow onExit={() => router.back()} onDone={() => router.replace("/security/")} />;
+  const goBack = useGoBack();
+  return <ChangePinFlow onExit={() => goBack()} onDone={() => router.replace("/security/")} />;
 }

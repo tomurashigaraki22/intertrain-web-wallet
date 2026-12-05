@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { useState } from "react";
 import { useBalances } from "@/features/balances";
 import {
@@ -14,6 +15,7 @@ import { kashToMinor } from "@/lib/money";
 
 export default function TransferPage() {
   const router = useRouter();
+  const goBack = useGoBack();
   const balances = useBalances();
   const [order, setOrder] = useState<TransferOrder | null>(null);
   const save = useSaveRecipient();
@@ -25,7 +27,7 @@ export default function TransferPage() {
   return (
     <>
       <div hidden={order !== null}>
-        <TransferFlow availableKobo={available} onExit={() => router.back()} onReview={setOrder} />
+        <TransferFlow availableKobo={available} onExit={() => goBack()} onReview={setOrder} />
       </div>
       {order && (
         <PaymentFlow

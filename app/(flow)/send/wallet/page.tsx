@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { useState } from "react";
 import { useBalances } from "@/features/balances";
 import { PaymentFlow } from "@/features/payments";
@@ -8,6 +9,7 @@ import { WalletFlow, walletRequest, type WalletOrder } from "@/features/send";
 
 export default function SendToWalletPage() {
   const router = useRouter();
+  const goBack = useGoBack();
   const balances = useBalances();
   const [order, setOrder] = useState<WalletOrder | null>(null);
 
@@ -16,7 +18,7 @@ export default function SendToWalletPage() {
       <div hidden={order !== null}>
         <WalletFlow
           availableKash={balances.data?.kash ?? null}
-          onExit={() => router.back()}
+          onExit={() => goBack()}
           onReview={setOrder}
         />
       </div>

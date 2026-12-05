@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PartyMark } from "@/components/ui/party-mark";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SlideToConfirm } from "@/components/ui/slide-to-confirm";
 import { useApprove } from "@/hooks/use-approve";
 import type { PaymentRequest, PaymentResult, Quote } from "../api/schema";
 import { usePay, useQuote } from "../hooks/use-payment";
@@ -16,6 +17,13 @@ import { Receipt } from "./receipt";
 
 const POCKET = { kash: "Kash ESP", spendable: "Spendable" } as const;
 const RATE_LOCKED = new Set<PaymentRequest["kind"]>(["cash_out", "send_abroad", "send"]);
+
+// dollars to a Kash user don't convert, so there is no rate to lock
+function isRateLocked(request: PaymentRequest) {
+  return RATE_LOCKED.has(request.kind) && request.party.type !== "person";
+}
+// crypto that leaves the wallet can't be pulled back, so these take a deliberate slide first
+const SLIDE_TO = new Set<PaymentRequest["kind"]>(["send", "cash_out"]);
 
 type FlowProps = {
   request: PaymentRequest;
@@ -35,6 +43,7 @@ export function PaymentFlow({ request, onBack, onDone, onPaid, verb = "Pay" }: F
   const [result, setResult] = useState<PaymentResult | null>(null);
   const [isPaying, setIsPaying] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   const submit = async (locked: Quote) => {
     setFailure(null);
@@ -42,7 +51,10 @@ export function PaymentFlow({ request, onBack, onDone, onPaid, verb = "Pay" }: F
       title: `${verb} ${request.title}`,
       amount: formatAmount(request.amount.unit, locked.total),
     });
-    if (!approval) return;
+    if (!approval) {
+      setAttempt((count) => count + 1);
+      return;
+    }
     setIsPaying(true);
     pay.mutate(
       { request, quote: locked, approval },
@@ -51,7 +63,10 @@ export function PaymentFlow({ request, onBack, onDone, onPaid, verb = "Pay" }: F
           setResult(paid);
           if (paid.status !== "failed") onPaid?.(paid);
         },
-        onError: (error) => setFailure(error.message),
+        onError: (error) => {
+          setFailure(error.message);
+          setAttempt((count) => count + 1);
+        },
         onSettled: () => setIsPaying(false),
       }
     );
@@ -87,6 +102,7 @@ export function PaymentFlow({ request, onBack, onDone, onPaid, verb = "Pay" }: F
           verb={verb}
           unit={request.amount.unit}
           failure={failure}
+          slide={SLIDE_TO.has(request.kind) ? attempt : null}
           onRefresh={() => void quote.refetch()}
           onPay={(locked) => void submit(locked)}
         />
@@ -101,9 +117,7 @@ export function PaymentFlow({ request, onBack, onDone, onPaid, verb = "Pay" }: F
         <p className="font-sans text-40 font-light tracking-tighter tabular-nums">
           {formatAmount(request.amount.unit, request.amount.value)}
         </p>
-        {RATE_LOCKED.has(request.kind) && quote.data && (
-          <RateLock expiresAt={quote.data.expiresAt} />
-        )}
+        {isRateLocked(request) && quote.data && <RateLock expiresAt={quote.data.expiresAt} />}
       </div>
 
       <dl className="flex flex-col rounded-dialog bg-surface-default px-4 py-1">
@@ -197,6 +211,7 @@ function ReviewFooter({
   verb,
   unit,
   failure,
+  slide,
   onRefresh,
   onPay,
 }: {
@@ -206,6 +221,8 @@ function ReviewFooter({
   verb: string;
   unit: PaymentRequest["amount"]["unit"];
   failure: string | null;
+  // when set, a slide replaces the button; the number re-keys it after a cancel
+  slide: number | null;
   onRefresh: () => void;
   onPay: (quote: Quote) => void;
 }) {
@@ -246,15 +263,23 @@ function ReviewFooter({
           {failure}
         </p>
       )}
-      <Button
-        size="xl"
-        className="w-full"
-        isLoading={isLoading}
-        iconStart={<LockIcon aria-hidden />}
-        onClick={() => quote && onPay(quote)}
-      >
-        {quote ? `${verb} ${formatAmount(unit, quote.total)}` : "Getting the price…"}
-      </Button>
+      {slide !== null && quote ? (
+        <SlideToConfirm
+          key={slide}
+          label={`Slide to ${verb.toLowerCase()} ${formatAmount(unit, quote.total)}`}
+          onConfirm={() => onPay(quote)}
+        />
+      ) : (
+        <Button
+          size="xl"
+          className="w-full"
+          isLoading={isLoading}
+          iconStart={<LockIcon aria-hidden />}
+          onClick={() => quote && onPay(quote)}
+        >
+          {quote ? `${verb} ${formatAmount(unit, quote.total)}` : "Getting the price…"}
+        </Button>
+      )}
     </>
   );
 }

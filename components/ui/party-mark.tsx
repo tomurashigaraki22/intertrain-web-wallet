@@ -6,23 +6,24 @@ import { cn } from "@/lib/utils";
 export type Party =
   { type: "person"; username: string } | { type: "brand"; id: BrandId } | { type: "self" };
 
-// who money goes to or comes from: a face for people, the brand colours for companies
+// who money goes to or comes from: a face for people, the company's own logo for companies
 export function PartyMark({ party, className }: { party: Party; className?: string }) {
   if (party.type === "person") {
     return <UserAvatar seed={party.username} className={cn("size-11", className)} />;
   }
   if (party.type === "brand") {
-    const brand = BRANDS[party.id];
+    const brand: { logo: string; tile?: string } = BRANDS[party.id];
     return (
       <span
         aria-hidden
         className={cn(
-          "grid size-11 shrink-0 place-items-center rounded-pill text-12 font-semibold tracking-tight",
+          "grid size-11 shrink-0 place-items-center overflow-hidden rounded-pill bg-white ring-1 ring-line-subtle ring-inset",
           className
         )}
-        style={{ backgroundColor: brand.background, color: brand.color }}
+        style={brand.tile ? { backgroundColor: brand.tile } : undefined}
       >
-        {brand.label}
+        {/* eslint-disable-next-line @next/next/no-img-element -- static export serves files as-is */}
+        <img src={brand.logo} alt="" draggable={false} className="size-2/3 object-contain" />
       </span>
     );
   }

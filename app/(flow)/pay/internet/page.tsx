@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { useState } from "react";
 import { useBalances } from "@/features/balances";
 import { InternetFlow, internetRequest, type InternetOrder } from "@/features/bills";
@@ -9,6 +10,7 @@ import { kashToMinor } from "@/lib/money";
 
 export default function InternetPage() {
   const router = useRouter();
+  const goBack = useGoBack();
   const balances = useBalances();
   const [order, setOrder] = useState<InternetOrder | null>(null);
   const available = balances.data
@@ -19,7 +21,7 @@ export default function InternetPage() {
   return (
     <>
       <div hidden={order !== null}>
-        <InternetFlow availableKobo={available} onExit={() => router.back()} onReview={setOrder} />
+        <InternetFlow availableKobo={available} onExit={() => goBack()} onReview={setOrder} />
       </div>
       {order && (
         <PaymentFlow

@@ -1,8 +1,9 @@
 "use client";
 
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDeferredValue, useEffect } from "react";
+import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { vaultApi } from "../api";
+import { AUTO_LOCK_MS, idleDecision } from "./idle";
 import { USERNAME_RULE, type NewWallet, type RestoredWallet, type VaultState } from "../api/schema";
 
 const vaultQuery = queryOptions({
@@ -71,24 +72,54 @@ export function useUsernameCheck(username: string) {
 
 export const isValidPhrase = (phrase: string) => vaultApi.isValidPhrase(phrase);
 
-const AUTO_LOCK_MS = 5 * 60_000;
+const ACTIVITY = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;
 
-// locks the wallet when the app comes back after five minutes in the background
+// locks after five minutes without a tap, key or scroll, or five minutes in the background;
+// returns the seconds left while the "Still there?" warning should show
 export function useAutoLock() {
   const queryClient = useQueryClient();
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const lastActive = useRef(0);
+
+  const stillHere = useCallback(() => {
+    lastActive.current = Date.now();
+    setSecondsLeft(null);
+  }, []);
+
   useEffect(() => {
+    lastActive.current = Date.now();
     let hiddenAt: number | null = null;
-    const onChange = () => {
+    const lockNow = () => {
+      setSecondsLeft(null);
+      void vaultApi.lock().then((state) => queryClient.setQueryData(vaultQuery.queryKey, state));
+    };
+    const onActivity = () => {
+      lastActive.current = Date.now();
+      setSecondsLeft((current) => (current === null ? current : null));
+    };
+    const onVisibility = () => {
       if (document.visibilityState === "hidden") {
         hiddenAt = Date.now();
         return;
       }
-      if (hiddenAt && Date.now() - hiddenAt > AUTO_LOCK_MS) {
-        void vaultApi.lock().then((state) => queryClient.setQueryData(vaultQuery.queryKey, state));
-      }
+      if (hiddenAt && Date.now() - hiddenAt > AUTO_LOCK_MS) lockNow();
       hiddenAt = null;
     };
-    document.addEventListener("visibilitychange", onChange);
-    return () => document.removeEventListener("visibilitychange", onChange);
+    const timer = setInterval(() => {
+      if (document.visibilityState === "hidden") return;
+      const decision = idleDecision(Date.now() - lastActive.current);
+      if (decision.action === "lock") lockNow();
+      else setSecondsLeft(decision.action === "warn" ? decision.secondsLeft : null);
+    }, 1_000);
+
+    for (const event of ACTIVITY) window.addEventListener(event, onActivity, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(timer);
+      for (const event of ACTIVITY) window.removeEventListener(event, onActivity);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [queryClient]);
+
+  return { secondsLeft, stillHere };
 }

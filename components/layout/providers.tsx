@@ -10,7 +10,12 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      <Toaster position="top-center" />
+      {/* below the status bar and notch on phones, so a toast never sits under the clock */}
+      <Toaster
+        position="top-center"
+        offset={{ top: 16 }}
+        mobileOffset={{ top: "calc(env(safe-area-inset-top) + 10px)", left: 12, right: 12 }}
+      />
     </QueryClientProvider>
   );
 }

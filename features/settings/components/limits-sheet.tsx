@@ -1,19 +1,62 @@
 "use client";
 
+import {
+  BankTransferIcon,
+  CardIcon,
+  ReceiptIcon,
+  SendIcon,
+  type WorldStreetIcon,
+} from "@worldstreet/icons";
 import { SettingsSheet } from "./settings-sheet";
 
-// mock limits until a provider sets them; the bar shows what is left today
-const LIMITS = [
-  { label: "Bank transfers", used: 4_500_000, limit: 500_000_000, per: "a day" },
-  { label: "Bills and airtime", used: 350_000, limit: 50_000_000, per: "a day" },
-  { label: "Sending Kash", used: 0, limit: 10_000_000_000, per: "a day", isDollars: true },
-  { label: "Card spending", used: 0, limit: 200_000_000, per: "a month", isDollars: true },
+// mock limits in minor units (kobo or cents) until a provider sets them
+const LIMITS: {
+  label: string;
+  icon: WorldStreetIcon;
+  used: number;
+  limit: number;
+  per: "today" | "this month";
+  currency: "NGN" | "USD";
+}[] = [
+  {
+    label: "Bank transfers",
+    icon: BankTransferIcon,
+    used: 4_500_000,
+    limit: 500_000_000,
+    per: "today",
+    currency: "NGN",
+  },
+  {
+    label: "Bills and airtime",
+    icon: ReceiptIcon,
+    used: 350_000,
+    limit: 50_000_000,
+    per: "today",
+    currency: "NGN",
+  },
+  {
+    label: "Sending Kash",
+    icon: SendIcon,
+    used: 2_500,
+    limit: 1_000_000,
+    per: "today",
+    currency: "USD",
+  },
+  {
+    label: "Card spending",
+    icon: CardIcon,
+    used: 0,
+    limit: 500_000,
+    per: "this month",
+    currency: "USD",
+  },
 ];
 
-function money(minor: number, isDollars?: boolean) {
-  return `${isDollars ? "$" : "₦"}${(minor / 100).toLocaleString("en-NG")}`;
+function money(minor: number, currency: "NGN" | "USD") {
+  return `${currency === "USD" ? "$" : "₦"}${(minor / 100).toLocaleString("en-NG")}`;
 }
 
+// leads with what is left, since that is the question people bring here
 export function LimitsSheet({
   isOpen,
   onOpenChange,
@@ -24,36 +67,47 @@ export function LimitsSheet({
   return (
     <SettingsSheet
       title="Your limits"
-      description="How much can leave your wallet. They reset at midnight, Lagos time."
+      description="How much can leave your wallet. Daily limits reset at midnight, Lagos time."
       isOpen={isOpen}
       onOpenChange={onOpenChange}
     >
-      <ul className="flex flex-col gap-5">
-        {LIMITS.map((limit) => {
-          const share = Math.min(100, (limit.used / limit.limit) * 100);
+      <ul className="flex flex-col divide-y divide-line-subtle rounded-dialog bg-surface-default px-4">
+        {LIMITS.map(({ label, icon: Icon, used, limit, per, currency }) => {
+          const share = Math.min(100, (used / limit) * 100);
           return (
-            <li key={limit.label} className="flex flex-col gap-2">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="type-body font-medium">{limit.label}</span>
-                <span className="type-caption text-fg-muted tabular-nums">
-                  {money(limit.limit, limit.isDollars)} {limit.per}
+            <li key={label} className="flex flex-col gap-3 py-4">
+              <div className="flex items-center gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-control bg-surface-elevated text-fg">
+                  <Icon aria-hidden className="size-icon-sm" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="type-body font-medium">{label}</span>
+                  <span className="type-caption text-fg-muted tabular-nums">
+                    {money(limit, currency)} {per === "today" ? "a day" : "a month"}
+                  </span>
+                </span>
+                <span className="flex flex-col items-end">
+                  <span className="type-body font-semibold tabular-nums">
+                    {money(limit - used, currency)}
+                  </span>
+                  <span className="type-caption text-fg-muted">left</span>
                 </span>
               </div>
               <div
                 role="meter"
-                aria-label={`${limit.label} used`}
+                aria-label={`${label}: ${money(used, currency)} used of ${money(limit, currency)}`}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(share)}
-                className="h-2 overflow-hidden rounded-pill bg-surface-hover"
+                className="h-1.5 overflow-hidden rounded-pill bg-surface-strong"
               >
                 <span
                   className="block h-full rounded-pill bg-brand-solid"
-                  style={{ width: `${Math.max(share, 1.5)}%` }}
+                  style={{ width: `${share}%` }}
                 />
               </div>
               <span className="type-caption text-fg-muted tabular-nums">
-                {money(limit.limit - limit.used, limit.isDollars)} left
+                {used === 0 ? `Nothing used ${per}` : `${money(used, currency)} used ${per}`}
               </span>
             </li>
           );

@@ -180,13 +180,8 @@ export function SettingsList({
         />
         <ListRow
           title="Language"
-          detail="English"
+          detail="English. More languages are on the way"
           leading={<Icon icon={LanguagesIcon} />}
-          badge={
-            <Badge tone="info" size="xs" variant="subtle">
-              More soon
-            </Badge>
-          }
           onSelect={() => comingSoon("More languages")}
         />
       </ListGroup>

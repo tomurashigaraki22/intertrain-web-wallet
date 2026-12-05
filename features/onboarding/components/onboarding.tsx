@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ease } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { BillsArt, CardArt, DollarsArt } from "./step-art";
+import { OceanWaves } from "@/components/patterns/ocean-waves";
 
 type Step = { lead: string; accent: string; body: string; visual: ReactNode };
 
@@ -71,7 +72,8 @@ export function Onboarding({
 
   return (
     <main className="dark onboarding-surface fixed inset-0 flex flex-col text-hero-fg">
-      <div className="mx-auto flex size-full max-w-phone flex-col px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+      <OceanWaves />
+      <div className="relative mx-auto flex size-full max-w-phone flex-col px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
         <header className="flex h-12 items-center gap-4">
           <span className="type-label tabular-nums text-hero-muted">
             0{step + 1} / 0{STEPS.length}

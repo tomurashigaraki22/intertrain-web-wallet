@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import {
   CardReady,
   FreeCardReview,
@@ -22,20 +22,24 @@ type Stage =
   | { name: "ready" };
 
 // the type comes from the Cards tab link; anything else starts on virtual
-function kindFromLink(): CardKind {
-  if (typeof window === "undefined") return "virtual";
-  return new URLSearchParams(window.location.search).get("kind") === "physical"
-    ? "physical"
-    : "virtual";
-}
 
 export default function NewCardPage() {
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-canvas" />}>
+      <NewCard />
+    </Suspense>
+  );
+}
+
+function NewCard() {
   const router = useRouter();
   const { data: vault } = useVault();
   const { data: account } = useAccount();
   const [stage, setStage] = useState<Stage>({ name: "details" });
   const [isPaid, setPaid] = useState(false);
-  const [initialKind] = useState(kindFromLink);
+  const [initialKind] = useState<CardKind>(
+    useSearchParams().get("kind") === "physical" ? "physical" : "virtual"
+  );
   const [card, setCard] = useState<Parameters<typeof CardReady>[0]["card"] | null>(null);
 
   const review = stage.name === "review" ? stage.order : null;

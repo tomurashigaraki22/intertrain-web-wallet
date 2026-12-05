@@ -13,6 +13,7 @@ export function notifications(now = Date.now()): Omit<Notification, "isRead">[] 
       body: "Tunde Bakare sent you money. It's in your Spendable balance.",
       at: ago(12),
       href: "/activity/detail/?id=tx-1006",
+      party: { type: "person", username: "tundeb" },
     },
     {
       id: "n-5",
@@ -21,6 +22,7 @@ export function notifications(now = Date.now()): Omit<Notification, "isRead">[] 
       body: "₦2,000 to 0803 *** 4521 went through.",
       at: ago(95),
       href: "/activity/detail/?id=tx-1007",
+      party: { type: "brand", id: "mtn" },
     },
     {
       id: "n-4",
@@ -37,6 +39,7 @@ export function notifications(now = Date.now()): Omit<Notification, "isRead">[] 
       body: "Your ₦15,000 token is on its way. We'll tell you when it lands.",
       at: ago(60 * 26),
       href: "/activity/detail/?id=tx-1005",
+      party: { type: "brand", id: "ikeja-electric" },
     },
     {
       id: "n-2",
@@ -53,6 +56,7 @@ export function notifications(now = Date.now()): Omit<Notification, "isRead">[] 
       body: "Airtel didn't confirm. You weren't charged.",
       at: ago(60 * 75),
       href: "/activity/detail/?id=tx-1002",
+      party: { type: "brand", id: "airtel" },
     },
   ];
 }

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { UnlockScreen, useVault } from "@/features/vault";
+import { OceanWaves } from "@/components/patterns/ocean-waves";
 
 // only same-site paths, so a crafted link can't send someone elsewhere after unlocking
 function nextPath() {
@@ -19,7 +20,12 @@ export default function UnlockPage() {
     if (vault?.status === "unlocked") router.replace(nextPath());
   }, [vault?.status, router]);
 
-  if (vault?.status !== "locked") return <div className="dark onboarding-surface fixed inset-0" />;
+  if (vault?.status !== "locked")
+    return (
+      <div className="dark onboarding-surface fixed inset-0">
+        <OceanWaves />
+      </div>
+    );
   return (
     <UnlockScreen
       onUnlocked={() => router.replace(nextPath())}

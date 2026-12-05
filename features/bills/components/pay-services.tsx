@@ -20,17 +20,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stagger, StaggerItem } from "@/components/ui/stagger";
 import { toast } from "@/components/ui/toast";
+import type { CurrencyCode } from "@/lib/currency";
 import { formatMoney } from "@/lib/money";
 import { notReadyMessage } from "@/lib/not-ready";
-
-type Quick = { label: string; icon: WorldStreetIcon; href: string };
-
-const QUICK: Quick[] = [
-  { label: "Airtime", icon: AirtimeIcon, href: "/pay/airtime/" },
-  { label: "Data", icon: MobileDataIcon, href: "/pay/data/" },
-  { label: "Electricity", icon: ElectricityIcon, href: "/pay/electricity/" },
-  { label: "Cable TV", icon: CableTvIcon, href: "/pay/cable/" },
-];
 
 type Service = {
   title: string;
@@ -74,7 +66,7 @@ const GROUPS: { title: string; services: Service[] }[] = [
       },
       {
         title: "Data",
-        detail: "Daily, weekly and monthly plans on every network",
+        detail: "Daily, weekly and monthly plans",
         icon: MobileDataIcon,
         href: "/pay/data/",
       },
@@ -85,7 +77,7 @@ const GROUPS: { title: string; services: Service[] }[] = [
     services: [
       {
         title: "Electricity",
-        detail: "Ikeja, Eko, Abuja and more. Token in seconds",
+        detail: "Prepaid tokens in seconds",
         icon: ElectricityIcon,
         href: "/pay/electricity/",
       },
@@ -108,20 +100,20 @@ const GROUPS: { title: string; services: Service[] }[] = [
     services: [
       {
         title: "P2P market",
-        detail: "Buy and sell Kash with naira",
+        detail: "Buy and sell Kash with naira, escrow protected",
         icon: P2pTradingIcon,
-        badge: (
-          <Badge tone="info" size="xs" variant="subtle">
-            Soon
-          </Badge>
-        ),
+        href: "/p2p/",
       },
     ],
   },
 ];
 
-// the Pay tab: what you can spend, the four things people pay most, then everything by group
-export function PayServices({ spendableKobo }: { spendableKobo: bigint | null }) {
+// the Pay tab: what you can spend, then everything you can pay, by group
+export function PayServices({
+  spendable,
+}: {
+  spendable: { minor: bigint; currency: CurrencyCode } | null;
+}) {
   return (
     <Stagger className="flex flex-col gap-7 px-gutter pt-2 pb-stack-lg md:px-0">
       <StaggerItem>
@@ -131,11 +123,11 @@ export function PayServices({ spendableKobo }: { spendableKobo: bigint | null })
         >
           <div className="flex flex-col gap-1">
             <span className="type-caption text-hero-muted">Spendable</span>
-            {spendableKobo === null ? (
+            {spendable === null ? (
               <Skeleton className="h-7 w-28 bg-hero-tile" />
             ) : (
               <span className="font-sans text-24 font-semibold tracking-tight tabular-nums">
-                {formatMoney("NGN", spendableKobo)}
+                {formatMoney(spendable.currency, spendable.minor)}
               </span>
             )}
           </div>
@@ -151,26 +143,10 @@ export function PayServices({ spendableKobo }: { spendableKobo: bigint | null })
         </section>
       </StaggerItem>
 
-      <Stagger as="ul" className="grid grid-cols-4 gap-3">
-        {QUICK.map(({ label, icon: Icon, href }) => (
-          <StaggerItem as="li" key={label}>
-            <Link
-              href={href}
-              className="press group flex flex-col items-center gap-2 rounded-card py-1 text-center transition-[scale]"
-            >
-              <span className="grid size-14 place-items-center rounded-card bg-brand-bg-subtle text-brand-text ring-1 ring-brand-border ring-inset transition-[box-shadow] group-hover:ring-brand-solid">
-                <Icon aria-hidden className="size-icon-md" />
-              </span>
-              <span className="type-caption font-medium">{label}</span>
-            </Link>
-          </StaggerItem>
-        ))}
-      </Stagger>
-
       {GROUPS.map((group) => (
         <StaggerItem key={group.title}>
           <section aria-labelledby={`pay-${group.title}`} className="flex flex-col gap-2">
-            <h2 id={`pay-${group.title}`} className="px-1 type-label text-fg-secondary">
+            <h2 id={`pay-${group.title}`} className="px-1 type-label text-fg-muted">
               {group.title}
             </h2>
             <ul className="flex flex-col rounded-dialog bg-surface-default p-1.5">

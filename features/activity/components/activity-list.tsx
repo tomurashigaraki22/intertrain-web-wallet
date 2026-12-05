@@ -3,15 +3,16 @@ import Link from "next/link";
 import { Amount } from "@/components/ui/amount";
 import { Badge } from "@/components/ui/badge";
 import { PartyMark } from "@/components/ui/party-mark";
-import { nairaParts } from "@/lib/money";
 import type { TransactionStatus } from "@/lib/transaction-states";
 import { cn } from "@/lib/utils";
 import type { Activity } from "../api/schema";
+import { amountParts, didMove } from "./amount";
 
 const STATUS: Record<Activity["status"], TransactionStatus | null> = {
   success: null,
   pending: "pending",
   failed: "failed",
+  canceled: "canceled",
 };
 
 const LAGOS = "Africa/Lagos";
@@ -73,7 +74,7 @@ function ActivityRow({
             className={cn(
               "type-body font-medium tabular-nums",
               item.direction === "in" && "text-gain-text",
-              item.status === "failed" && "text-fg-muted line-through"
+              !didMove(item) && "text-fg-muted line-through"
             )}
           >
             <span className="sr-only">
@@ -85,7 +86,7 @@ function ActivityRow({
             </span>
             {!isHidden && <span aria-hidden>{sign}</span>}
             <Amount
-              parts={nairaParts(item.kobo)}
+              parts={amountParts(item)}
               isHidden={isHidden}
               fractionClassName="text-inherit"
             />

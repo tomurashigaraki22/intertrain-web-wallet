@@ -7,7 +7,7 @@ export function ListGroup({ title, children }: { title?: string; children: React
   return (
     <section className="flex flex-col gap-2">
       {title && <h2 className="px-1 type-label text-fg-muted">{title}</h2>}
-      <ul className="flex flex-col rounded-card bg-surface-default p-1">{children}</ul>
+      <ul className="flex flex-col rounded-dialog bg-surface-default p-1.5">{children}</ul>
     </section>
   );
 }
@@ -23,7 +23,7 @@ type ListRowProps = {
 };
 
 const row =
-  "press flex w-full cursor-pointer items-center gap-3 rounded-panel px-3 py-3 text-left transition-[scale,background-color] hover:bg-surface-hover";
+  "press flex w-full cursor-pointer items-center gap-3 rounded-card px-2.5 py-3 text-left transition-[scale,background-color] hover:bg-surface-hover";
 
 export function ListRow({ leading, title, detail, badge, trailing, href, onSelect }: ListRowProps) {
   const body = (

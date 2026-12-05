@@ -6,13 +6,14 @@ import { activityListSchema, type Activity } from "./schema";
 function all(): Activity[] {
   const made = activityListSchema.parse(
     ledgerEntries().map(
-      ({ id, kind, title, detail, counterparty, kobo, direction, status, at, receipt }) => ({
+      ({ id, kind, title, detail, counterparty, kobo, kash, direction, status, at, receipt }) => ({
         id,
         kind,
         title,
         detail,
         counterparty,
         kobo,
+        kash,
         direction,
         status,
         at,

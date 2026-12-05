@@ -8,6 +8,7 @@ import {
   ReceiptIcon,
   ShieldAlertIcon,
 } from "@worldstreet/icons";
+import { PartyMark } from "@/components/ui/party-mark";
 import { useRouter } from "next/navigation";
 import { FlowScreen } from "@/components/patterns/flow-screen";
 import { Button } from "@/components/ui/button";
@@ -125,11 +126,18 @@ export function NotificationsScreen({ onBack }: { onBack: () => void }) {
                     onClick={() => open(item)}
                     className="press flex w-full cursor-pointer gap-3 rounded-card px-3 py-3 text-left transition-[background-color,scale] hover:bg-surface-hover"
                   >
-                    <span
-                      className={cn("grid size-10 shrink-0 place-items-center rounded-pill", tile)}
-                    >
-                      <Icon aria-hidden className="size-icon-sm" />
-                    </span>
+                    {item.party ? (
+                      <PartyMark party={item.party} className="size-10" />
+                    ) : (
+                      <span
+                        className={cn(
+                          "grid size-10 shrink-0 place-items-center rounded-pill",
+                          tile
+                        )}
+                      >
+                        <Icon aria-hidden className="size-icon-sm" />
+                      </span>
+                    )}
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="flex items-start justify-between gap-2">
                         <span

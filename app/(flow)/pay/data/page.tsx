@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { useState } from "react";
 import { useBalances } from "@/features/balances";
 import { DataFlow, dataRequest, type DataOrder } from "@/features/bills";
@@ -9,6 +10,7 @@ import { kashToMinor } from "@/lib/money";
 
 export default function DataPage() {
   const router = useRouter();
+  const goBack = useGoBack();
   const balances = useBalances();
   const [order, setOrder] = useState<DataOrder | null>(null);
   const available = balances.data
@@ -19,7 +21,7 @@ export default function DataPage() {
   return (
     <>
       <div hidden={order !== null}>
-        <DataFlow availableKobo={available} onExit={() => router.back()} onReview={setOrder} />
+        <DataFlow availableKobo={available} onExit={() => goBack()} onReview={setOrder} />
       </div>
       {order && (
         <PaymentFlow

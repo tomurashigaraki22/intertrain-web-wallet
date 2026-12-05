@@ -85,6 +85,7 @@ export async function pay(
     debitKash: quote.debitKash,
     creditKash: request.kind === "cash_out" ? request.amount.value : undefined,
     kobo,
+    kash: request.amount.unit === "kobo" ? undefined : quote.total,
     direction: request.kind === "cash_out" ? "internal" : "out",
     status: result.status,
     at: result.at,

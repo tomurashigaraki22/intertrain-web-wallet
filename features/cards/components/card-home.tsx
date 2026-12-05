@@ -109,27 +109,30 @@ export function CardHome({ card }: { card: Card }) {
           </AnimatePresence>
         </motion.div>
 
-        <div className="flex items-end justify-between px-1">
-          <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 px-1">
+          <div className="flex items-center justify-between gap-3">
             <span className="type-label text-fg-muted">Card balance</span>
-            <MoneyFigure
-              parts={moneyParts("USD", kashToMinor(card.balance, 100n))}
-              className="text-fg"
-            />
+            {isOrdered ? (
+              <Badge tone="warning" icon={<TruckIcon aria-hidden />}>
+                On its way
+              </Badge>
+            ) : isFrozen ? (
+              <Badge tone="info" icon={<SnowflakeIcon aria-hidden />}>
+                Frozen
+              </Badge>
+            ) : (
+              <Badge
+                status="completed"
+                icon={<span className="size-1.5 rounded-pill bg-current" />}
+              >
+                Active
+              </Badge>
+            )}
           </div>
-          {isOrdered ? (
-            <Badge tone="warning" icon={<TruckIcon aria-hidden />}>
-              On its way
-            </Badge>
-          ) : isFrozen ? (
-            <Badge tone="info" icon={<SnowflakeIcon aria-hidden />}>
-              Frozen
-            </Badge>
-          ) : (
-            <Badge status="completed" icon={<span className="size-1.5 rounded-pill bg-current" />}>
-              Active
-            </Badge>
-          )}
+          <MoneyFigure
+            parts={moneyParts("USD", kashToMinor(card.balance, 100n))}
+            className="text-fg"
+          />
         </div>
 
         <ul className="grid grid-cols-4 gap-2">

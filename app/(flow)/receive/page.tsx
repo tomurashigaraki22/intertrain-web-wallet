@@ -1,11 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { ReceiveScreen } from "@/features/deposits";
 import { useVault } from "@/features/vault";
 
 export default function ReceivePage() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const { data: vault } = useVault();
   if (!vault?.username) return <div className="min-h-dvh bg-canvas" />;
   return (
@@ -15,7 +15,7 @@ export default function ReceivePage() {
         firstName: vault.firstName ?? `@${vault.username}`,
         avatarSeed: vault.avatarSeed ?? vault.username,
       }}
-      onBack={() => router.back()}
+      onBack={() => goBack()}
     />
   );
 }

@@ -137,7 +137,7 @@ function SmartcardStep({
             }}
             aria-invalid={fieldError ? true : undefined}
             aria-describedby="smartcard-check"
-            className="h-control-lg font-sans text-18 tracking-widest tabular-nums"
+            className="h-control-lg font-sans fs-18 tracking-widest tabular-nums"
           />
         </label>
         <CustomerCheck

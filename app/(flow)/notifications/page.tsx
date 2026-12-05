@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { NotificationsScreen } from "@/features/notifications";
 
 export default function NotificationsPage() {
-  const router = useRouter();
-  return <NotificationsScreen onBack={() => router.back()} />;
+  const goBack = useGoBack();
+  return <NotificationsScreen onBack={() => goBack()} />;
 }

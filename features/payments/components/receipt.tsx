@@ -15,13 +15,13 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { KashMark } from "@/components/ui/kash-mark";
+import { exportReceipt } from "@/components/patterns/receipt-file";
 import { PartyMark } from "@/components/ui/party-mark";
 import { toast } from "@/components/ui/toast";
 import { ease } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import type { PaymentRequest, PaymentResult, Quote } from "../api/schema";
 import { formatAmount } from "./format";
-import { drawReceipt, receiptPdf, receiptPng, shareFile } from "./receipt-file";
 
 const when = new Intl.DateTimeFormat("en-NG", {
   day: "numeric",
@@ -47,7 +47,7 @@ const HEADLINE = {
 function copy(label: string, value: string) {
   navigator.clipboard
     .writeText(value)
-    .then(() => toast.success(`${label} copied`))
+    .then(() => toast.success(`${label} copied`, { icon: CopyIcon }))
     .catch(() => toast.error("Couldn't copy. Press and hold to select it instead."));
 }
 
@@ -81,24 +81,20 @@ export function Receipt({
 
   const [making, setMaking] = useState<"png" | "pdf" | null>(null);
 
-  // draws the ticket, then hands the file to the share sheet or downloads it
-  const exportReceipt = async (format: "png" | "pdf") => {
+  const saveReceipt = async (format: "png" | "pdf") => {
     setMaking(format);
     try {
-      const canvas = drawReceipt({
-        title: request.title,
-        detail: request.detail,
-        amount: formatAmount(request.amount.unit, total),
-        status: result.status,
-        rows,
-        highlights: result.extra,
-        reference: result.reference,
-      });
-      const blob = format === "png" ? await receiptPng(canvas) : await receiptPdf(canvas);
-      const outcome = await shareFile(
-        blob,
-        `kash-receipt-${result.reference}.${format}`,
-        "Kash receipt"
+      const outcome = await exportReceipt(
+        {
+          title: request.title,
+          detail: request.detail,
+          amount: formatAmount(request.amount.unit, total),
+          status: result.status,
+          rows,
+          highlights: result.extra,
+          reference: result.reference,
+        },
+        format
       );
       if (outcome === "downloaded")
         toast.success(format === "png" ? "Receipt image saved" : "Receipt PDF saved");
@@ -252,7 +248,7 @@ export function Receipt({
                 size="lg"
                 isLoading={making === "png"}
                 iconStart={<ShareIcon aria-hidden />}
-                onClick={() => void exportReceipt("png")}
+                onClick={() => void saveReceipt("png")}
               >
                 Share image
               </Button>
@@ -261,7 +257,7 @@ export function Receipt({
                 size="lg"
                 isLoading={making === "pdf"}
                 iconStart={<FileTextIcon aria-hidden />}
-                onClick={() => void exportReceipt("pdf")}
+                onClick={() => void saveReceipt("pdf")}
               >
                 Save PDF
               </Button>

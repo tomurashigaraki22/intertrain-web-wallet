@@ -95,24 +95,63 @@
     0 12px 32px -12px rgb(0 0 0 / 0.28);
 }
 
-/* the intro: the dark canvas, dollar green pooled into it, layered waves below and a faint dot grid above */
+/* the intro: the dark canvas, dollar green pooled into it and a faint dot grid above */
 @utility onboarding-surface {
   background-color: #0c0c0f;
   background-image:
     radial-gradient(110% 60% at 90% -5%, rgb(20 66 50 / 0.95), transparent 60%),
     radial-gradient(80% 50% at -10% 105%, rgb(17 57 44 / 0.9), transparent 65%),
-    url("/textures/waves.svg"), radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.5px);
+    radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.5px);
   background-size:
     auto,
     auto,
-    100% 55%,
     22px 22px;
-  background-position:
-    0 0,
-    0 0,
-    bottom,
-    0 0;
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+
+/* the swells under it (components/patterns/ocean-waves.tsx): greenback inks, deepest at the front */
+.ocean {
+  height: 55%;
+  --kash-wave-1: rgb(13 42 32 / 0.55);
+  --kash-wave-2: rgb(17 57 44 / 0.6);
+  --kash-wave-3: rgb(20 66 50 / 0.7);
+  --kash-wave-4: rgb(11 42 32 / 0.9);
+}
+
+/* swell rolls one way at a steady pace, and lifts and settles like water, never in step */
+.ocean-drift {
+  /* two tiles wide; sliding by one tile brings it back to the start */
+  width: 200%;
+  animation: ocean-drift linear infinite;
+  will-change: transform;
+}
+
+.ocean-swell {
+  animation: ocean-swell ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes ocean-drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ocean-swell {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, var(--swell), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean-drift,
+  .ocean-swell {
+    animation: none;
+  }
 }
 
 /* a primary action that cannot run yet keeps its weight in greenback ink, with quiet text */
@@ -239,4 +278,25 @@ button,
     backdrop-filter: none;
     background-color: var(--kash-hero-deep);
   }
+}
+
+/* SearchInput draws its own clear button; hide the browser's so there is only one */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  appearance: none;
+}
+
+/* the four Figma button and badge sizes. Named fs-* rather than text-*, because cn() only knows the
+   foundation's text sizes and would read text-15 as a colour and drop the real text colour */
+@utility fs-13 {
+  font-size: var(--text-13);
+}
+@utility fs-15 {
+  font-size: var(--text-15);
+}
+@utility fs-17 {
+  font-size: var(--text-17);
+}
+@utility fs-18 {
+  font-size: var(--text-18);
 }

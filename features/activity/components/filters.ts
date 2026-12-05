@@ -1,4 +1,5 @@
 import type { Activity } from "../api/schema";
+import { didMove } from "./amount";
 
 export type Period = "all" | "today" | "7d" | "month" | "last-month" | "custom";
 export type Category =
@@ -52,6 +53,7 @@ export const STATUSES: { id: StatusFilter; label: string }[] = [
   { id: "success", label: "Completed" },
   { id: "pending", label: "Pending" },
   { id: "failed", label: "Failed" },
+  { id: "canceled", label: "Canceled" },
 ];
 
 const DAY = 86_400_000;
@@ -121,12 +123,12 @@ export function filterActivity(
   });
 }
 
-// money in and out across what is shown; failed payments never moved money
+// money in and out across what is shown, in naira
 export function totals(items: Activity[]) {
   let moneyIn = 0n;
   let moneyOut = 0n;
   for (const item of items) {
-    if (item.status === "failed") continue;
+    if (!didMove(item)) continue;
     if (item.direction === "in") moneyIn += item.kobo;
     if (item.direction === "out") moneyOut += item.kobo;
   }

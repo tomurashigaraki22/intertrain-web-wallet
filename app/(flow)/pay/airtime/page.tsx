@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { useState } from "react";
 import { useBalances } from "@/features/balances";
 import { AirtimeFlow, airtimeRequest, type AirtimeOrder } from "@/features/bills";
@@ -9,6 +10,7 @@ import { kashToMinor } from "@/lib/money";
 
 export default function AirtimePage() {
   const router = useRouter();
+  const goBack = useGoBack();
   const balances = useBalances();
   const [order, setOrder] = useState<AirtimeOrder | null>(null);
   const available = balances.data
@@ -21,7 +23,7 @@ export default function AirtimePage() {
       <div hidden={order !== null}>
         <AirtimeFlow
           availableKobo={available}
-          onExit={() => router.back()}
+          onExit={() => goBack()}
           onReview={(next) => setOrder(next)}
         />
       </div>

@@ -88,7 +88,7 @@ function Recents() {
                     href={`/send/username/?to=${encodeURIComponent(person.username)}`}
                     className="press flex w-18 flex-col items-center gap-2 transition-[scale]"
                   >
-                    <span className="rounded-pill p-0.5 ring-2 ring-brand-border">
+                    <span className="rounded-pill p-0.5 ring-1 ring-line">
                       <UserAvatar seed={person.username} className="size-14" />
                     </span>
                     <span className="w-full truncate text-center type-caption font-medium">

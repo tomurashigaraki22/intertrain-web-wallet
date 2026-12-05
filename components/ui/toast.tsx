@@ -17,6 +17,13 @@ import {
   type ExternalToast,
   type ToasterProps,
 } from "sonner";
+import {
+  AlertTriangleIcon,
+  CheckIcon,
+  InfoIcon,
+  XIcon,
+  type WorldStreetIcon,
+} from "@worldstreet/icons";
 import { cn } from "@/lib/utils";
 
 export type ToastType =
@@ -51,6 +58,8 @@ export type ToastOptions = Omit<
 > & {
   description?: ReactNode;
   action?: ToastAction;
+  // a contextual glyph for the tile, such as a copy or bell icon; the colour still says how it went
+  icon?: WorldStreetIcon;
 };
 
 export type ToastPromiseMessages<T> = {
@@ -81,7 +90,6 @@ const TONES: Record<Exclude<ToastType, "default">, string> = {
 const POP = { type: "spring", visualDuration: 0.25, bounce: 0.1 } as const;
 // critically damped, so the tile eases in without the glyph's bounce
 const SETTLE = { type: "spring", visualDuration: 0.4, bounce: 0 } as const;
-const DRAW = { duration: 0.3, delay: 0.1, ease: [0.22, 1, 0.36, 1] as const } as const;
 // sonner's enter slide is 400ms, so the icon waits for most of it before popping in
 const ARRIVAL = 0.32;
 const INSTANT = { duration: 0 } as const;
@@ -94,21 +102,24 @@ const BUMP = {
   times: [0, 0.4, 1],
 };
 
+const STATUS_ICON: Record<Exclude<ToastType, "default" | "loading">, WorldStreetIcon> = {
+  success: CheckIcon,
+  error: XIcon,
+  warning: AlertTriangleIcon,
+  info: InfoIcon,
+};
+
 function Glyph({
   type,
+  icon,
   reduced,
   delay,
 }: {
-  type: ToastType;
+  type: Exclude<ToastType, "default">;
+  icon?: WorldStreetIcon;
   reduced: boolean;
   delay: number;
 }) {
-  const stroke = {
-    initial: reduced ? false : { pathLength: 0 },
-    animate: { pathLength: 1 },
-    transition: reduced ? INSTANT : { ...DRAW, delay: DRAW.delay + delay },
-  } as const;
-
   if (type === "loading") {
     return (
       <svg
@@ -125,40 +136,26 @@ function Glyph({
     );
   }
 
+  const Icon = icon ?? STATUS_ICON[type];
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-icon-sm"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={3}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <motion.span
+      initial={reduced ? false : { rotate: type === "error" ? -12 : 0 }}
+      animate={{ rotate: 0 }}
+      transition={reduced ? INSTANT : { ...POP, delay }}
+      className="grid place-items-center"
     >
-      {type === "success" && <motion.path d="M6 12.5l4 4 8-9" {...stroke} />}
-      {type === "error" && (
-        <>
-          <motion.path d="M7.5 7.5l9 9" {...stroke} />
-          <motion.path d="M16.5 7.5l-9 9" {...stroke} />
-        </>
-      )}
-      {type === "warning" && (
-        <>
-          <motion.path d="M12 6v7" {...stroke} />
-          <circle cx="12" cy="18" r="1.6" fill="currentColor" stroke="none" />
-        </>
-      )}
-      {type === "info" && (
-        <>
-          <circle cx="12" cy="6.25" r="1.6" fill="currentColor" stroke="none" />
-          <motion.path d="M12 11v7" {...stroke} />
-        </>
-      )}
-    </svg>
+      <Icon aria-hidden className="size-icon-sm" />
+    </motion.span>
   );
 }
 
-function ToastIcon({ type }: { type: Exclude<ToastType, "default"> }) {
+function ToastIcon({
+  type,
+  icon,
+}: {
+  type: Exclude<ToastType, "default">;
+  icon?: WorldStreetIcon;
+}) {
   const reduced = useReducedMotion() ?? false;
   // only the first icon waits for the toast to land; a promise swap animates right away
   const [arrivingType] = useState(type);
@@ -197,7 +194,7 @@ function ToastIcon({ type }: { type: Exclude<ToastType, "default"> }) {
           transition={reduced ? INSTANT : { ...POP, delay }}
           className="absolute inset-0 grid place-items-center"
         >
-          <Glyph type={type} reduced={reduced} delay={delay} />
+          <Glyph type={type} icon={icon} reduced={reduced} delay={delay} />
         </motion.span>
       </AnimatePresence>
     </motion.span>
@@ -228,6 +225,7 @@ type ToastCardProps = Omit<ComponentProps<"div">, "title"> & {
   title: ReactNode;
   description?: ReactNode;
   action?: ToastAction;
+  icon?: WorldStreetIcon;
   dismissible?: boolean;
 };
 
@@ -237,6 +235,7 @@ export function ToastCard({
   title,
   description,
   action,
+  icon,
   dismissible = true,
   className,
   ...props
@@ -282,7 +281,7 @@ export function ToastCard({
         )}
         {/* sonner squeezes back toasts to the front one's height, so their content hides */}
         <div className="flex min-w-0 flex-1 items-center gap-3 transition-opacity duration-slow group-data-[expanded=false]/toast:group-data-[front=false]/toast:opacity-0 motion-reduce:transition-none">
-          {type !== "default" && <ToastIcon type={type} />}
+          {type !== "default" && <ToastIcon type={type} icon={icon} />}
           <div
             className={cn(
               "flex min-h-10 min-w-0 flex-1 flex-col justify-center",
@@ -291,14 +290,14 @@ export function ToastCard({
           >
             <p
               data-slot="toast-title"
-              className="text-14 font-semibold leading-5 tracking-[-0.01em] text-fg"
+              className="text-14 leading-5 font-semibold tracking-tight text-fg"
             >
               {title}
             </p>
             {description && (
               <p
                 data-slot="toast-description"
-                className="text-[13px] font-medium leading-[18px] text-fg-muted"
+                className="fs-13 leading-snug font-medium text-pretty text-fg-muted"
               >
                 {description}
               </p>
@@ -313,7 +312,7 @@ export function ToastCard({
                 sonner.dismiss(toastId);
               }}
               style={{ borderRadius: TILE_RADIUS }}
-              className="h-control-md shrink-0 cursor-pointer bg-surface-hover px-control-x text-[13px] font-semibold text-fg transition-[background-color,transform] hover:bg-surface-strong active:scale-95 motion-reduce:transition-none"
+              className="h-control-md shrink-0 cursor-pointer bg-surface-hover px-control-x fs-13 font-semibold text-fg transition-[background-color,transform] hover:bg-surface-strong active:scale-95 motion-reduce:transition-none"
             >
               {action.label}
             </button>
@@ -346,11 +345,29 @@ export function ToastCard({
   );
 }
 
+// a short tick on phones that support it, like banking apps; errors get a double pulse
+const HAPTIC: Partial<Record<ToastType, number | number[]>> = {
+  success: 12,
+  error: [18, 60, 18],
+  warning: 18,
+};
+
+function buzz(type: ToastType) {
+  const pattern = HAPTIC[type];
+  if (!pattern || typeof navigator === "undefined" || !navigator.vibrate) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  navigator.vibrate(pattern);
+}
+
+// errors stay longer: people need time to read what went wrong and what to do
+const DURATION: Partial<Record<ToastType, number>> = { error: 6000, warning: 5000 };
+
 function show(
   type: ToastType,
   title: ReactNode,
-  { description, action, ...options }: ToastOptions = {},
+  { description, action, icon, ...options }: ToastOptions = {},
 ) {
+  if (!options.id) buzz(type);
   return sonner.custom(
     (id) => (
       <ToastCard
@@ -359,13 +376,14 @@ function show(
         title={title}
         description={description}
         action={action}
+        icon={icon}
         dismissible={options.dismissible}
       />
     ),
     // loading stays up until it is updated or dismissed
     type === "loading"
       ? { ...options, duration: options.duration ?? Infinity }
-      : options,
+      : { ...options, duration: options.duration ?? DURATION[type] },
   );
 }
 
@@ -382,8 +400,10 @@ function promise<T>(
     duration: Infinity,
   });
   // same id swaps the content in place; duration is passed so the loading Infinity doesn't stick
-  const settle = (type: ToastType, title: ReactNode) =>
-    show(type, title, { ...options, id, duration: options.duration });
+  const settle = (type: ToastType, title: ReactNode) => {
+    buzz(type);
+    return show(type, title, { ...options, id, duration: options.duration ?? DURATION[type] });
+  };
 
   const pending = typeof task === "function" ? task() : task;
   // catch after then, so a throwing success message still leaves the spinner

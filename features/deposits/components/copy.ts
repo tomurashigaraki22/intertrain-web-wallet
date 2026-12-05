@@ -1,9 +1,10 @@
+import { CopyIcon } from "@worldstreet/icons";
 import { toast } from "@/components/ui/toast";
 
 export function copyText(label: string, value: string) {
   navigator.clipboard
     .writeText(value)
-    .then(() => toast.success(`${label} copied`))
+    .then(() => toast.success(`${label} copied`, { icon: CopyIcon }))
     .catch(() => toast.error("Couldn't copy. Press and hold to select it instead."));
 }
 

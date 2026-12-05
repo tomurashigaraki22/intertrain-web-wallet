@@ -27,11 +27,11 @@ const buttonVariants = cva(
       },
       size: {
         xs: "h-control-xs gap-1 px-2.5 text-12 [&_svg:not([class*='size-'])]:size-glyph-xs",
-        sm: "h-control-sm gap-1.5 px-3 text-13 has-[>svg:first-child]:pl-2.5 has-[>svg:last-child]:pr-2.5 [&_svg:not([class*='size-'])]:size-glyph-md",
+        sm: "h-control-sm gap-1.5 px-3 fs-13 has-[>svg:first-child]:pl-2.5 has-[>svg:last-child]:pr-2.5 [&_svg:not([class*='size-'])]:size-glyph-md",
         default:
-          "h-control-md gap-2 px-5 text-15 has-[>svg:first-child]:pl-4.5 has-[>svg:last-child]:pr-4.5 [&_svg:not([class*='size-'])]:size-glyph-sm",
-        lg: "h-control-lg gap-2 px-6 text-17 has-[>svg:first-child]:pl-5.5 has-[>svg:last-child]:pr-5.5 [&_svg:not([class*='size-'])]:size-glyph-lg",
-        xl: "h-control-xl gap-2.5 px-7 text-18 has-[>svg:first-child]:pl-6.5 has-[>svg:last-child]:pr-6.5 [&_svg:not([class*='size-'])]:size-icon-sm",
+          "h-control-md gap-2 px-5 fs-15 has-[>svg:first-child]:pl-4.5 has-[>svg:last-child]:pr-4.5 [&_svg:not([class*='size-'])]:size-glyph-sm",
+        lg: "h-control-lg gap-2 px-6 fs-17 has-[>svg:first-child]:pl-5.5 has-[>svg:last-child]:pr-5.5 [&_svg:not([class*='size-'])]:size-glyph-lg",
+        xl: "h-control-xl gap-2.5 px-7 fs-18 has-[>svg:first-child]:pl-6.5 has-[>svg:last-child]:pr-6.5 [&_svg:not([class*='size-'])]:size-icon-sm",
         "icon-xs": "size-control-xs [&_svg:not([class*='size-'])]:size-glyph-xs",
         "icon-sm": "size-control-sm [&_svg:not([class*='size-'])]:size-glyph-sm",
         icon: "size-control-md [&_svg:not([class*='size-'])]:size-icon-sm",

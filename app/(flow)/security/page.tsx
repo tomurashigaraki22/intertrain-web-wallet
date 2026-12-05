@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { SecurityScreen } from "@/features/vault";
 
 export default function SecurityPage() {
-  const router = useRouter();
-  return <SecurityScreen onBack={() => router.back()} />;
+  const goBack = useGoBack();
+  return <SecurityScreen onBack={() => goBack()} />;
 }

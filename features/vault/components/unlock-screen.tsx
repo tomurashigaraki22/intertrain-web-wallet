@@ -10,6 +10,7 @@ import { PinPad } from "@/components/ui/pin-pad";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { ease } from "@/lib/motion-tokens";
 import { useUnlockWithPasskey, useUnlockWithPin, useVault } from "../hooks/use-vault";
+import { OceanWaves } from "@/components/patterns/ocean-waves";
 
 type Method = "choose" | "pin";
 
@@ -59,7 +60,8 @@ export function UnlockScreen({
 
   return (
     <main className="dark onboarding-surface fixed inset-0 overflow-y-auto text-fg">
-      <div className="mx-auto flex min-h-full w-full max-w-phone flex-col px-6 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+      <OceanWaves />
+      <div className="relative mx-auto flex min-h-full w-full max-w-phone flex-col px-6 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
         <header className="flex h-12 items-center gap-2 text-fg-secondary">
           <KashMark className="size-6" />
           <span className="type-label">Kash</span>

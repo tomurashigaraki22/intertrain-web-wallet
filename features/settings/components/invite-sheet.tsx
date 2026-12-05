@@ -24,7 +24,7 @@ export function InviteSheet({
   const copy = () =>
     navigator.clipboard
       .writeText(link)
-      .then(() => toast.success("Invite link copied"))
+      .then(() => toast.success("Invite link copied", { icon: CopyIcon }))
       .catch(() => toast.error("Couldn't copy. Press and hold the link instead."));
   const share = () => {
     if (!navigator.share) return void copy();

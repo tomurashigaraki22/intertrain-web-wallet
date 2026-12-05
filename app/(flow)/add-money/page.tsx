@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/use-go-back";
 import { AddMoneyFlow } from "@/features/deposits";
 
 export default function AddMoneyPage() {
   const router = useRouter();
-  return <AddMoneyFlow onExit={() => router.back()} onDone={() => router.push("/")} />;
+  const goBack = useGoBack();
+  return <AddMoneyFlow onExit={() => goBack()} onDone={() => router.push("/")} />;
 }

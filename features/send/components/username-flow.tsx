@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowRightIcon, NoteIcon, SearchIcon, ShareIcon, XIcon } from "@worldstreet/icons";
+import {
+  ArrowRightIcon,
+  CopyIcon,
+  NoteIcon,
+  SearchIcon,
+  ShareIcon,
+  XIcon,
+} from "@worldstreet/icons";
 import { useState } from "react";
 import { FlowScreen } from "@/components/patterns/flow-screen";
 import { AmountPad } from "@/components/ui/amount-pad";
@@ -58,7 +65,7 @@ function SearchStep({ onExit, onPick }: { onExit: () => void; onPick: (person: P
     if (!navigator.share) {
       navigator.clipboard
         .writeText(text)
-        .then(() => toast.success("Invite copied"))
+        .then(() => toast.success("Invite copied", { icon: CopyIcon }))
         .catch(() => toast.error("Couldn't copy the invite."));
       return;
     }
@@ -213,7 +220,7 @@ export function UsernameFlow({
       step={2}
       steps={3}
       onBack={() => (initialUsername ? onExit() : setPerson(null))}
-      title={`Send to ${person.firstName}`}
+      title="How much?"
       footer={
         <Button
           size="xl"
@@ -290,16 +297,20 @@ export function UsernameFlow({
 }
 
 export function usernameRequest(order: UsernameOrder) {
+  const handle = `@${order.person.username}`;
+  // a ?to= link only knows the handle, so it shows once instead of as name and detail
+  const name = fullName(order.person);
+  const isNameKnown = name !== handle;
   const rows: [string, string][] = [
-    ["To", `${fullName(order.person)} · @${order.person.username}`],
+    ["To", isNameKnown ? `${name} · ${handle}` : handle],
     ["Arrives", "Instantly"],
   ];
   if (order.note) rows.push(["Note", order.note]);
   return {
     kind: "send" as const,
     pocket: "kash" as const,
-    title: fullName(order.person),
-    detail: `@${order.person.username}`,
+    title: name,
+    detail: isNameKnown ? handle : "",
     party: { type: "person" as const, username: order.person.username },
     amount: { unit: "kash" as const, value: order.kash },
     rows,

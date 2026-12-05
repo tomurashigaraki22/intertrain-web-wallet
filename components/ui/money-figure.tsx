@@ -1,3 +1,4 @@
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import type { MoneyParts } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +32,7 @@ export function MoneyFigure({
         </>
       ) : (
         <>
-          <span className="text-48 font-light tracking-tighter">{whole}</span>
+          <AnimatedNumber value={whole} className="text-48 font-light tracking-tighter" />
           <span className={cn("mt-1.5 text-24 font-light", mutedClassName)}>{parts.fraction}</span>
         </>
       )}

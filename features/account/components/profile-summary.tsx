@@ -57,7 +57,7 @@ export function ProfileSummary({
           onClick={() =>
             navigator.clipboard
               .writeText(handle)
-              .then(() => toast.success("Username copied"))
+              .then(() => toast.success("Username copied", { icon: CopyIcon }))
               .catch(() => toast.error("Couldn't copy. Long-press the name instead."))
           }
           className="press flex w-fit cursor-pointer items-center gap-1.5 type-body-sm text-fg-muted transition-[color,scale] hover:text-fg"

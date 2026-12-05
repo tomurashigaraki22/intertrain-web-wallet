@@ -4,6 +4,7 @@ import { CheckIcon, KeyIcon, Trash2Icon, TriangleAlertIcon } from "@worldstreet/
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { HoldButton } from "@/components/ui/hold-button";
 import {
   Sheet,
   SheetContent,
@@ -108,17 +109,22 @@ export function RemoveWalletSheet({
                 {forget.error.message}
               </p>
             )}
-            <Button
-              variant="destructive"
-              size="xl"
-              className="w-full"
-              disabled={!hasWords}
-              isLoading={forget.isPending}
-              iconStart={<Trash2Icon aria-hidden />}
-              onClick={() => void remove()}
-            >
-              Remove wallet
-            </Button>
+            {hasWords && !forget.isPending ? (
+              <HoldButton icon={<Trash2Icon aria-hidden />} onConfirm={() => void remove()}>
+                Hold to remove wallet
+              </HoldButton>
+            ) : (
+              <Button
+                variant="destructive"
+                size="xl"
+                className="w-full"
+                disabled={!hasWords}
+                isLoading={forget.isPending}
+                iconStart={<Trash2Icon aria-hidden />}
+              >
+                {forget.isPending ? "Removing…" : "Remove wallet"}
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="lg"

@@ -88,7 +88,7 @@ export function PhoneStep({
             }}
             aria-invalid={error ? true : undefined}
             aria-describedby="phone-hint"
-            className="h-control-lg font-sans text-18 tracking-wide tabular-nums"
+            className="h-control-lg font-sans fs-18 tracking-wide tabular-nums"
           />
           <span
             id="phone-hint"

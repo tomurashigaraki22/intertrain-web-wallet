@@ -9,7 +9,11 @@ export const metadata: Metadata = {
   title: "Kash Wallet",
   description:
     "Dollars you can spend. Hold Kash, pay bills, send money and use the Kash Card. Your keys never leave your phone.",
-  appleWebApp: { title: "Kash" },
+  applicationName: "Kash Wallet",
+  // opened from the home screen it runs full screen; the layout already pads for the notch
+  appleWebApp: { capable: true, title: "Kash", statusBarStyle: "black-translucent" },
+  // account and phone numbers stay plain text, not tap-to-call links
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 // the browser bar matches the canvas; theme tokens cannot reach metadata.

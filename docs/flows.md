@@ -58,7 +58,10 @@ Anything that takes money out of the app, or out of the person's control, asks f
 - ✅ **Cable TV** → provider → smartcard → customer check → package → review → approve → receipt.
 - ✅ **Internet** → provider → account → plan → review → approve → receipt.
 - 🟡 **Send abroad** (Centiiv): coming-soon screen with a waitlist until Centiiv is connected. Full flow: → country → recipient (bank or mobile money) → amount with FX quote → review → approve → receipt.
-- ⬜ **P2P market** → offers → buy or sell → order with escrow → pay or confirm → release → receipt. Large; built after the rest.
+- ✅ **P2P market** → offers (amount and method filters, merchant profile) → buy or sell → order with escrow and a 15 minute pay window → chat with the merchant.
+  - Buy: copy the account details → confirm "I've paid" with a checklist → merchant releases → rate → receipt in Activity. Appeal opens 10 minutes after paying.
+  - Sell: approve with passkey or PIN to lock Kash in escrow → buyer pays → confirm receipt with a checklist → approve the release → rate → receipt.
+  - Cancel with a reason before payment. Dispute from any open order. My orders shows in progress and past orders, with time left to pay.
 
 ## Cards
 

@@ -1,4 +1,5 @@
 import { KASH_MARK_PATHS } from "@/components/ui/kash-mark";
+import { canvasToBlob, pdfFromCanvases, shareFile } from "@/lib/pdf";
 
 // A shareable receipt drawn on a canvas: always the light Kash ticket, whatever the app theme.
 // Canvas can't read Tailwind classes, so the brand colours live here.
@@ -21,6 +22,7 @@ const STATUS = {
   success: { label: "Completed", fill: "#16a34a" },
   pending: { label: "Pending", fill: "#d97706" },
   failed: { label: "Failed", fill: "#dc2626" },
+  canceled: { label: "Canceled", fill: "#6b7280" },
 } as const;
 
 export type ReceiptData = {
@@ -188,78 +190,17 @@ export function drawReceipt(data: ReceiptData): HTMLCanvasElement {
   return canvas;
 }
 
-function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
-  return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("Couldn't make the receipt."))),
-      type,
-      quality
-    )
-  );
-}
-
 export function receiptPng(canvas: HTMLCanvasElement) {
-  return toBlob(canvas, "image/png");
+  return canvasToBlob(canvas, "image/png");
 }
 
-// a one-page PDF around a JPEG of the receipt; PDF readers decode JPEG natively, so no library is needed
-export async function receiptPdf(canvas: HTMLCanvasElement) {
-  const jpeg = new Uint8Array(await (await toBlob(canvas, "image/jpeg", 0.92)).arrayBuffer());
-  const pageWidth = 360;
-  const pageHeight = Math.round((canvas.height / canvas.width) * pageWidth);
-  const encoder = new TextEncoder();
-  const parts: Uint8Array[] = [];
-  const offsets: number[] = [];
-  let length = 0;
-  const push = (part: string | Uint8Array) => {
-    const bytes = typeof part === "string" ? encoder.encode(part) : part;
-    parts.push(bytes);
-    length += bytes.length;
-  };
-  const object = (body: string) => {
-    offsets.push(length);
-    push(`${offsets.length} 0 obj\n${body}\nendobj\n`);
-  };
-
-  push("%PDF-1.4\n");
-  object("<< /Type /Catalog /Pages 2 0 R >>");
-  object("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-  object(
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`
-  );
-  offsets.push(length);
-  push(
-    `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`
-  );
-  push(jpeg);
-  push("\nendstream\nendobj\n");
-  const draw = `q ${pageWidth} 0 0 ${pageHeight} 0 0 cm /Im0 Do Q`;
-  object(`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`);
-
-  const xref = length;
-  push(`xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n`);
-  for (const offset of offsets) push(`${String(offset).padStart(10, "0")} 00000 n \n`);
-  push(`trailer\n<< /Size ${offsets.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
-  return new Blob(parts as BlobPart[], { type: "application/pdf" });
+export function receiptPdf(canvas: HTMLCanvasElement) {
+  return pdfFromCanvases([canvas], 360);
 }
 
-// the phone's share sheet with the file attached; a download where files can't be shared
-export async function shareFile(blob: Blob, name: string, title: string) {
-  const file = new File([blob], name, { type: blob.type });
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title });
-      return "shared" as const;
-    } catch (reason) {
-      if (reason instanceof DOMException && reason.name === "AbortError")
-        return "cancelled" as const;
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1_000);
-  return "downloaded" as const;
+// draws the ticket, then hands the file to the share sheet on phones or downloads it elsewhere
+export async function exportReceipt(data: ReceiptData, format: "png" | "pdf") {
+  const canvas = drawReceipt(data);
+  const blob = format === "png" ? await receiptPng(canvas) : await receiptPdf(canvas);
+  return shareFile(blob, `kash-receipt-${data.reference}.${format}`, "Kash receipt");
 }
