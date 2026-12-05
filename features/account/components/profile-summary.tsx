@@ -1,13 +1,17 @@
 "use client";
 
-import { CopyIcon } from "@worldstreet/icons";
+import { CopyIcon, PencilIcon } from "@worldstreet/icons";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useAccount } from "../hooks/use-account";
+import { EditProfileSheet } from "./edit-profile-sheet";
 
 export function ProfileSummary() {
   const { data: account, status } = useAccount();
+  const [isEditing, setIsEditing] = useState(false);
 
   if (status !== "success") {
     return (
@@ -25,10 +29,20 @@ export function ProfileSummary() {
   const handle = `@${account.username}`;
   return (
     <div className="flex items-center gap-4">
-      <UserAvatar seed={account.username} photoUrl={account.avatarUrl} className="size-16" />
-      <div className="flex min-w-0 flex-col gap-1">
+      <button
+        type="button"
+        aria-label="Edit profile"
+        onClick={() => setIsEditing(true)}
+        className="press relative shrink-0 cursor-pointer rounded-pill transition-[scale]"
+      >
+        <UserAvatar seed={account.avatarSeed} photoUrl={account.avatarUrl} className="size-16" />
+        <span className="absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-pill bg-surface-elevated text-fg shadow-raised">
+          <PencilIcon aria-hidden className="size-glyph-xs" />
+        </span>
+      </button>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="truncate type-heading-3">
-          {account.firstName} {account.lastName}
+          {`${account.firstName} ${account.lastName}`.trim()}
         </p>
         <button
           type="button"
@@ -45,6 +59,15 @@ export function ProfileSummary() {
           <span className="sr-only">Copy username</span>
         </button>
       </div>
+      <Button
+        variant="secondary"
+        size="sm"
+        iconStart={<PencilIcon aria-hidden />}
+        onClick={() => setIsEditing(true)}
+      >
+        Edit
+      </Button>
+      <EditProfileSheet account={account} isOpen={isEditing} onOpenChange={setIsEditing} />
     </div>
   );
 }

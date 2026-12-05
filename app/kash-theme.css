@@ -48,6 +48,26 @@
 }
 
 @theme inline {
+  /* full-screen flows keep a phone-width column on tablets */
+  --container-phone: 30rem;
+  /* button and badge scale from the WorldStreet Figma branch, ahead of the published foundation */
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+  --text-17: 1.0625rem;
+  --text-18: 1.125rem;
+  --size-glyph-md: 0.875rem;
+  --size-glyph-lg: 1.125rem;
+  --tracking-button: -0.005em;
+  --animate-live-dot: live-dot 1.6s ease-in-out infinite;
+  @keyframes live-dot {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
   --color-hero: var(--kash-hero);
   --color-hero-fg: var(--kash-hero-fg);
   --color-hero-muted: var(--kash-hero-muted);
@@ -117,10 +137,111 @@ button,
   touch-action: manipulation;
 }
 
+/* iOS before 15.4 has no dvh; vh is the closest it gets */
+@supports not (height: 1dvh) {
+  .min-h-dvh {
+    min-height: 100vh;
+  }
+}
+
 /* the app scrolls like a phone app: no visible scrollbars, scrolling still works */
 * {
   scrollbar-width: none;
 }
 *::-webkit-scrollbar {
   display: none;
+}
+
+/* Button motion from the Figma spec: lift 1px on hover-capable pointers, press to 0.96 fast, spring back slow */
+.btn-motion {
+  transition:
+    scale 580ms linear(0, 0.42 9%, 0.84 19%, 1.05 29%, 1.09 36%, 1.06 45%, 1.01 58%, 0.995 72%, 1),
+    translate 200ms var(--ws-ease-standard),
+    background-color 150ms var(--ws-ease-standard),
+    color 150ms var(--ws-ease-standard),
+    box-shadow 150ms var(--ws-ease-standard),
+    width 300ms var(--ws-ease-standard);
+}
+.btn-motion:active:not(:disabled, [aria-busy="true"]) {
+  scale: 0.96;
+  transition-duration: 120ms;
+}
+@media (hover: hover) {
+  .btn-motion:hover:not(:disabled, [aria-busy="true"]) {
+    translate: 0 -1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-motion,
+  .btn-motion:active,
+  .btn-motion:hover {
+    transition:
+      background-color 150ms,
+      color 150ms;
+    scale: 1;
+    translate: none;
+  }
+}
+
+/* inner edges shared by buttons and badges; they compose with ring utilities instead of replacing them */
+@utility edge-solid {
+  --tw-inset-shadow: inset 0 1px 1px rgb(255 255 255 / 0.28), inset 0 -1px 1px rgb(0 0 0 / 0.08);
+  box-shadow:
+    var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+    var(--tw-ring-shadow), var(--tw-shadow);
+}
+@utility edge-surface {
+  --tw-inset-shadow: inset 0 1px 2px color-mix(in oklab, currentColor 8%, transparent);
+  box-shadow:
+    var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+    var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+/* Glass Button: frosted body, soft white rim, used only over expressive surfaces such as the balance card */
+.glass-button {
+  position: relative;
+  isolation: isolate;
+  background-color: rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(5px) saturate(140%);
+  backdrop-filter: blur(5px) saturate(140%);
+  box-shadow:
+    inset 1px 3px 2px rgb(255 255 255 / 0.3),
+    inset -1px -3px 2px rgb(255 255 255 / 0.1),
+    inset 0 0 14px rgb(255 255 255 / 0.3);
+}
+.glass-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: url("/textures/noise.svg");
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+}
+.glass-button[data-tone="brand"] {
+  background-color: color-mix(in oklab, var(--ws-brand-solid) 92%, transparent);
+  color: var(--ws-brand-on-solid);
+}
+@media (hover: hover) {
+  .glass-button:hover:not(:disabled) {
+    box-shadow:
+      inset 1px 3px 2px rgb(255 255 255 / 0.3),
+      inset -1px -3px 2px rgb(255 255 255 / 0.1),
+      inset 0 0 14px rgb(255 255 255 / 0.4);
+  }
+}
+.glass-button:active:not(:disabled) {
+  scale: 0.97;
+  box-shadow:
+    inset 1px 3px 2px rgb(255 255 255 / 0.3),
+    inset -1px -3px 2px rgb(255 255 255 / 0.1),
+    inset 0 0 14px rgb(255 255 255 / 0.45);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-button {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--kash-hero-deep);
+  }
 }

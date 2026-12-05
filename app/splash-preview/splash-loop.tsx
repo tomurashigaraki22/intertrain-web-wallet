@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Splash } from "@/components/layout/splash";
 
-const LOOP_MS = 4200;
+const LOOP_MS = 4800;
 
 export function SplashLoop() {
   const [run, setRun] = useState(0);

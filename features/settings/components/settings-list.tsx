@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  AlertTriangleIcon,
   BookOpenIcon,
+  CheckIcon,
   FingerprintIcon,
   HeadsetIcon,
   KeyIcon,
@@ -9,10 +11,10 @@ import {
 } from "@worldstreet/icons";
 import { useState } from "react";
 import { CurrencySheet } from "@/components/ui/currency-sheet";
+import { Badge } from "@/components/ui/badge";
 import { ListGroup, ListRow, RowIcon } from "@/components/ui/list-group";
 import { toast } from "@/components/ui/toast";
 import { useDisplayCurrency } from "@/hooks/use-display-currency";
-import { useOnboarded } from "@/hooks/use-onboarded";
 import { currencyOf } from "@/lib/currency";
 import { notReadyMessage } from "@/lib/not-ready";
 import { Appearance } from "./appearance";
@@ -30,9 +32,8 @@ function Icon({ icon: Glyph }: { icon: WorldStreetIcon }) {
   );
 }
 
-export function SettingsList() {
+export function SettingsList({ isBackedUp }: { isBackedUp: boolean }) {
   const { currency, setCurrency } = useDisplayCurrency();
-  const { setOnboarded } = useOnboarded();
   const [isPickingCurrency, setIsPickingCurrency] = useState(false);
   const { flag, name } = currencyOf(currency);
 
@@ -63,9 +64,19 @@ export function SettingsList() {
         />
         <ListRow
           title="Recovery phrase"
-          detail="Back up your wallet"
           leading={<Icon icon={KeyIcon} />}
-          onSelect={() => comingSoon("Recovery phrase")}
+          badge={
+            isBackedUp ? (
+              <Badge tone="success" size="sm" variant="subtle" icon={<CheckIcon aria-hidden />}>
+                Backed up
+              </Badge>
+            ) : (
+              <Badge tone="warning" size="sm" icon={<AlertTriangleIcon aria-hidden />}>
+                Not backed up
+              </Badge>
+            )
+          }
+          href="/backup/"
         />
       </ListGroup>
 
@@ -79,12 +90,12 @@ export function SettingsList() {
         <ListRow
           title="See the intro again"
           leading={<Icon icon={BookOpenIcon} />}
-          onSelect={() => setOnboarded(false)}
+          href="/welcome/"
         />
       </ListGroup>
 
       <p className="px-1 type-caption text-fg-muted">
-        Intertrain Wallet · Built with the{" "}
+        Kash Wallet · Built with the{" "}
         <a
           href="https://worldstreet-ds.vercel.app"
           target="_blank"

@@ -16,6 +16,8 @@
     "components/ui/toast.tsx": ["exports", "types", "duplicates"],
     "components/patterns/**": ["exports", "types", "duplicates"],
     "components/ui/sheet.tsx": ["exports", "types", "duplicates"],
-    "components/ui/amount-input.tsx": ["exports", "types", "duplicates"]
+    "components/ui/amount-input.tsx": ["exports", "types", "duplicates"],
+    "components/ui/input.tsx": ["exports", "types", "duplicates"],
+    "components/kokonutui/**": ["exports", "types", "duplicates"]
   }
 }

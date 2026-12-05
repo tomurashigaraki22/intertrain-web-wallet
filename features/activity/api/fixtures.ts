@@ -38,7 +38,7 @@ export const activity: Activity[] = [
     id: "tx-1004",
     kind: "move",
     title: "Moved to Spendable",
-    detail: "From Kash balance",
+    detail: "From Kash ESP",
     counterparty: { type: "self" },
     kobo: 8_112_300n,
     direction: "internal",

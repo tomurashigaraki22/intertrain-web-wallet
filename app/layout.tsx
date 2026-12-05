@@ -1,20 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { Providers } from "@/components/layout/providers";
+import { Splash } from "@/components/layout/splash";
 import { ThemeProvider } from "@/components/layout/theme-provider";
-import { WSK_TEXT } from "@/lib/symbol";
 
 export const metadata: Metadata = {
-  title: "Intertrain Wallet",
-  description: `Get and hold ${WSK_TEXT} on Intertrain. A self-custody wallet: your keys never leave your device.`,
-  icons: { icon: "/favicon.png" },
+  title: "Kash Wallet",
+  description:
+    "Dollars you can spend. Hold Kash, pay bills, send money and use the Kash Card. Your keys never leave your phone.",
+  appleWebApp: { title: "Kash" },
 };
 
-// the browser bar matches the canvas; theme tokens cannot reach metadata
+// the browser bar matches the canvas; theme tokens cannot reach metadata.
+// resizes-content: Android shrinks the page for the keyboard, so pinned buttons stay above it
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#0c0c0f" },
@@ -25,7 +29,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <Providers>
+            {children}
+            <Splash />
+          </Providers>
+        </ThemeProvider>
       </body>
     </html>
   );

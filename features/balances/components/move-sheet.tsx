@@ -16,7 +16,7 @@ import { dollarsToKash, formatMoney, kashToMinor } from "@/lib/money";
 import type { Balances, Pocket } from "../api/schema";
 import { useMoveBalance } from "../hooks/use-balances";
 
-const NAME: Record<Pocket, string> = { kash: "Kash", spendable: "Spendable" };
+const NAME: Record<Pocket, string> = { kash: "Kash ESP", spendable: "Spendable" };
 
 function dollars(kashBase: bigint) {
   return formatMoney("USD", kashToMinor(kashBase, 100n));
@@ -82,7 +82,7 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
         <SheetHeader className="p-0 text-left">
           <SheetTitle className="type-heading-3">Move money</SheetTitle>
           <SheetDescription className="type-body-sm text-fg-muted">
-            Between your Kash and Spendable balances. Free and instant.
+            Between your Kash ESP and Spendable balances. Free and instant.
           </SheetDescription>
         </SheetHeader>
 
@@ -151,7 +151,7 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
           <Button
             type="submit"
             size="lg"
-            className="mt-2 h-14 w-full"
+            className="mt-2 w-full"
             aria-disabled={move.isPending || undefined}
           >
             {move.isPending ? "Moving…" : amount > 0n ? `Move ${dollars(amount)}` : "Move"}

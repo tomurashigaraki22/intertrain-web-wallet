@@ -36,6 +36,7 @@ export default defineConfig([
     "contracts/**",
     "server/**",
     "worldstreet/**",
+    "components/kokonutui/**",
     "next-env.d.ts",
     ...DESIGN_SYSTEM_FILES,
     ...LEGACY,

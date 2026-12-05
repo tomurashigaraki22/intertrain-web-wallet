@@ -16,6 +16,7 @@ type ListRowProps = {
   leading?: ReactNode;
   title: string;
   detail?: string;
+  badge?: ReactNode;
   trailing?: ReactNode;
   href?: string;
   onSelect?: () => void;
@@ -24,13 +25,14 @@ type ListRowProps = {
 const row =
   "press flex w-full cursor-pointer items-center gap-3 rounded-panel px-3 py-3 text-left transition-[scale,background-color] hover:bg-surface-hover";
 
-export function ListRow({ leading, title, detail, trailing, href, onSelect }: ListRowProps) {
+export function ListRow({ leading, title, detail, badge, trailing, href, onSelect }: ListRowProps) {
   const body = (
     <>
       {leading}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate type-body font-medium">{title}</span>
         {detail && <span className="truncate type-caption text-fg-muted">{detail}</span>}
+        {badge && <span className="pt-1">{badge}</span>}
       </span>
       {trailing ?? (
         <ChevronRightIcon aria-hidden className="size-glyph-sm shrink-0 text-fg-muted" />

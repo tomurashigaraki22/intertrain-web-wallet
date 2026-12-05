@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { LogoMark } from "@/components/ui/logo-mark";
+import { KashMark } from "@/components/ui/kash-mark";
 import { ArtDefs, Drift, GroundShadow, Guilloche, Tick } from "./art-parts";
 
 const frame = "h-auto w-[min(94vw,26rem)] max-w-none select-none";
@@ -41,7 +41,7 @@ export function DollarsArt() {
             strokeOpacity="0.4"
           />
           <circle cx="155" cy="96" r="26" fill="none" stroke="#A6C4B6" strokeOpacity="0.45" />
-          <LogoMark x={140} y={83} width={30} height={27} />
+          <KashMark x={140} y={81} width={30} height={30} color="#FFC42E" />
           <text x="62" y="78" fill="#DFE9E2" fontSize="18" fontWeight="600">
             1
           </text>
@@ -70,7 +70,7 @@ export function DollarsArt() {
           strokeOpacity="0.5"
           strokeWidth="1.5"
         />
-        <LogoMark x={93} y={155} width={42} height={39} />
+        <KashMark x={93} y={153} width={42} height={42} color="#FFC42E" />
         <path
           d="M70 140a62 62 0 0 1 70-26"
           fill="none"
@@ -155,7 +155,7 @@ function CardFace({ id, x, y }: { id: string; x: number; y: number }) {
       <rect x={x} y={y} width="200" height="126" rx="14" fill={`url(#${id}-ink)`} />
       <Guilloche x={x} y={y} width={200} height={126} opacity={0.3} />
       <rect x={x + 18} y={y + 46} width="30" height="23" rx="5" fill={`url(#${id}-gold)`} />
-      <LogoMark x={x + 16} y={y + 14} width={22} height={20} />
+      <KashMark x={x + 16} y={y + 12} width={22} height={22} color="#FFC42E" />
       <text x={x + 18} y={y + 100} fill="#F4FAF6" fontSize="12" fontWeight="600">
         Kash
       </text>

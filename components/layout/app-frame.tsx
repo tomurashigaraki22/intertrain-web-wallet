@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { HomeActions, HomeGreeting } from "@/features/account";
 import { AppShell, type AppNavItem } from "@/components/patterns/app-shell-01/app-shell";
-import { LogoMark } from "@/components/ui/logo-mark";
+import { KashMark } from "@/components/ui/kash-mark";
 import { Dock } from "./dock";
 
 const TABS = [
@@ -43,8 +43,8 @@ export function AppFrame({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <AppShell
-        brand="Intertrain"
-        logo={<LogoMark className="size-control-sm shrink-0" />}
+        brand="Kash"
+        logo={<KashMark className="size-control-sm shrink-0 text-fg" />}
         title={isHome ? <HomeGreeting /> : (TITLES[path] ?? "")}
         items={TABS}
         value={path}

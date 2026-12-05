@@ -17,7 +17,6 @@ import {
   type WorldStreetIcon,
 } from "@worldstreet/icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
 import { useState } from "react";
 import { Amount } from "@/components/ui/amount";
 import { MoneyFigure } from "@/components/ui/money-figure";
@@ -25,11 +24,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { useHiddenBalances } from "@/hooks/use-hidden-balances";
 import { CurrencySheet } from "@/components/ui/currency-sheet";
+import { GlassAction } from "@/components/ui/glass-action";
 import { useDisplayCurrency } from "@/hooks/use-display-currency";
 import { formatKash, formatMoneyWhole, kashToMinor, moneyParts } from "@/lib/money";
 import { duration, ease } from "@/lib/motion-tokens";
 import { notReadyMessage } from "@/lib/not-ready";
-import { cn } from "@/lib/utils";
 import type { Balances, Pocket } from "../api/schema";
 import { MoveSheet } from "./move-sheet";
 import { useBalances } from "../hooks/use-balances";
@@ -51,7 +50,7 @@ const ACTIONS: Record<Pocket, HeroAction[]> = {
   ],
 };
 
-const LABEL: Record<Pocket, string> = { kash: "Kash", spendable: "Spendable" };
+const LABEL: Record<Pocket, string> = { kash: "Kash ESP", spendable: "Spendable" };
 
 function comingSoon(feature: string) {
   const { title, description } = notReadyMessage(feature);
@@ -59,33 +58,14 @@ function comingSoon(feature: string) {
 }
 
 function HeroActionButton({ action }: { action: HeroAction }) {
-  const Icon = action.icon;
-  const body = (
-    <>
-      <span
-        className={cn(
-          "grid size-13 place-items-center rounded-pill transition-colors",
-          action.isPrimary
-            ? "bg-brand-solid text-brand-on-solid group-hover:bg-brand-solid-hover"
-            : "bg-hero-tile text-hero-fg"
-        )}
-      >
-        <Icon aria-hidden className="size-icon-md" />
-      </span>
-      <span className="type-caption text-hero-fg">{action.label}</span>
-    </>
-  );
-  const className =
-    "press group flex w-full cursor-pointer flex-col items-center gap-2 transition-[scale]";
-
-  return action.href ? (
-    <Link href={action.href} className={className}>
-      {body}
-    </Link>
-  ) : (
-    <button type="button" className={className} onClick={() => comingSoon(action.label)}>
-      {body}
-    </button>
+  return (
+    <GlassAction
+      label={action.label}
+      icon={action.icon}
+      tone={action.isPrimary ? "brand" : "neutral"}
+      href={action.href}
+      onClick={action.href ? undefined : () => comingSoon(action.label)}
+    />
   );
 }
 
@@ -116,15 +96,9 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
           transition={{ duration: duration.standard, ease: ease.standard }}
         >
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsPickingCurrency(true)}
-              aria-label={`${LABEL[pocket]} shown in ${currency}. Change currency`}
-              className="press -ml-2 flex h-8 cursor-pointer items-center gap-1 rounded-pill px-2 type-label text-hero-muted transition-[color,scale,background-color] hover:bg-hero-tile hover:text-hero-fg"
-            >
-              {LABEL[pocket]} · {currency}
-              <ChevronDownIcon aria-hidden className="size-glyph-xs" />
-            </button>
+            <p className="flex items-baseline gap-1 type-label text-hero-muted">
+              <PocketName pocket={pocket} />
+            </p>
             <button
               type="button"
               aria-label={isHidden ? "Show balances" : "Hide balances"}
@@ -137,6 +111,15 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
               ) : (
                 <EyeIcon aria-hidden className="size-icon-sm" />
               )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPickingCurrency(true)}
+              aria-label={`Shown in ${currency}. Change currency`}
+              className="press ml-auto flex h-8 cursor-pointer items-center gap-1 rounded-pill bg-hero-tile pr-2 pl-3 type-label-sm text-hero-fg transition-[scale,background-color] hover:bg-hero-fg/20"
+            >
+              {currency}
+              <ChevronDownIcon aria-hidden className="size-glyph-xs" />
             </button>
           </div>
           <MoneyFigure
@@ -192,7 +175,9 @@ function BackTab({
       aria-label={`Show ${LABEL[pocket]} balance`}
       className="press -mt-7 flex h-23 w-full cursor-pointer items-end justify-between rounded-b-dialog bg-surface-default px-6 pb-4 text-left transition-[scale,background-color] hover:bg-surface-hover"
     >
-      <span className="type-label text-fg-secondary">{LABEL[pocket]}</span>
+      <span className="flex items-baseline gap-1 type-label text-fg-secondary">
+        <PocketName pocket={pocket} />
+      </span>
       <span className="flex items-center gap-1 type-body text-fg">
         <Amount
           parts={moneyParts(currency, kashToMinor(amount, balances.rates[currency]))}
@@ -208,7 +193,7 @@ function MoveButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
-      aria-label="Move between Kash and Spendable"
+      aria-label="Move between Kash ESP and Spendable"
       onClick={onClick}
       className="press absolute bottom-16 left-1/2 z-2 grid size-10 -translate-x-1/2 translate-y-1/2 cursor-pointer place-items-center rounded-pill bg-surface-elevated text-fg shadow-raised transition-[scale]"
     >
@@ -273,5 +258,15 @@ export function BalanceStack() {
         </div>
       )}
     </div>
+  );
+}
+
+// "ESP" sits smaller and lighter than "Kash", as in the logo lockup
+function PocketName({ pocket }: { pocket: Pocket }) {
+  if (pocket === "spendable") return LABEL.spendable;
+  return (
+    <>
+      Kash<span className="type-caption font-normal">ESP</span>
+    </>
   );
 }

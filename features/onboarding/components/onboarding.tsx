@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, ArrowRightIcon } from "@worldstreet/icons";
+import { ArrowLeftIcon, ArrowRightIcon, KeyIcon } from "@worldstreet/icons";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -14,13 +14,13 @@ const STEPS: Step[] = [
   {
     lead: "Dollars that",
     accent: "stay dollars",
-    body: "Kash is always worth $1. Add naira, hold dollars and spend whenever you like.",
+    body: "Kash Wallet holds Kash, a digital dollar that is always worth $1. Add naira, hold dollars and spend whenever you like.",
     visual: <DollarsArt />,
   },
   {
     lead: "Pay bills",
     accent: "in seconds",
-    body: "Airtime, data, electricity and TV, paid from your Spendable balance.",
+    body: "Airtime, data, electricity and TV, paid straight from your Kash Wallet.",
     visual: <BillsArt />,
   },
   {
@@ -34,7 +34,17 @@ const STEPS: Step[] = [
 const LAST = STEPS.length - 1;
 const SWIPE = 60;
 
-export function Onboarding({ onFinish }: { onFinish: () => void }) {
+type OnboardingProps = {
+  onGetStarted: () => void;
+  onHaveAccount?: () => void;
+  getStartedLabel?: string;
+};
+
+export function Onboarding({
+  onGetStarted,
+  onHaveAccount,
+  getStartedLabel = "Get started",
+}: OnboardingProps) {
   const reduced = useReducedMotion() ?? false;
   const [[step, direction], setStep] = useState<[number, number]>([0, 1]);
   const current = STEPS[step] ?? STEPS[0];
@@ -61,7 +71,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
 
   return (
     <main className="dark onboarding-surface fixed inset-0 flex flex-col text-hero-fg">
-      <div className="mx-auto flex size-full max-w-reading flex-col px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+      <div className="mx-auto flex size-full max-w-phone flex-col px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
         <header className="flex h-12 items-center gap-4">
           <span className="type-label tabular-nums text-hero-muted">
             0{step + 1} / 0{STEPS.length}
@@ -78,17 +88,15 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
               </li>
             ))}
           </ol>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => go(LAST)}
-            className={cn(
-              "press h-10 cursor-pointer rounded-pill px-3 type-label text-hero-muted transition-[color,scale,opacity] hover:text-hero-fg",
-              step === LAST && "pointer-events-none opacity-0"
-            )}
+            className={cn("text-fg-secondary", step === LAST && "pointer-events-none opacity-0")}
             tabIndex={step === LAST ? -1 : 0}
           >
             Skip
-          </button>
+          </Button>
         </header>
 
         <motion.div
@@ -125,37 +133,45 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
           {step < LAST ? (
             <div className="flex items-center gap-3">
               {step > 0 && (
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="icon-xl"
                   aria-label="Previous step"
                   onClick={() => go(step - 1)}
-                  className="press grid size-14 shrink-0 cursor-pointer place-items-center rounded-pill bg-hero-tile text-hero-fg transition-[scale]"
                 >
-                  <ArrowLeftIcon aria-hidden className="size-icon-sm" />
-                </button>
+                  <ArrowLeftIcon aria-hidden />
+                </Button>
               )}
-              <button
-                type="button"
+              <Button
+                size="xl"
+                className="flex-1"
+                iconEnd={<ArrowRightIcon aria-hidden />}
                 onClick={() => go(step + 1)}
-                className="press flex h-14 flex-1 cursor-pointer items-center justify-center gap-2 rounded-pill bg-hero-fg type-label text-hero transition-[scale]"
               >
                 Next
-                <ArrowRightIcon aria-hidden className="size-icon-sm" />
-              </button>
+              </Button>
             </div>
           ) : (
             <>
-              <Button size="lg" className="h-14 w-full" onClick={onFinish}>
-                Get started
-                <ArrowRightIcon aria-hidden />
-              </Button>
-              <button
-                type="button"
-                onClick={onFinish}
-                className="press h-12 cursor-pointer type-label text-hero-muted transition-[color,scale] hover:text-hero-fg"
+              <Button
+                size="xl"
+                className="w-full"
+                iconEnd={<ArrowRightIcon aria-hidden />}
+                onClick={onGetStarted}
               >
-                I already have an account
-              </button>
+                {getStartedLabel}
+              </Button>
+              {onHaveAccount && (
+                <Button
+                  variant="ghost"
+                  size="xl"
+                  className="w-full"
+                  iconStart={<KeyIcon aria-hidden />}
+                  onClick={onHaveAccount}
+                >
+                  I already have an account
+                </Button>
+              )}
             </>
           )}
         </footer>

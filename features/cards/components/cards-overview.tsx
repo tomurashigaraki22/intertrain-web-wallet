@@ -77,8 +77,8 @@ export function CardsOverview() {
       </div>
 
       <Button
-        size="lg"
-        className="h-14 w-full"
+        size="xl"
+        className="w-full"
         onClick={() => {
           const { title, description } = notReadyMessage(chosen.action);
           toast.info(title, { description });

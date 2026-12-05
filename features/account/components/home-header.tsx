@@ -33,7 +33,7 @@ export function HomeGreeting() {
     <span className="flex min-w-0 items-center gap-stack-sm">
       {account ? (
         <UserAvatar
-          seed={account.username}
+          seed={account.avatarSeed}
           photoUrl={account.avatarUrl}
           className="size-avatar-md shrink-0"
         />
@@ -83,7 +83,12 @@ export function HomeActions() {
         )}
       </Button>
       {account && (
-        <ScanSheet isOpen={isScanning} onOpenChange={setIsScanning} username={account.username} />
+        <ScanSheet
+          isOpen={isScanning}
+          onOpenChange={setIsScanning}
+          username={account.username}
+          avatarSeed={account.avatarSeed}
+        />
       )}
     </span>
   );

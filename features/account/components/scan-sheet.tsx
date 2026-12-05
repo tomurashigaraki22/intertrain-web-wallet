@@ -1,6 +1,13 @@
 "use client";
 
-import { CopyIcon, QrCodeIcon, ScanQrCodeIcon } from "@worldstreet/icons";
+import {
+  ArrowLeftIcon,
+  CopyIcon,
+  InfoIcon,
+  QrCodeIcon,
+  ScanQrCodeIcon,
+  ShareIcon,
+} from "@worldstreet/icons";
 import qrcode from "qrcode-generator";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,13 +18,15 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { KashMark } from "@/components/ui/kash-mark";
 import { toast } from "@/components/ui/toast";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { notReadyMessage } from "@/lib/not-ready";
 
 type View = "choose" | "my-code";
 
 function qrSvg(text: string) {
-  const code = qrcode(0, "M");
+  const code = qrcode(0, "H");
   code.addData(text);
   code.make();
   return code.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
@@ -27,13 +36,33 @@ export function ScanSheet({
   isOpen,
   onOpenChange,
   username,
+  avatarSeed,
 }: {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   username: string;
+  avatarSeed: string;
 }) {
   const [view, setView] = useState<View>("choose");
   const handle = `@${username}`;
+
+  const copy = () =>
+    navigator.clipboard
+      .writeText(handle)
+      .then(() => toast.success("Username copied"))
+      .catch(() => toast.error("Couldn't copy. Long-press the name instead."));
+
+  // the phone's share sheet where there is one, copying where there isn't
+  const share = () => {
+    if (!navigator.share) return copy();
+    navigator
+      .share({ title: "Pay me on Kash", text: `Send me money on Kash: ${handle}` })
+      .catch((reason: unknown) => {
+        if (reason instanceof DOMException && reason.name === "AbortError") return;
+        toast.error("Couldn't open sharing. Your username is copied instead.");
+        void copy();
+      });
+  };
 
   const close = (open: boolean) => {
     onOpenChange(open);
@@ -88,38 +117,58 @@ export function ScanSheet({
           </>
         ) : (
           <>
-            <SheetHeader className="p-0 text-left">
-              <SheetTitle className="type-heading-3">Your code</SheetTitle>
-              <SheetDescription className="type-body-sm text-fg-muted">
-                Anyone with Kash can scan this to send you money.
+            <SheetHeader className="flex-row items-center gap-2 p-0 text-left">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Back"
+                className="-ml-2"
+                onClick={() => setView("choose")}
+              >
+                <ArrowLeftIcon aria-hidden />
+              </Button>
+              <SheetTitle className="type-heading-3">Receive</SheetTitle>
+              <SheetDescription className="sr-only">
+                Anyone with Kash can scan this code to send you money.
               </SheetDescription>
             </SheetHeader>
-            <div className="mt-6 flex flex-col items-center gap-4">
-              <div
-                role="img"
-                aria-label={`QR code for ${handle}`}
-                className="size-56 rounded-card bg-white p-4 shadow-raised [&_svg]:size-full"
-                dangerouslySetInnerHTML={{ __html: qrSvg(`kash:${handle}`) }}
-              />
-              <p className="type-heading-4">{handle}</p>
-              <div className="flex w-full gap-3">
-                <Button variant="secondary" className="flex-1" onClick={() => setView("choose")}>
-                  Back
-                </Button>
+            <div className="mt-4 flex flex-col items-center gap-5 rounded-dialog bg-surface-default px-5 pt-6 pb-5">
+              <div className="flex flex-col items-center gap-2">
+                <UserAvatar seed={avatarSeed} className="size-14" />
+                <p className="type-heading-4">{handle}</p>
                 <Button
                   variant="secondary"
-                  className="flex-1"
-                  onClick={() =>
-                    navigator.clipboard
-                      .writeText(handle)
-                      .then(() => toast.success("Username copied"))
-                      .catch(() => toast.error("Couldn't copy. Long-press the name instead."))
-                  }
+                  size="xs"
+                  iconEnd={<CopyIcon aria-hidden />}
+                  onClick={copy}
+                  aria-label={`Copy ${handle}`}
                 >
-                  <CopyIcon aria-hidden />
-                  Copy username
+                  {handle}
                 </Button>
               </div>
+              <div className="relative rounded-card bg-white p-3.5 shadow-raised">
+                <div
+                  role="img"
+                  aria-label={`QR code for ${handle}`}
+                  className="size-48 [&_svg]:size-full"
+                  dangerouslySetInnerHTML={{ __html: qrSvg(`kash:${handle}`) }}
+                />
+                <span className="absolute inset-0 m-auto grid size-11 place-items-center rounded-control bg-brand-solid text-brand-on-solid ring-4 ring-white">
+                  <KashMark className="size-7" />
+                </span>
+              </div>
+              <Button
+                size="lg"
+                className="w-40"
+                iconStart={<ShareIcon aria-hidden />}
+                onClick={share}
+              >
+                Share
+              </Button>
+              <p className="flex items-start gap-1.5 text-center type-caption text-fg-muted">
+                <InfoIcon aria-hidden className="mt-px size-glyph-sm shrink-0" />
+                Scan to send instantly, or find me on Kash as {handle}.
+              </p>
             </div>
           </>
         )}

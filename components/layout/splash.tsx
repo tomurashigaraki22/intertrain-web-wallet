@@ -7,20 +7,19 @@ import {
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
-  useTransform,
 } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { DOT_FILL, MARK_CREASE_Y, MARK_DOT, MarkFront, MarkStem } from "@/components/ui/logo-mark";
+import { KASH_MARK_PATHS } from "@/components/ui/kash-mark";
 import { duration, ease } from "@/lib/motion-tokens";
 
-const WORD = "Intertrain";
-const OPEN_AT_MS = 1750;
+const WORD = "Kash";
+const OPEN_AT_MS = 2300;
 const OPEN_MS = 850;
 const REDUCED_HOLD_MS = 700;
 
 type Phase = "intro" | "opening" | "done";
 
-// the fold, then the gold dot opens like a door onto Home; plays once per full page load
+// the mark draws itself, then Home opens through the star at its centre; plays once per full page load
 export function Splash() {
   const reduced = useReducedMotion() ?? false;
   const [phase, setPhase] = useState<Phase>("intro");
@@ -38,10 +37,9 @@ export function Splash() {
     const timer = setTimeout(() => {
       const rect = markRef.current?.getBoundingClientRect();
       if (rect) {
-        const radius = (rect.width * MARK_DOT.size) / 2;
-        centerX.set(rect.left + radius);
-        centerY.set(rect.top + radius);
-        hole.set(radius * 0.6);
+        centerX.set(rect.left + rect.width / 2);
+        centerY.set(rect.top + rect.height / 2);
+        hole.set(rect.width * 0.12);
       }
       setPhase("opening");
       const reach = Math.hypot(window.innerWidth, window.innerHeight);
@@ -78,6 +76,11 @@ export function Splash() {
   );
 }
 
+const DRAW_S = 0.9;
+const STAGGER_S = 0.05;
+const FILL_AT_S = 0.25 + DRAW_S + 0.2;
+
+// each shape of the mark traces its outline, then the fill floods in
 function Mark({
   reduced,
   isOpening,
@@ -87,86 +90,40 @@ function Mark({
   isOpening: boolean;
   markRef: RefObject<HTMLDivElement | null>;
 }) {
-  const fold = useMotionValue(reduced ? 0 : 108);
-  const shadow = useTransform(fold, [108, 50, 0], [0, 0.45, 0]);
-
-  useEffect(() => {
-    if (reduced) return;
-    const controls = animate(fold, 0, {
-      type: "spring",
-      stiffness: 140,
-      damping: 17,
-      mass: 1,
-      delay: 0.38,
-    });
-    return () => controls.stop();
-  }, [fold, reduced]);
-
-  const crease = `${MARK_CREASE_Y * 100}%`;
-
   return (
-    <div ref={markRef} className="relative aspect-[321/295] w-36 [perspective:800px]">
-      <motion.div
-        className="absolute inset-0"
-        style={{ transformOrigin: "50% 100%" }}
-        initial={reduced ? false : { scaleY: 0.2, opacity: 0 }}
-        animate={isOpening ? { opacity: 0, y: 10 } : { scaleY: 1, opacity: 1, y: 0 }}
-        transition={
-          isOpening
-            ? { duration: duration.standard, ease: ease.exit }
-            : { type: "spring", visualDuration: 0.5, bounce: 0.2 }
-        }
-      >
-        <MarkStem className="absolute inset-0 size-full" />
-        <motion.span
-          className="absolute block bg-linear-to-b from-black to-transparent"
-          style={{ top: crease, height: "22%", opacity: shadow, left: "34%", right: "40%" }}
-        />
-      </motion.div>
-
-      <motion.div
-        className="absolute inset-0 [transform-style:preserve-3d]"
-        style={{ rotateX: fold, transformOrigin: `50% ${crease}` }}
-        animate={isOpening ? { opacity: 0, y: 10 } : { opacity: 1, y: 0 }}
-        transition={{ duration: duration.fast, ease: ease.exit }}
-      >
-        <MarkFront className="absolute inset-0 size-full [backface-visibility:hidden]" />
-      </motion.div>
-
-      <motion.span
-        className="absolute block rounded-pill"
-        style={{
-          backgroundColor: DOT_FILL,
-          left: 0,
-          top: 0,
-          width: `${MARK_DOT.size * 100}%`,
-          aspectRatio: "1",
-        }}
-        initial={reduced ? false : { y: -44, opacity: 0, scaleX: 1, scaleY: 1 }}
-        animate={
-          isOpening
-            ? { opacity: 0 }
-            : { y: 0, opacity: 1, scaleX: [1, 1.14, 1], scaleY: [1, 0.8, 1] }
-        }
-        transition={
-          isOpening
-            ? { duration: duration.fast, ease: ease.exit }
-            : {
-                y: { type: "spring", visualDuration: 0.45, bounce: 0.35, delay: 0.85 },
-                opacity: { duration: duration.standard, delay: 0.85 },
-                scaleX: { duration: 0.3, delay: 1.18 },
-                scaleY: { duration: 0.3, delay: 1.18 },
-              }
-        }
-      />
-    </div>
+    <motion.div
+      ref={markRef}
+      className="size-28 text-fg"
+      animate={isOpening ? { opacity: 0, scale: 0.92 } : { opacity: 1, scale: 1 }}
+      transition={{ duration: duration.fast, ease: ease.exit }}
+    >
+      <svg viewBox="0 0 64 64" className="size-full overflow-visible">
+        {KASH_MARK_PATHS.map((d, index) => (
+          <motion.path
+            key={d}
+            d={d}
+            fill="currentColor"
+            stroke="currentColor"
+            strokeWidth={0.6}
+            strokeLinejoin="round"
+            initial={reduced ? false : { pathLength: 0, fillOpacity: 0, strokeOpacity: 1 }}
+            animate={{ pathLength: 1, fillOpacity: 1, strokeOpacity: 0 }}
+            transition={{
+              pathLength: { duration: DRAW_S, ease: ease.inOut, delay: 0.25 + index * STAGGER_S },
+              fillOpacity: { duration: 0.45, ease: ease.standard, delay: FILL_AT_S },
+              strokeOpacity: { duration: 0.3, delay: FILL_AT_S + 0.3 },
+            }}
+          />
+        ))}
+      </svg>
+    </motion.div>
   );
 }
 
 function Wordmark({ reduced, isOpening }: { reduced: boolean; isOpening: boolean }) {
   return (
     <motion.p
-      className="flex font-display text-32 font-semibold tracking-tight text-fg"
+      className="flex font-display text-40 font-semibold tracking-tight text-fg"
       animate={isOpening ? { opacity: 0, y: 8 } : { opacity: 1, y: 0 }}
       transition={{ duration: duration.fast, ease: ease.exit }}
     >
@@ -175,7 +132,7 @@ function Wordmark({ reduced, isOpening }: { reduced: boolean; isOpening: boolean
           key={index}
           initial={reduced ? false : { opacity: 0, y: 10, filter: "blur(6px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ delay: 1.0 + index * 0.045, duration: 0.45, ease: ease.standard }}
+          transition={{ delay: 1.45 + index * 0.07, duration: 0.45, ease: ease.standard }}
         >
           {letter}
         </motion.span>

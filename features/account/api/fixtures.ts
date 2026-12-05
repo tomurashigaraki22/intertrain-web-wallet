@@ -5,6 +5,7 @@ export const account: Account = {
   lastName: "Obi",
   username: "adaobi",
   avatarUrl: null,
+  avatarSeed: "adaobi",
   tier: 1,
   unreadNotifications: 2,
 };

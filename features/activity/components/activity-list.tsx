@@ -1,15 +1,17 @@
 import { ArrowsDownUpIcon, ClockIcon } from "@worldstreet/icons";
 import { Amount } from "@/components/ui/amount";
+import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { BRANDS } from "@/lib/brands";
 import { nairaParts } from "@/lib/money";
+import type { TransactionStatus } from "@/lib/transaction-states";
 import { cn } from "@/lib/utils";
 import type { Activity } from "../api/schema";
 
-const STATUS_LABEL: Record<Activity["status"], string | null> = {
+const STATUS: Record<Activity["status"], TransactionStatus | null> = {
   success: null,
-  pending: "Pending",
-  failed: "Failed",
+  pending: "pending",
+  failed: "failed",
 };
 
 const LAGOS = "Africa/Lagos";
@@ -62,7 +64,7 @@ function ActivityRow({
   isHidden: boolean;
   showDay: boolean;
 }) {
-  const status = STATUS_LABEL[item.status];
+  const status = STATUS[item.status];
   const sign = item.direction === "in" ? "+" : item.direction === "out" ? "−" : "";
   const when = new Date(item.at);
 
@@ -103,16 +105,7 @@ function ActivityRow({
             fractionClassName="text-inherit"
           />
         </span>
-        {status && (
-          <span
-            className={cn(
-              "type-caption",
-              item.status === "failed" ? "text-error-text" : "text-warning-text"
-            )}
-          >
-            {status}
-          </span>
-        )}
+        {status && <Badge status={status} size="xs" variant="subtle" />}
       </div>
     </li>
   );

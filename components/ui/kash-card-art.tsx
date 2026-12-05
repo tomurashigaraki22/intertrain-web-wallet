@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { LogoMark } from "@/components/ui/logo-mark";
+import { KashMark } from "@/components/ui/kash-mark";
 import { cn } from "@/lib/utils";
 
 type KashCardArtProps = ComponentProps<"div"> & { last4?: string; kind?: "Virtual" | "Physical" };
@@ -22,7 +22,7 @@ export function KashCardArt({
     >
       <div className="absolute inset-0 flex flex-col justify-between p-[7cqw]">
         <div className="flex items-start justify-between">
-          <LogoMark className="h-[9cqw] w-auto" />
+          <KashMark className="size-[10cqw] text-brand-solid" />
           <span className="text-[4cqw] text-hero-muted">{kind}</span>
         </div>
         <span className="card-chip block h-[10cqw] w-[13cqw] rounded-[2cqw]" />

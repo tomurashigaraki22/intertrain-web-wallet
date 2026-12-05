@@ -2,7 +2,7 @@
 
 ## The product
 
-Kash wallet (Intertrain) is a mobile-first money app that must feel like Opay, Kuda, Moniepoint or Onboard, not like a crypto wallet.
+Kash Wallet (formerly Intertrain) is a mobile-first money app that must feel like Opay, Kuda, Moniepoint or Onboard, not like a crypto wallet.
 
 - **Kash**: the main balance, a crypto token. Users add money (naira on-ramp), cash out, send to other users, send abroad, and send out to a crypto wallet where the recipient gets the token they prefer.
 - **Spendable Kash**: a separate balance for daily spending: bank transfers, airtime, data, electricity and other bills. Users move money between Kash and Spendable Kash.
@@ -22,6 +22,7 @@ WorldStreet ([worldstreet-ds](https://github.com/millercreator/worldstreet-ds)) 
 - Content first. No boxes or borders that only group content; spacing does the grouping.
 - Never edit `worldstreet/` or the installed `lib` files (`utils`, `motion-tokens`, `breakpoints`). Update them by reinstalling.
 - Keep a visible credit link to https://worldstreet-ds.vercel.app.
+- For a moment WorldStreet has no piece for (a reveal, a hold-to-confirm, a number roll), look at [Kokonut UI](https://kokonutui.com) and [Vengeance UI](https://www.vengenceui.com) next. Add by URL with a dry run first (`npx shadcn@latest add https://kokonutui.com/r/<name>.json --dry-run`). They land in `components/kokonutui/` or `components/vengeance/`, stay as shipped, and get our tokens through `className` where they are used.
 
 ## Colour
 
@@ -45,6 +46,26 @@ Framer Motion (`motion/react`). Short and purposeful: 150 to 300 ms, the system 
 ## Logo
 
 Keep the current logo until the new one is approved.
+
+## Buttons and badges
+
+The WorldStreet Figma branch (Buttons & Badges, Finance) is ahead of the published registry. `components/ui/button.tsx` and `components/ui/badge.tsx` follow the Figma; diff against the registry before reinstalling either.
+
+- One gold primary per area. A full-width call to action at the bottom of a flow is `size="xl"` (56 px); forms and sheets use `lg`.
+- Give an action an icon when it helps recognition: `iconStart` for what it does (key, eye, face), `iconEnd` for where it goes (arrow). Icon-only buttons are round and need `aria-label`.
+- Waiting on a person's device (passkey) uses `isLoading`. An action whose result people need to see (saving, moving money) uses `StatefulButton`: Processing, then Done or Try again.
+- Quick actions over the balance card use `GlassAction`. Glass is never the default button.
+- Status uses `Badge status="…"` from `lib/transaction-states.ts`; screens never choose a status colour. Changes in value use `movement="gain" | "loss"` with the sign in the label.
+
+## Screen height and tablets
+
+- Never `vh` for screen height. Mobile browsers count the hidden toolbar in it, so bottom content ends up behind Safari's bar.
+- Full-screen screens use `min-h-dvh`: it follows the toolbar as it shows and hides, so a pinned button stays visible. Sheets cap at `dvh` too.
+- Use `svh` for decoration that must not jump while scrolling (a hero sized to the screen). Leave `lvh` alone.
+- Overlays (splash, intro, sheets) use `fixed inset-0`, not a height.
+- Android shrinks the page for the keyboard (`interactiveWidget: "resizes-content"` in `app/layout.tsx`); iOS lifts the focused field itself. Pinned footers are `sticky`, never `fixed`, so they ride above the keyboard.
+- Respect `env(safe-area-inset-*)` at the top and bottom of every full-screen layout.
+- Tablets get the phone design, not a desktop one. Full-screen flows sit in a `max-w-phone` column (30 rem). Tabbed screens use the shell's rail from `md` with the same phone-width content.
 
 ## Before a screen is done
 
