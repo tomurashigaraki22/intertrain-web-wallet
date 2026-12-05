@@ -1,0 +1,141 @@
+/* worldstreet base rules that are not generated from a token file */
+
+@custom-variant dark (&:is(.dark *));
+
+/* enter and exit motion for sheets, overlays and accordions; components pair each with motion-reduce:animate-none */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes sheet-in-left { from { transform: translateX(-100%); } }
+@keyframes sheet-out-left { to { transform: translateX(-100%); } }
+@keyframes sheet-in-right { from { transform: translateX(100%); } }
+@keyframes sheet-out-right { to { transform: translateX(100%); } }
+@keyframes sheet-in-top { from { transform: translateY(-100%); } }
+@keyframes sheet-out-top { to { transform: translateY(-100%); } }
+@keyframes sheet-in-bottom { from { transform: translateY(100%); } }
+@keyframes sheet-out-bottom { to { transform: translateY(100%); } }
+@keyframes accordion-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+@keyframes accordion-up { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+}
+
+/* borderless layout relies on tone, which forced and increased contrast remove */
+@media (forced-colors: active), (prefers-contrast: more) {
+  [data-slot="card"],
+  [data-slot="input"],
+  [data-slot="search-input"],
+  [data-slot="textarea"],
+  [data-slot="select-trigger"],
+  [data-slot="number-field"],
+  [data-slot="amount-input"] input,
+  [data-slot="copy-field"] input,
+  [data-slot="select-content"],
+  [data-slot="sheet-content"],
+  [data-slot="chip"],
+  [data-surface-box] {
+    outline: 1px solid var(--ws-border-control);
+  }
+}
+
+/* a field's usual fill matches a floating surface in dark, so inside one it steps down a tone; an invalid one keeps its tint */
+[data-slot="sheet-content"] :is([data-slot="input"], [data-slot="search-input"], [data-slot="textarea"],[data-slot="select-trigger"], [data-slot="amount-input"] input, [data-slot="number-field"], [data-slot="copy-field"] input):not([aria-invalid="true"]) {
+  background-color: var(--ws-surface-default);
+}
+
+/* tonal buttons and chips share the sheet's tone in dark, so they step up one inside it */
+[data-slot="sheet-content"] :is([data-variant="secondary"], [data-variant="outline"], [data-slot="chip"]:not([aria-pressed="true"])) {
+  background-color: var(--ws-surface-strong);
+}
+[data-slot="sheet-content"] :is([data-variant="secondary"], [data-variant="outline"], [data-slot="chip"]:not([aria-pressed="true"])):hover {
+  background-color: color-mix(in srgb, var(--ws-surface-strong) 85%, var(--ws-text-primary));
+}
+
+/* navigation tones. data-tone="brand" is the primary navigation of a website; data-tone="band" is the second
+   level under it, which sets navigation apart from content. neither is a card: they run edge to edge */
+
+/* kept from the root, so a field on the brand fill can go back to the page's own colors */
+:root,
+.light,
+.dark {
+  --ws-tone-field-bg: var(--ws-bg-canvas);
+  --ws-tone-field-text: var(--ws-text-primary);
+  --ws-tone-field-muted: var(--ws-text-muted);
+}
+
+/* everything on the gold fill takes the color made to sit on it, including the focus ring */
+[data-tone="brand"] {
+  background-color: var(--ws-brand-solid);
+  color: var(--ws-brand-on-solid);
+  --ws-text-primary: var(--ws-brand-on-solid);
+  --ws-text-secondary: var(--ws-brand-on-solid);
+  --ws-text-muted: var(--ws-brand-on-solid);
+  --ws-surface-hover: color-mix(in srgb, var(--ws-brand-on-solid) 8%, var(--ws-brand-solid));
+  --ws-surface-strong: color-mix(in srgb, var(--ws-brand-on-solid) 14%, var(--ws-brand-solid));
+  --ws-focus-ring: var(--ws-brand-on-solid);
+}
+
+[data-tone="brand"] [data-slot="search-input-root"] {
+  --ws-text-primary: var(--ws-tone-field-text);
+  --ws-text-muted: var(--ws-tone-field-muted);
+  --ws-surface-hover: var(--ws-tone-field-bg);
+  --ws-surface-strong: color-mix(in srgb, var(--ws-tone-field-text) 8%, var(--ws-tone-field-bg));
+}
+
+/* gold on gold would vanish, so the accent flips: primary buttons, counts and the logo mark */
+[data-tone="brand"] :is([data-slot="button"][data-variant="default"], [data-slot="badge"][data-variant="default"], [data-slot="brand-mark"]) {
+  background-color: var(--ws-brand-on-solid);
+  color: var(--ws-brand-solid);
+}
+[data-tone="brand"] [data-slot="button"][data-variant="default"]:hover {
+  background-color: color-mix(in srgb, var(--ws-brand-on-solid) 85%, var(--ws-brand-solid));
+}
+
+[data-tone="band"] {
+  background-color: var(--ws-surface-default);
+}
+[data-tone="band"] :is([data-slot="navigation-menu-list"], [data-slot="navigation-menu-list"] ~ *) {
+  --ws-surface-hover: var(--ws-surface-strong);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+::selection {
+  background-color: color-mix(in oklab, var(--ws-brand-solid) 25%, transparent);
+  color: var(--brand-text);
+}
+
+/* @worldstreet/icons paint a gold gradient unless told otherwise; here an icon takes its text color */
+:root {
+  --ws-icon-from: currentColor;
+  --ws-icon-to: currentColor;
+}
+
+/* the brand gradient, for a feature icon that is not on a gold surface */
+.icon-gold {
+  --ws-icon-from: var(--color-gold-500);
+  --ws-icon-to: var(--color-gold-700);
+}
+
+/* selected or on: the soft shape behind the line goes solid */
+svg[data-filled="true"] > path:first-of-type {
+  opacity: 1;
+}

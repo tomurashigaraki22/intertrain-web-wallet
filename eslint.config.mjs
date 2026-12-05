@@ -4,8 +4,8 @@ import boundaries from "eslint-plugin-boundaries";
 
 const SOURCE = ["app", "components", "features", "api", "hooks", "lib", "config"];
 const SOURCE_FILES = SOURCE.map((dir) => `${dir}/**/*.{js,jsx}`);
+const DESIGN_SYSTEM_FILES = ["lib/utils.js", "lib/motion-tokens.js", "lib/breakpoints.js"];
 const LEGACY = [
-  "app/layout.jsx",
   "app/wallet/page.jsx",
   "app/wallet/AddWsk.jsx",
   "app/wallet/BuyNaira.jsx",
@@ -34,6 +34,7 @@ export default defineConfig([
     "contracts/**",
     "server/**",
     "worldstreet/**",
+    ...DESIGN_SYSTEM_FILES,
     ...LEGACY,
   ]),
   {

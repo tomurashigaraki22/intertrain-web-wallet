@@ -67,7 +67,12 @@ Add a package in the change that first uses it, pinned to an exact version, with
 ## 9. UI
 
 - Mobile first: design at 360 px wide, then scale up. Touch targets at least 44 px. Respect safe-area insets.
-- WorldStreet is the only design system. Follow [docs/design.md](docs/design.md) and run its checklist before calling a screen done.
+- WorldStreet is the only design system. Read `worldstreet/DESIGN.md` and [docs/design.md](docs/design.md), and run both checklists before calling a screen done.
+- Look for an existing piece first: `npx shadcn@latest search @worldstreet`. Add it with `npx shadcn@latest add @worldstreet/<name>`, dry run first. Never `add <name>` alone, never `--overwrite` on a component.
+- Token classes only: no hex values, Tailwind palette colours or arbitrary sizes.
+- Never edit `worldstreet/`, `lib/utils.js`, `lib/motion-tokens.js` or `lib/breakpoints.js`. Update them by reinstalling the foundation.
+- Icons from `@worldstreet/icons`. Phosphor only for an icon that animates.
+- Keep the visible credit link to https://worldstreet-ds.vercel.app.
 - Data is mock first, behind each feature's `api/` layer. Every async screen has loading, empty and error states.
 - It must read as a web2 money app. No wallet addresses, chains, gas or tickers as the main content of a screen.
 
@@ -112,3 +117,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+<!-- worldstreet-design-system -->
+
+## UI: WorldStreet design system
+
+Read `worldstreet/DESIGN.md` before building or changing any UI. Content first, borderless, app-like by default. Use `@worldstreet` components and token classes only.
+
+For what changed since this project last synced, compare `worldstreet/CHANGELOG.md` with https://raw.githubusercontent.com/millercreator/worldstreet-ds/main/CHANGELOG.md

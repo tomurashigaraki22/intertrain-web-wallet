@@ -8,6 +8,8 @@ contracts
 server
 public
 worldstreet
-app/layout.jsx
-app/globals.css
+.claude/skills/worldstreet-design-system
+lib/utils.js
+lib/motion-tokens.js
+lib/breakpoints.js
 app/wallet

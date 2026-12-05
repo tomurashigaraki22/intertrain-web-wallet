@@ -21,10 +21,6 @@ contracts/ server/   outside the frontend
 out/                 committed build output, left as it is
 ```
 
-## Legacy screens
-
-`app/layout.jsx` and the old `app/wallet/*.jsx` screens predate these rules. They are listed in `LEGACY` in `eslint.config.mjs` and in `.prettierignore`. Each file leaves both lists when its screen is rebuilt, and the old file is deleted in the same change.
-
 A feature holds only what it needs:
 
 ```
@@ -72,3 +68,9 @@ Features never import each other. The route composes them.
 ## Keys
 
 `features/vault` creates, imports, unlocks and locks the wallet. It is the only place a mnemonic or private key exists. Other features get a sign function from its `index.js`.
+
+## Legacy screens
+
+The old `app/wallet/*.jsx` screens predate these rules. They are listed in `LEGACY` in `eslint.config.mjs` and in `.prettierignore`. Each file leaves both lists when its screen is rebuilt, and the old file is deleted in the same change.
+
+`app/wallet/wallet.css` holds the old styles. Its global resets are not in a CSS layer, so they beat WorldStreet's classes on any page that loads them. A new screen never shares a route with it; it is deleted when the first `/wallet` screen is rebuilt.

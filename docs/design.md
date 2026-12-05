@@ -20,12 +20,12 @@ WorldStreet ([worldstreet-ds](https://github.com/millercreator/worldstreet-ds)) 
 - Components come from `@worldstreet/<name>`. Search first: `npx shadcn@latest search @worldstreet`. Never `shadcn add <name>` alone.
 - Token classes only. No hex values, palette colours or arbitrary sizes.
 - Content first. No boxes or borders that only group content; spacing does the grouping.
-- Never edit `worldstreet/` or the installed `lib` files. Update them by reinstalling.
+- Never edit `worldstreet/` or the installed `lib` files (`utils`, `motion-tokens`, `breakpoints`). Update them by reinstalling.
 - Keep a visible credit link to https://worldstreet-ds.vercel.app.
 
 ## Colour
 
-- Light theme by default, with a dark mode. Warm neutrals.
+- The theme follows the device (light or dark) until the person picks one under Me: Light, Dark or System. Check every screen in both.
 - 60 / 30 / 10: canvas 60%, surfaces and text 30%, gold accent at most 10%.
 - Colours come only from the WorldStreet tokens for the crypto platform. Its gold marks the one primary action on a screen and carries dark text.
 - Success, error, warning and info colours sit outside the accent budget and only mean what they say.
@@ -36,7 +36,7 @@ Geist for interface text, Manrope for large display numbers and headings where t
 
 ## Icons
 
-`reicon-react`, the design system's icon set: Outline by default, Filled for the selected tab or an active state. Phosphor Icons only where an icon has to animate. Lottie for the few animated illustrations (success, loading, empty states).
+`@worldstreet/icons`, imported by name. Duotone by default, `data-filled` for the selected tab or an on state. Size every icon with `size-icon-*` or `size-glyph-*`. Phosphor Icons only where an icon has to animate. Lottie for the few animated illustrations (success, loading, empty states).
 
 ## Motion
 

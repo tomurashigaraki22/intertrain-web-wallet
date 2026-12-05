@@ -1,5 +1,14 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["scripts/*.mjs"],
-  "ignore": ["vendor/**", "contracts/**", "out/**"]
+  "ignore": [
+    "vendor/**",
+    "contracts/**",
+    "out/**",
+    "worldstreet/**",
+    "lib/utils.js",
+    "lib/motion-tokens.js",
+    "lib/breakpoints.js"
+  ],
+  "ignoreDependencies": ["clsx", "tailwind-merge", "@worldstreet/icons"]
 }
