@@ -10,12 +10,12 @@ const INK = {
   heroBottom: "#263038",
   heroText: "#f6f7f8",
   heroMuted: "#adb6bd",
-  gold: "#ffc42e",
+  accent: "#ffee8c",
   text: "#111518",
   muted: "#5f6569",
   line: "#d8dcdf",
-  tokenBg: "#fdf3d0",
-  tokenText: "#7a5806",
+  tokenBg: "#fff8d6",
+  tokenText: "#6b5c00",
 } as const;
 
 const STATUS = {
@@ -102,7 +102,7 @@ export function drawReceipt(data: ReceiptData): HTMLCanvasElement {
   ctx.save();
   ctx.translate(x + 20, PAD + 20);
   ctx.scale(16 / 64, 16 / 64);
-  ctx.fillStyle = INK.gold;
+  ctx.fillStyle = INK.accent;
   for (const d of KASH_MARK_PATHS) ctx.fill(new Path2D(d));
   ctx.restore();
   ctx.fillStyle = INK.heroMuted;

@@ -7,7 +7,7 @@ const INK = {
   hero: "#36454f",
   heroMuted: "#adb6bd",
   heroText: "#f6f7f8",
-  gold: "#ffc42e",
+  accent: "#ffee8c",
   text: "#111518",
   muted: "#5f6569",
   line: "#d8dcdf",
@@ -124,7 +124,7 @@ export function drawStatement(items: Activity[], meta: StatementMeta): HTMLCanva
       ctx.globalAlpha = 0.06;
       mark(ctx, MARGIN + width - 150, y - 20, 170, INK.heroText);
       ctx.restore();
-      mark(ctx, MARGIN + 20, y + 20, 22, INK.gold);
+      mark(ctx, MARGIN + 20, y + 20, 22, INK.accent);
       ctx.fillStyle = INK.heroText;
       ctx.font = font(600, 14);
       ctx.fillText("Kash Wallet", MARGIN + 50, y + 31);

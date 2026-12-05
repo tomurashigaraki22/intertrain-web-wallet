@@ -65,11 +65,12 @@ export function AmountPad({
 
   const isEmpty = value === "";
   const length = whole.length + (fraction?.length ?? 0);
-  const size = length > 7 ? "text-40" : length > 5 ? "text-48" : "text-60";
+  const size =
+    length > 7 ? "text-40" : length > 5 ? "text-48 short:text-40" : "text-60 short:text-48";
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 py-4">
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 py-4 short:gap-1.5 short:py-0">
         <motion.p
           key={error ? `e-${value}` : "ok"}
           animate={error && !reduced ? { x: [0, -8, 7, -4, 2, 0] } : undefined}
@@ -96,7 +97,7 @@ export function AmountPad({
           {error ? <span className="text-error-text">{error}</span> : hint}
         </div>
         {presets.length > 0 && (
-          <div className="grid w-full max-w-80 grid-cols-3 gap-2 pt-1">
+          <div className="grid w-full max-w-80 grid-cols-3 gap-2 pt-1 short:pt-0">
             {presets.map((preset) => (
               <button
                 key={preset.value}
@@ -117,7 +118,7 @@ export function AmountPad({
         )}
       </div>
 
-      <div className="mx-auto grid w-full max-w-80 grid-cols-3 gap-x-4 gap-y-1">
+      <div className="mx-auto grid w-full max-w-80 grid-cols-3 gap-x-4 gap-y-1 short:gap-y-0">
         {KEYS.map((key) => (
           <Key key={key} onPress={() => press(key)}>
             {key}
@@ -156,7 +157,7 @@ function Key({
       aria-label={label}
       disabled={disabled}
       onClick={onPress}
-      className="press grid h-14 cursor-pointer place-items-center rounded-pill font-sans text-24 font-normal text-fg tabular-nums transition-[background-color,scale] hover:bg-surface-hover active:bg-surface-strong disabled:cursor-default disabled:opacity-disabled"
+      className="press grid h-14 cursor-pointer place-items-center short:h-11 rounded-pill font-sans text-24 font-normal text-fg tabular-nums transition-[background-color,scale] hover:bg-surface-hover active:bg-surface-strong disabled:cursor-default disabled:opacity-disabled"
     >
       {children}
     </button>

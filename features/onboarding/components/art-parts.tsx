@@ -8,14 +8,14 @@ export function ArtDefs({ id }: { id: string }) {
   return (
     <defs>
       <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#FDE68A" />
-        <stop offset="0.5" stopColor="#EAB308" />
-        <stop offset="1" stopColor="#B8890F" />
+        <stop offset="0" stopColor="#FFF6C2" />
+        <stop offset="0.5" stopColor="#FFEE8C" />
+        <stop offset="1" stopColor="#E3CD5F" />
       </linearGradient>
       <linearGradient id={`${id}-gold-edge`} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#8A6508" />
-        <stop offset="0.45" stopColor="#C9970C" />
-        <stop offset="1" stopColor="#7A5806" />
+        <stop offset="0" stopColor="#A89238" />
+        <stop offset="0.45" stopColor="#D9C35A" />
+        <stop offset="1" stopColor="#6B5C00" />
       </linearGradient>
       <linearGradient id={`${id}-ink`} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#45545F" />

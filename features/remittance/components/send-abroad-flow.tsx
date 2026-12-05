@@ -6,6 +6,8 @@ import {
   BankIcon,
   ChevronRightIcon,
   ClockIcon,
+  LockIcon,
+  ReceiptIcon,
   RotateCcwIcon,
   ShieldCheckIcon,
   SmartphoneIcon,
@@ -17,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stagger, StaggerItem } from "@/components/ui/stagger";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, formatMoneyWhole } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type {
   AbroadQuote,
@@ -59,16 +61,6 @@ function initials(name: string) {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join("");
-}
-
-// "Mobile money or bank account": one sentence, so only the first word is capitalised
-function methodsText(corridor: Corridor) {
-  return corridor.methods
-    .map((method, index) => {
-      const label = methodLabel(corridor, method);
-      return index === 0 || label === "M-Pesa" ? label : label.toLowerCase();
-    })
-    .join(" or ");
 }
 
 function where(corridor: Corridor, payee: NewAbroadRecipient) {
@@ -165,6 +157,40 @@ export function SendAbroadFlow({
   );
 }
 
+// what ₦100,000 becomes: a figure people compare at a glance, unlike "1 GHS = ₦105"
+const SAMPLE_KOBO = 10_000_000n;
+
+function shortArrival(arrives: string) {
+  return arrives
+    .replace(/^In about an hour$/, "~1 hr")
+    .replace(/^In about (\d+) minutes$/, "~$1 min");
+}
+
+// whole units read faster, but a small figure like £4.79 keeps its pence
+function theyGet(corridor: Corridor, rate: bigint) {
+  const minor = (SAMPLE_KOBO * 100n) / rate;
+  return minor < 10_000n
+    ? formatMoney(corridor.currency, minor)
+    : formatMoneyWhole(corridor.currency, minor);
+}
+
+// short enough for one line on a 360px phone; MoMo is what Ghana calls mobile money
+function shortMethods(corridor: Corridor) {
+  return corridor.methods
+    .map((method) =>
+      methodLabel(corridor, method)
+        .replace(/ account$/, "")
+        .replace(/^Mobile money$/, "MoMo")
+    )
+    .join(" · ");
+}
+
+const PROMISES = [
+  { icon: LockIcon, text: "Rate locked at review" },
+  { icon: ReceiptIcon, text: "Fee shown first" },
+  { icon: ShieldCheckIcon, text: "You approve with PIN" },
+];
+
 function CountryStep({
   onBack,
   onPickCountry,
@@ -186,20 +212,17 @@ function CountryStep({
       steps={3}
       onBack={onBack}
       title="Send money abroad"
-      description="Pay family, school fees and suppliers in their own currency, from your Spend balance."
+      description="Family, school fees or suppliers, paid in their own currency from your Spend balance."
     >
       {(recipients.isPending || saved.length > 0) && (
         <section aria-labelledby="send-again" className="flex flex-col gap-3">
           <h2 id="send-again" className="px-1 type-label text-fg-secondary">
             Send again
           </h2>
-          <div className="-mx-6 flex gap-3 overflow-x-auto px-6 pb-1">
+          <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1">
             {recipients.isPending || corridors.isPending
-              ? [0, 1, 2].map((index) => (
-                  <div key={index} className="flex w-20 shrink-0 flex-col items-center gap-2">
-                    <Skeleton className="size-14 rounded-pill" />
-                    <Skeleton className="h-3 w-14" />
-                  </div>
+              ? [0, 1].map((index) => (
+                  <Skeleton key={index} className="h-16 w-40 shrink-0 rounded-dialog" />
                 ))
               : saved.map((recipient) => {
                   const corridor = byId(recipient.corridor);
@@ -209,14 +232,17 @@ function CountryStep({
                       key={recipient.id}
                       type="button"
                       onClick={() => onPickSaved(corridor, recipient)}
-                      className="press flex w-20 shrink-0 cursor-pointer flex-col items-center gap-1.5 text-center transition-[scale]"
+                      aria-label={`Send again to ${recipient.name} in ${corridor.country}`}
+                      className="press flex shrink-0 cursor-pointer items-center gap-3 rounded-dialog bg-surface-default py-2.5 pr-4 pl-2.5 text-left transition-[background-color,scale] hover:bg-surface-hover"
                     >
-                      <PersonMark name={recipient.name} flag={corridor.flag} className="size-14" />
-                      <span className="w-full truncate type-label-sm">
-                        {recipient.name.split(" ")[0]}
-                      </span>
-                      <span className="w-full truncate type-caption text-fg-muted">
-                        {corridor.country}
+                      <PersonMark name={recipient.name} flag={corridor.flag} className="size-11" />
+                      <span className="flex flex-col">
+                        <span className="type-label-sm whitespace-nowrap">
+                          {recipient.name.split(" ")[0]}
+                        </span>
+                        <span className="type-caption whitespace-nowrap text-fg-muted">
+                          {corridor.country}
+                        </span>
                       </span>
                     </button>
                   );
@@ -226,9 +252,12 @@ function CountryStep({
       )}
 
       <section aria-labelledby="where-to" className="flex flex-col gap-3">
-        <h2 id="where-to" className="px-1 type-label text-fg-secondary">
-          Where are you sending to?
-        </h2>
+        <div className="flex flex-col gap-0.5 px-1">
+          <h2 id="where-to" className="type-label text-fg-secondary">
+            Where are you sending to?
+          </h2>
+          <p className="type-caption text-fg-muted">Amounts show what ₦100,000 gets them today.</p>
+        </div>
         {corridors.isError ? (
           <div className="flex flex-col items-start gap-3 rounded-dialog bg-surface-default p-4">
             <p className="flex items-start gap-2 type-body-sm text-fg-secondary">
@@ -247,11 +276,11 @@ function CountryStep({
         ) : corridors.isPending ? (
           <div className="flex flex-col gap-2">
             {[0, 1, 2, 3].map((index) => (
-              <Skeleton key={index} className="h-20 rounded-dialog" />
+              <Skeleton key={index} className="h-18 rounded-dialog" />
             ))}
           </div>
         ) : (
-          <Stagger as="ul" className="flex flex-col gap-2">
+          <Stagger as="ul" className="flex flex-col rounded-dialog bg-surface-default p-1.5">
             {corridors.data.map((corridor) => {
               const rate = rates.data?.[corridor.id];
               return (
@@ -259,38 +288,34 @@ function CountryStep({
                   <button
                     type="button"
                     onClick={() => onPickCountry(corridor)}
-                    className="press flex w-full cursor-pointer items-center gap-3 rounded-dialog bg-surface-default p-3.5 text-left transition-[background-color,scale] hover:bg-surface-hover"
+                    className="press flex w-full cursor-pointer items-center gap-3 rounded-card px-2.5 py-3 text-left transition-[background-color,scale] hover:bg-surface-hover"
                   >
                     <span
                       aria-hidden
-                      className="grid size-12 shrink-0 place-items-center rounded-control bg-surface-elevated text-32 leading-none"
+                      className="grid size-11 shrink-0 place-items-center rounded-pill bg-surface-elevated text-24 leading-none"
                     >
                       {corridor.flag}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="type-body font-medium">{corridor.country}</span>
-                      <span className="flex items-center gap-1.5 type-caption text-fg-muted">
-                        {corridor.methods.includes("mobile_money") ? (
-                          <SmartphoneIcon aria-hidden className="size-glyph-xs" />
-                        ) : (
-                          <BankIcon aria-hidden className="size-glyph-xs" />
-                        )}
-                        {methodsText(corridor)}
-                      </span>
-                      <span className="flex items-center gap-1.5 type-caption text-fg-muted">
-                        <ClockIcon aria-hidden className="size-glyph-xs" />
-                        {corridor.arrives}
+                      <span className="truncate type-body font-medium">{corridor.country}</span>
+                      <span className="truncate type-caption text-fg-muted">
+                        <span className="font-semibold text-fg-secondary">{corridor.currency}</span>
+                        {" · "}
+                        {shortMethods(corridor)}
                       </span>
                     </span>
-                    <span className="flex shrink-0 flex-col items-end gap-1">
-                      <span className="type-label-sm text-fg">1 {corridor.currency}</span>
+                    <span className="flex shrink-0 flex-col items-end gap-0.5">
                       {rate === undefined ? (
-                        <Skeleton className="h-3 w-16" />
+                        <Skeleton className="h-4 w-16" />
                       ) : (
-                        <span className="type-caption text-fg-muted tabular-nums">
-                          = {formatMoney("NGN", rate)}
+                        <span className="type-label-sm text-fg tabular-nums">
+                          {theyGet(corridor, rate)}
                         </span>
                       )}
+                      <span className="flex items-center gap-1 type-caption text-fg-muted">
+                        <ClockIcon aria-hidden className="size-glyph-xs" />
+                        {shortArrival(corridor.arrives)}
+                      </span>
                     </span>
                     <ChevronRightIcon
                       aria-hidden
@@ -304,11 +329,17 @@ function CountryStep({
         )}
       </section>
 
-      <p className="flex items-start gap-2 rounded-card bg-surface-default px-4 py-3 type-caption text-fg-secondary">
-        <ShieldCheckIcon aria-hidden className="mt-0.5 size-glyph-sm shrink-0 text-brand-text" />
-        You&apos;ll see the exact rate, fee and what they get before you approve. Nothing moves
-        until you do.
-      </p>
+      <ul className="grid grid-cols-3 gap-2">
+        {PROMISES.map(({ icon: Icon, text }) => (
+          <li
+            key={text}
+            className="flex flex-col items-center gap-1.5 rounded-card bg-surface-default px-2 py-3 text-center"
+          >
+            <Icon aria-hidden className="size-icon-sm text-brand-text" />
+            <span className="type-caption text-fg-secondary">{text}</span>
+          </li>
+        ))}
+      </ul>
     </FlowScreen>
   );
 }
@@ -583,58 +614,14 @@ function AmountStep({
       onBack={onBack}
       title="How much?"
       footer={
-        <>
-          <section
-            aria-label="What they get"
-            aria-live="polite"
-            className="flex flex-col gap-2.5 rounded-dialog bg-surface-default px-4 py-3"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2 type-body-sm text-fg-secondary">
-                <span aria-hidden className="text-20 leading-none">
-                  {corridor.flag}
-                </span>
-                {payee.name.split(" ")[0]} gets
-              </span>
-              {kobo === 0n ? (
-                <span className="type-body-sm text-fg-muted">Enter an amount</span>
-              ) : quote.isError ? (
-                <span className="type-body-sm text-error-text">Rate didn&apos;t load</span>
-              ) : shown ? (
-                <span
-                  className={cn(
-                    "fs-18 font-semibold tabular-nums transition-opacity",
-                    quote.isFetching && "opacity-60"
-                  )}
-                >
-                  {formatMoney(corridor.currency, shown.receiveMinor)}
-                </span>
-              ) : (
-                <Skeleton className="h-6 w-24" />
-              )}
-            </div>
-            {shown && (
-              <div className="flex flex-col gap-1 border-t border-line-subtle pt-2.5 type-caption text-fg-muted tabular-nums">
-                <span>
-                  1 {corridor.currency} = {formatMoney("NGN", shown.rate)} · Fee{" "}
-                  {formatMoney("NGN", shown.feeKobo)}
-                </span>
-                <span className="flex items-center gap-1">
-                  <ClockIcon aria-hidden className="size-glyph-xs" />
-                  Arrives {shown.arrives.charAt(0).toLowerCase() + shown.arrives.slice(1)}
-                </span>
-              </div>
-            )}
-          </section>
-          <Button
-            size="xl"
-            className="w-full"
-            iconEnd={<ArrowRightIcon aria-hidden />}
-            onClick={submit}
-          >
-            Review
-          </Button>
-        </>
+        <Button
+          size="xl"
+          className="w-full"
+          iconEnd={<ArrowRightIcon aria-hidden />}
+          onClick={submit}
+        >
+          Review
+        </Button>
       }
     >
       <button
@@ -660,14 +647,38 @@ function AmountStep({
         presets={PRESETS}
         error={error}
         hint={
-          availableKobo === null ? null : (
-            <span className="text-fg-muted">
-              Spend balance{" "}
-              <span className="font-medium text-fg tabular-nums">
-                {formatMoney("NGN", availableKobo)}
+          // what they get sits right under the figure being typed, so the eye never leaves it
+          <span aria-live="polite" className="flex flex-col items-center gap-1">
+            <span className="flex items-center gap-1.5 text-fg-secondary">
+              <span aria-hidden className="leading-none">
+                {corridor.flag}
               </span>
+              {payee.name.split(" ")[0]} gets{" "}
+              {kobo === 0n ? (
+                <span className="text-fg-muted">their own currency</span>
+              ) : quote.isError ? (
+                <span className="text-error-text">the rate didn&apos;t load</span>
+              ) : shown ? (
+                <span
+                  className={cn(
+                    "font-semibold text-fg tabular-nums transition-opacity",
+                    quote.isFetching && "opacity-60"
+                  )}
+                >
+                  {formatMoney(corridor.currency, shown.receiveMinor)}
+                </span>
+              ) : (
+                <Skeleton className="h-4 w-20" />
+              )}
             </span>
-          )
+            <span className="type-caption text-fg-muted tabular-nums">
+              {shown && kobo > 0n
+                ? `1 ${corridor.currency} = ${formatMoney("NGN", shown.rate)} · Fee ${formatMoney("NGN", shown.feeKobo)}`
+                : availableKobo === null
+                  ? "\u00a0"
+                  : `Spend balance ${formatMoney("NGN", availableKobo)}`}
+            </span>
+          </span>
         }
       />
     </FlowScreen>
