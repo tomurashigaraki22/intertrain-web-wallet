@@ -5,9 +5,16 @@
   "scripts": {
     "dev": "next dev -p 3400",
     "build": "next build",
-    "start": "next start -p 3400",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "knip": "knip",
     "comments:check": "node scripts/check-comments.mjs",
-    "check": "npm run comments:check",
+    "check": "./scripts/check.sh",
+    "check:full": "./scripts/check.sh --full",
     "prepare": "lefthook install"
   },
   "dependencies": {
@@ -15,15 +22,29 @@
     "@noble/ed25519": "^2.3.0",
     "@noble/hashes": "^1.8.0",
     "@scure/bip39": "^1.6.0",
-    "next": "15.5.9",
+    "next": "16.5.0",
     "qrcode-generator": "^2.0.4",
-    "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.0",
+    "eslint-plugin-boundaries": "7.4.5",
+    "jsdom": "31.0.1",
+    "knip": "6.51.1",
     "lefthook": "2.3.1",
-    "typescript": "5.9.3"
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

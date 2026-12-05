@@ -6,7 +6,9 @@ import ts from "typescript";
 const MAX_LINES = 3;
 const CODE_EXTENSIONS = /\.(js|jsx|mjs|cjs|ts|tsx)$/;
 const CHECKED_EXTENSIONS = /\.(js|jsx|mjs|cjs|ts|tsx|css)$/;
-const SKIPPED_PATHS = new RegExp("^(vendor|worldstreet|contracts|server|node_modules|out|\\.next)/");
+const SKIPPED_PATHS = new RegExp(
+  "^(vendor|worldstreet|contracts|server|node_modules|out|\\.next)/"
+);
 const DIRECTIVE =
   /^(eslint-disable|eslint-enable|@ts-expect-error|prettier-ignore|#region|#endregion|\/ <reference)/;
 const DASHES = /[–—]/;

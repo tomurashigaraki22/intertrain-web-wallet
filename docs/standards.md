@@ -24,16 +24,16 @@
 
 ## Hooks
 
-| Job                                  | Use                                     |
-| ------------------------------------ | --------------------------------------- |
-| Value computed from props or state   | Compute it during render                |
-| Several related state values         | `useReducer`                            |
-| Data from mock or live APIs          | TanStack Query through a feature hook   |
-| Form submit with pending state       | `useActionState`, `useFormStatus`       |
-| Instant feedback before the server   | `useOptimistic`                         |
-| Slow update that should not block    | `useTransition`, `useDeferredValue`     |
-| Outside store or browser API         | `useSyncExternalStore`                  |
-| Real external system                 | `useEffect`, as a last resort           |
+| Job                                | Use                                   |
+| ---------------------------------- | ------------------------------------- |
+| Value computed from props or state | Compute it during render              |
+| Several related state values       | `useReducer`                          |
+| Data from mock or live APIs        | TanStack Query through a feature hook |
+| Form submit with pending state     | `useActionState`, `useFormStatus`     |
+| Instant feedback before the server | `useOptimistic`                       |
+| Slow update that should not block  | `useTransition`, `useDeferredValue`   |
+| Outside store or browser API       | `useSyncExternalStore`                |
+| Real external system               | `useEffect`, as a last resort         |
 
 A custom hook has one job, returns an object when it returns more than two values, exposes `status` (`idle`, `loading`, `success`, `error`) instead of several booleans, and cleans up after itself.
 

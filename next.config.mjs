@@ -1,6 +1,7 @@
-/** Fully client-side site: exported as static files and served by nginx. */
-export default {
+const nextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
 };
+
+export default nextConfig;

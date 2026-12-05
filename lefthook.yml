@@ -1,5 +1,14 @@
 pre-commit:
+  piped: true
   jobs:
+    - name: format
+      glob: "*.{js,jsx,mjs,cjs,json,css,md,yml,yaml}"
+      run: npx --no-install prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: "*.{js,jsx,mjs,cjs}"
+      run: npx --no-install eslint --fix --max-warnings=0 --no-warn-ignored {staged_files}
+      stage_fixed: true
     - name: comments
       glob: "*.{js,jsx,mjs,cjs,ts,tsx,css}"
       run: node scripts/check-comments.mjs {staged_files}
@@ -8,3 +17,8 @@ commit-msg:
   jobs:
     - name: commitlint
       run: npx --no-install commitlint --edit {1}
+
+pre-push:
+  jobs:
+    - name: check
+      run: ./scripts/check.sh

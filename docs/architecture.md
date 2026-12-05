@@ -1,23 +1,29 @@
 # Architecture
 
-Next.js 15.5, React 19, JavaScript, static export (`output: "export"`) served by nginx. Everything runs in the browser. There is no server code: no route handlers, Server Functions or server-only modules.
+Next.js 16, React 19, JavaScript, static export (`output: "export"`) served by nginx. Everything runs in the browser. There is no server code: no route handlers, Server Functions or server-only modules.
 
 ## Layout
 
+There is no `src/` folder. Everything sits at the repo root.
+
 ```
-src/
-  app/                 routes only; each page renders a feature screen
-  components/
-    layout/            app shell, top bar, bottom tabs, mock badge
-    ui/                primitives that know nothing about features
-  features/<name>/     everything one product area needs
-  api/                 the one HTTP client, the chain SDK wrapper, mock helpers, query client
-  hooks/               hooks shared by two or more features
-  lib/                 pure helpers: amounts, dates, formatting
-  config/              env and constants
-vendor/                Intertrain SDK and wallet core, not edited here
-contracts/ server/     outside the frontend
+app/                 routes only; each page renders a feature screen
+components/
+  layout/            app shell, top bar, bottom tabs, mock badge
+  ui/                primitives that know nothing about features
+features/<name>/     everything one product area needs
+api/                 the one HTTP client, the chain SDK wrapper, mock helpers, query client
+hooks/               hooks shared by two or more features
+lib/                 pure helpers: amounts, dates, formatting
+config/              env and constants
+vendor/              Intertrain SDK and wallet core, not edited here
+contracts/ server/   outside the frontend
+out/                 committed build output, left as it is
 ```
+
+## Legacy screens
+
+`app/layout.jsx` and the old `app/wallet/*.jsx` screens predate these rules. They are listed in `LEGACY` in `eslint.config.mjs` and in `.prettierignore`. Each file leaves both lists when its screen is rebuilt, and the old file is deleted in the same change.
 
 A feature holds only what it needs:
 
@@ -40,16 +46,16 @@ features/send/
 
 Imports point down. `npm run lint` fails on anything else.
 
-| Layer      | May import                                                  |
-| ---------- | ----------------------------------------------------------- |
-| app        | layout, features (index.js only), ui, hooks, api, lib, config |
-| layout     | ui, hooks, lib, config, features (index.js only)            |
-| a feature  | itself, ui, hooks, api, lib, config                         |
-| ui         | ui, hooks, lib                                              |
-| hooks      | hooks, api, lib, config                                     |
-| api        | lib, config; `api/chain.js` alone imports the SDK           |
-| lib        | lib, config                                                 |
-| config     | config                                                      |
+| Layer     | May import                                                    |
+| --------- | ------------------------------------------------------------- |
+| app       | layout, features (index.js only), ui, hooks, api, lib, config |
+| layout    | ui, hooks, lib, config, features (index.js only)              |
+| a feature | itself, ui, hooks, api, lib, config                           |
+| ui        | ui, hooks, lib                                                |
+| hooks     | hooks, api, lib, config                                       |
+| api       | lib, config; `api/chain.js` alone imports the SDK             |
+| lib       | lib, config                                                   |
+| config    | config                                                        |
 
 Features never import each other. The route composes them.
 

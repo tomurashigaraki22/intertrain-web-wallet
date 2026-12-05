@@ -1,0 +1,13 @@
+.next
+out
+coverage
+node_modules
+package-lock.json
+vendor
+contracts
+server
+public
+worldstreet
+app/layout.jsx
+app/globals.css
+app/wallet

@@ -27,8 +27,7 @@ WorldStreet ([worldstreet-ds](https://github.com/millercreator/worldstreet-ds)) 
 
 - Light theme by default, with a dark mode. Warm neutrals.
 - 60 / 30 / 10: canvas 60%, surfaces and text 30%, gold accent at most 10%.
-- Gold (`#EAB308`, through tokens) marks the one primary action on a screen. Gold carries dark text.
-- Kash orange from the brand file stays inside the Kash coin mark and logo. It is never a button or a status colour.
+- Colours come only from the WorldStreet tokens for the crypto platform. Its gold marks the one primary action on a screen and carries dark text.
 - Success, error, warning and info colours sit outside the accent budget and only mean what they say.
 
 ## Type
@@ -37,7 +36,7 @@ Geist for interface text, Manrope for large display numbers and headings where t
 
 ## Icons
 
-Phosphor Icons, chosen over the design system's default (`reicon-react`). Regular weight by default, Fill for the selected tab or an active state. One icon family only. Lottie for the few animated icons (success, loading, empty states).
+`reicon-react`, the design system's icon set: Outline by default, Filled for the selected tab or an active state. Phosphor Icons only where an icon has to animate. Lottie for the few animated illustrations (success, loading, empty states).
 
 ## Motion
 
