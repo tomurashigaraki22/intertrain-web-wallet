@@ -6,6 +6,6 @@ import { RestoreFlow } from "@/features/vault";
 
 export default function RestorePage() {
   const router = useRouter();
-  const goBack = useGoBack();
-  return <RestoreFlow onExit={() => goBack()} onDone={() => router.replace("/")} />;
+  const goBack = useGoBack("/welcome/?step=3");
+  return <RestoreFlow onExit={goBack} onDone={() => router.replace("/")} />;
 }

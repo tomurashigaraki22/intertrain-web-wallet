@@ -144,6 +144,7 @@ function ProfileForm({ account, onDone }: { account: Account; onDone: () => void
           <Input
             name="given-name"
             autoComplete="given-name"
+            placeholder="Adaeze"
             value={firstName}
             onChange={(event) => {
               setFirstName(event.target.value);
@@ -163,6 +164,7 @@ function ProfileForm({ account, onDone }: { account: Account; onDone: () => void
           <Input
             name="family-name"
             autoComplete="family-name"
+            placeholder="Okafor"
             value={lastName}
             onChange={(event) => {
               setLastName(event.target.value);

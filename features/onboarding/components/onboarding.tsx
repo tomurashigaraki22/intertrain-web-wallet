@@ -39,15 +39,21 @@ type OnboardingProps = {
   onGetStarted: () => void;
   onHaveAccount?: () => void;
   getStartedLabel?: string;
+  // 1-based, so a returning visitor lands where they left, such as back from Create on the last step
+  startAt?: number;
 };
 
 export function Onboarding({
   onGetStarted,
   onHaveAccount,
   getStartedLabel = "Get started",
+  startAt = 1,
 }: OnboardingProps) {
   const reduced = useReducedMotion() ?? false;
-  const [[step, direction], setStep] = useState<[number, number]>([0, 1]);
+  const [[step, direction], setStep] = useState<[number, number]>(() => [
+    Math.min(Math.max(Math.round(startAt) - 1, 0), LAST),
+    1,
+  ]);
   const current = STEPS[step] ?? STEPS[0];
   const go = (next: number) => {
     if (next < 0 || next > LAST || next === step) return;

@@ -80,6 +80,7 @@ export function NameStep({
           <Input
             name="given-name"
             autoComplete="given-name"
+            placeholder="Adaeze"
             value={firstName}
             onChange={(event) => setFirstName(event.target.value)}
             aria-invalid={nameError ? true : undefined}
@@ -100,6 +101,7 @@ export function NameStep({
             <Input
               name="username"
               autoComplete="username"
+              placeholder="adaeze"
               autoCapitalize="none"
               spellCheck={false}
               value={username}

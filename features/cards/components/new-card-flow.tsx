@@ -151,6 +151,7 @@ export function NewCardFlow({
           <Input
             name="cc-name"
             autoComplete="cc-name"
+            placeholder="As you want it on the card"
             value={name}
             maxLength={26}
             onChange={(event) => {
@@ -219,10 +220,20 @@ export function NewCardFlow({
     >
       <div className="flex flex-col gap-4">
         <Field label="Street address" error={addressErrors.line}>
-          <Input name="street-address" autoComplete="street-address" {...field("line")} />
+          <Input
+            name="street-address"
+            autoComplete="street-address"
+            placeholder="12 Admiralty Way"
+            {...field("line")}
+          />
         </Field>
         <Field label="City or area" error={addressErrors.city}>
-          <Input name="address-level2" autoComplete="address-level2" {...field("city")} />
+          <Input
+            name="address-level2"
+            autoComplete="address-level2"
+            placeholder="Lekki Phase 1"
+            {...field("city")}
+          />
         </Field>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 flex items-center gap-1.5 type-label text-fg-secondary">
@@ -255,7 +266,13 @@ export function NewCardFlow({
           )}
         </fieldset>
         <Field label="Phone for the courier" error={addressErrors.phone}>
-          <Input type="tel" inputMode="numeric" autoComplete="tel-national" {...field("phone")} />
+          <Input
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            placeholder="0803 123 4567"
+            {...field("phone")}
+          />
         </Field>
       </div>
     </FlowScreen>
