@@ -20,3 +20,6 @@ components/ui/toast.tsx
 components/ui/sheet.tsx
 components/ui/amount-input.tsx
 components/ui/input.tsx
+components/ui/switch.tsx
+components/ui/accordion.tsx
+components/ui/search-input.tsx

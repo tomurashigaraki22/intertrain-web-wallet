@@ -1,4 +1,5 @@
 import { mockCall } from "@/api/mock-call";
+import { ledgerCredited, ledgerSpent } from "@/api/mock-ledger";
 import { MOCK_SCENARIO } from "@/config/env";
 import { formatKash } from "@/lib/money";
 import { balances, emptyBalances } from "./fixtures";
@@ -11,8 +12,19 @@ function current(): Balances {
   return state;
 }
 
+// fixtures minus whatever payments in this session spent
+function withLedger(balances: Balances): Balances {
+  const clamp = (value: bigint) => (value < 0n ? 0n : value);
+  return {
+    ...balances,
+    kash: clamp(balances.kash - ledgerSpent("kash") + ledgerCredited("kash")),
+    spendable: clamp(balances.spendable - ledgerSpent("spendable") + ledgerCredited("spendable")),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export function getBalances(): Promise<Balances> {
-  const snapshot = { ...current(), updatedAt: new Date().toISOString() };
+  const snapshot = withLedger(current());
   return mockCall(snapshot);
 }
 

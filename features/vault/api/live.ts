@@ -1,5 +1,5 @@
 import { notConnected } from "@/api/not-connected";
-import type { NewWallet, RestoredWallet, UsernameCheck, VaultState } from "./schema";
+import type { Approval, NewWallet, RestoredWallet, UsernameCheck, VaultState } from "./schema";
 
 const NONE: VaultState = {
   status: "none",
@@ -25,3 +25,8 @@ export const lock = (): Promise<VaultState> => Promise.resolve(NONE);
 export const getRecoveryPhrase = (): Promise<string[]> => notConnected("Your recovery phrase");
 export const confirmBackup = (): Promise<VaultState> => notConnected("Backing up");
 export const forgetWallet = (): Promise<VaultState> => Promise.resolve(NONE);
+export const approveWithPin = (_pin: string): Promise<Approval> => notConnected("Approving");
+export const approveWithPasskey = (): Promise<Approval> => notConnected("Approving");
+export const changePin = (_current: string, _next: string): Promise<VaultState> =>
+  notConnected("Changing your PIN");
+export const setPasskey = (_isOn: boolean): Promise<VaultState> => notConnected("Passkeys");

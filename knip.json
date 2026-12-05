@@ -18,6 +18,9 @@
     "components/ui/sheet.tsx": ["exports", "types", "duplicates"],
     "components/ui/amount-input.tsx": ["exports", "types", "duplicates"],
     "components/ui/input.tsx": ["exports", "types", "duplicates"],
-    "components/kokonutui/**": ["exports", "types", "duplicates"]
+    "components/kokonutui/**": ["exports", "types", "duplicates"],
+    "components/ui/accordion.tsx": ["exports", "types", "duplicates"],
+    "components/ui/search-input.tsx": ["exports", "types", "duplicates"],
+    "components/ui/switch.tsx": ["exports", "types", "duplicates"]
   }
 }

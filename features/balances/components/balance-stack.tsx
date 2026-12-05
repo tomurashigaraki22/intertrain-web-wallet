@@ -37,15 +37,15 @@ type HeroAction = { label: string; icon: WorldStreetIcon; href?: string; isPrima
 
 const ACTIONS: Record<Pocket, HeroAction[]> = {
   kash: [
-    { label: "Add money", icon: AddMoneyIcon, isPrimary: true },
+    { label: "Add money", icon: AddMoneyIcon, href: "/add-money/", isPrimary: true },
     { label: "Send", icon: SendIcon, href: "/send/" },
-    { label: "Receive", icon: ReceiveMoneyIcon },
-    { label: "Cash out", icon: CashOutIcon },
+    { label: "Receive", icon: ReceiveMoneyIcon, href: "/receive/" },
+    { label: "Cash out", icon: CashOutIcon, href: "/cash-out/" },
   ],
   spendable: [
-    { label: "Transfer", icon: BankTransferIcon },
-    { label: "Airtime", icon: AirtimeIcon },
-    { label: "Data", icon: MobileDataIcon },
+    { label: "Transfer", icon: BankTransferIcon, href: "/pay/transfer/" },
+    { label: "Airtime", icon: AirtimeIcon, href: "/pay/airtime/" },
+    { label: "Data", icon: MobileDataIcon, href: "/pay/data/" },
     { label: "Pay bills", icon: BillsIcon, href: "/pay/" },
   ],
 };
@@ -122,11 +122,23 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
               <ChevronDownIcon aria-hidden className="size-glyph-xs" />
             </button>
           </div>
-          <MoneyFigure
-            parts={moneyParts(currency, shown)}
-            isHidden={isHidden}
-            mutedClassName="text-hero-muted"
-          />
+          <div className="relative overflow-hidden">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={`${currency}-${String(shown)}-${isHidden}`}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: "60%", filter: "blur(6px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, y: "-60%", filter: "blur(6px)" }}
+                transition={{ type: "spring", visualDuration: 0.4, bounce: 0.1 }}
+              >
+                <MoneyFigure
+                  parts={moneyParts(currency, shown)}
+                  isHidden={isHidden}
+                  mutedClassName="text-hero-muted"
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
           <p className="type-body-sm text-hero-muted">
             {amount === 0n
               ? pocket === "kash"

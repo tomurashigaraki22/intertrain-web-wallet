@@ -72,7 +72,7 @@ Add a package in the change that first uses it, pinned to an exact version, with
 - Token classes only: no hex values, Tailwind palette colours or arbitrary sizes.
 - Never edit `worldstreet/`, `lib/utils.ts`, `lib/motion-tokens.ts` or `lib/breakpoints.ts`. Update them by reinstalling the foundation.
 - Icons from `@worldstreet/icons`. Phosphor only for an icon that animates.
-- Keep the visible credit link to https://worldstreet-ds.vercel.app.
+- No design-system credit in the app. The footer on Me is the Kash Wallet copyright (product decision, 2026-12-05).
 - Data is mock first, behind each feature's `api/` layer. Every async screen has loading, empty and error states.
 - It must read as a web2 money app. No wallet addresses, chains, gas or tickers as the main content of a screen.
 

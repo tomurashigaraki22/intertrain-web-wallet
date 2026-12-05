@@ -18,6 +18,11 @@ const activityKinds = [
   "airtime",
   "data",
   "electricity",
+  "cable",
+  "internet",
+  "transfer",
+  "send_abroad",
+  "card",
   "p2p",
 ] as const;
 
@@ -31,6 +36,8 @@ const activitySchema = z.object({
   direction: z.enum(["in", "out", "internal"]),
   status: z.enum(["success", "pending", "failed"]),
   at: z.iso.datetime(),
+  // rows kept for the receipt, such as the phone number or the electricity token
+  receipt: z.array(z.tuple([z.string(), z.string()])).optional(),
 });
 
 export const activityListSchema = z.array(activitySchema);

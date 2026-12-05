@@ -124,7 +124,7 @@ function AppShell({
       </nav>
 
       <div className="flex min-w-0 flex-1 flex-col md:max-w-phone">
-        <header className="sticky top-0 z-header flex h-header shrink-0 items-center gap-stack-sm bg-canvas/90 px-gutter backdrop-blur-md md:px-0">
+        <header className="sticky top-0 z-header box-content flex h-header shrink-0 items-center gap-stack-sm bg-canvas/90 px-gutter pt-[max(env(safe-area-inset-top),0.75rem)] backdrop-blur-md md:px-0 md:pt-0">
           {onBack && (
             <Button
               variant="ghost"

@@ -48,3 +48,8 @@ export function formatKash(kashBase: bigint): string {
   const cents = kashBase / 10n ** BigInt(KASH_DECIMALS - 2);
   return `${group(cents / 100n)}.${String(cents % 100n).padStart(2, "0")} Kash`;
 }
+
+// Kash base units shown as dollars and cents
+export function formatKashDollars(kashBase: bigint): string {
+  return formatMoney("USD", kashBase / 10n ** BigInt(KASH_DECIMALS - 2));
+}

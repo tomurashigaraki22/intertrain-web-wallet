@@ -1,5 +1,5 @@
-import { SendOptions } from "@/features/send";
+import { SendHub } from "@/features/send";
 
 export default function SendPage() {
-  return <SendOptions />;
+  return <SendHub />;
 }

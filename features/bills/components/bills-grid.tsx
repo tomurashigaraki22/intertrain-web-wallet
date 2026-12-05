@@ -18,12 +18,12 @@ import { notReadyMessage } from "@/lib/not-ready";
 type Service = { label: string; icon: WorldStreetIcon; href?: string };
 
 const SERVICES: Service[] = [
-  { label: "Airtime", icon: AirtimeIcon },
-  { label: "Data", icon: MobileDataIcon },
-  { label: "Electricity", icon: ElectricityIcon },
-  { label: "Cable TV", icon: CableTvIcon },
-  { label: "Internet", icon: InternetIcon },
-  { label: "Send abroad", icon: InternationalTransferIcon },
+  { label: "Airtime", icon: AirtimeIcon, href: "/pay/airtime/" },
+  { label: "Data", icon: MobileDataIcon, href: "/pay/data/" },
+  { label: "Electricity", icon: ElectricityIcon, href: "/pay/electricity/" },
+  { label: "Cable TV", icon: CableTvIcon, href: "/pay/cable/" },
+  { label: "Internet", icon: InternetIcon, href: "/pay/internet/" },
+  { label: "Send abroad", icon: InternationalTransferIcon, href: "/pay/send-abroad/" },
   { label: "P2P market", icon: P2pTradingIcon },
   { label: "More", icon: MoreIcon, href: "/pay/" },
 ];

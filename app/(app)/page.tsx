@@ -1,3 +1,4 @@
+import { Stagger, StaggerItem } from "@/components/ui/stagger";
 import { ActivitySection } from "@/features/activity";
 import { BalanceStack } from "@/features/balances";
 import { BillsGrid } from "@/features/bills";
@@ -6,12 +7,20 @@ import { BackupReminder } from "@/features/vault";
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col gap-8 pt-2 pb-stack-lg">
-      <BalanceStack />
+    <Stagger className="flex flex-col gap-8 pt-2 pb-stack-lg">
+      <StaggerItem>
+        <BalanceStack />
+      </StaggerItem>
       <BackupReminder />
-      <BillsGrid />
-      <CardPromo />
-      <ActivitySection isPreview />
-    </div>
+      <StaggerItem>
+        <BillsGrid />
+      </StaggerItem>
+      <StaggerItem>
+        <CardPromo />
+      </StaggerItem>
+      <StaggerItem>
+        <ActivitySection isPreview />
+      </StaggerItem>
+    </Stagger>
   );
 }

@@ -1,8 +1,8 @@
-import { ArrowsDownUpIcon, ClockIcon } from "@worldstreet/icons";
+import { ClockIcon } from "@worldstreet/icons";
+import Link from "next/link";
 import { Amount } from "@/components/ui/amount";
 import { Badge } from "@/components/ui/badge";
-import { UserAvatar } from "@/components/ui/user-avatar";
-import { BRANDS } from "@/lib/brands";
+import { PartyMark } from "@/components/ui/party-mark";
 import { nairaParts } from "@/lib/money";
 import type { TransactionStatus } from "@/lib/transaction-states";
 import { cn } from "@/lib/utils";
@@ -32,29 +32,6 @@ const shortDay = new Intl.DateTimeFormat("en-NG", {
   timeZone: LAGOS,
 });
 
-function Mark({ counterparty }: { counterparty: Activity["counterparty"] }) {
-  if (counterparty.type === "person") {
-    return <UserAvatar seed={counterparty.username} className="size-11" />;
-  }
-  if (counterparty.type === "brand") {
-    const brand = BRANDS[counterparty.id];
-    return (
-      <span
-        aria-hidden
-        className="grid size-11 place-items-center rounded-pill text-12 font-semibold tracking-tight"
-        style={{ backgroundColor: brand.background, color: brand.color }}
-      >
-        {brand.label}
-      </span>
-    );
-  }
-  return (
-    <span aria-hidden className="grid size-11 place-items-center rounded-pill bg-hero text-hero-fg">
-      <ArrowsDownUpIcon className="size-glyph-sm" />
-    </span>
-  );
-}
-
 function ActivityRow({
   item,
   isHidden,
@@ -69,44 +46,53 @@ function ActivityRow({
   const when = new Date(item.at);
 
   return (
-    <li className="flex items-center gap-3 py-3">
-      <span className="relative shrink-0">
-        <Mark counterparty={item.counterparty} />
-        {item.status === "pending" && (
-          <span className="absolute -right-0.5 -bottom-0.5 grid size-4.5 place-items-center rounded-pill bg-surface-default">
-            <ClockIcon aria-hidden className="size-3.5 text-warning-text" />
-          </span>
-        )}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate type-body font-medium">{item.title}</span>
-        <span className="truncate type-caption text-fg-muted">
-          <time dateTime={item.at}>
-            {showDay ? `${shortDay.format(when)}, ${time.format(when)}` : time.format(when)}
-          </time>
-          {item.detail && ` · ${item.detail}`}
-        </span>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-0.5">
-        <span
-          className={cn(
-            "type-body font-medium tabular-nums",
-            item.direction === "in" && "text-gain-text",
-            item.status === "failed" && "text-fg-muted line-through"
+    <li>
+      <Link
+        href={`/activity/detail/?id=${encodeURIComponent(item.id)}`}
+        className="press -mx-2 flex items-center gap-3 rounded-card px-2 py-3 transition-[background-color,scale] hover:bg-surface-hover"
+      >
+        <span className="relative shrink-0">
+          <PartyMark party={item.counterparty} />
+          {item.status === "pending" && (
+            <span className="absolute -right-0.5 -bottom-0.5 grid size-4.5 place-items-center rounded-pill bg-surface-default">
+              <ClockIcon aria-hidden className="size-3.5 text-warning-text" />
+            </span>
           )}
-        >
-          <span className="sr-only">
-            {item.direction === "in" ? "Received " : item.direction === "out" ? "Paid " : "Moved "}
-          </span>
-          {!isHidden && <span aria-hidden>{sign}</span>}
-          <Amount
-            parts={nairaParts(item.kobo)}
-            isHidden={isHidden}
-            fractionClassName="text-inherit"
-          />
         </span>
-        {status && <Badge status={status} size="xs" variant="subtle" />}
-      </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate type-body font-medium">{item.title}</span>
+          <span className="truncate type-caption text-fg-muted">
+            <time dateTime={item.at}>
+              {showDay ? `${shortDay.format(when)}, ${time.format(when)}` : time.format(when)}
+            </time>
+            {item.detail && ` · ${item.detail}`}
+          </span>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-0.5">
+          <span
+            className={cn(
+              "type-body font-medium tabular-nums",
+              item.direction === "in" && "text-gain-text",
+              item.status === "failed" && "text-fg-muted line-through"
+            )}
+          >
+            <span className="sr-only">
+              {item.direction === "in"
+                ? "Received "
+                : item.direction === "out"
+                  ? "Paid "
+                  : "Moved "}
+            </span>
+            {!isHidden && <span aria-hidden>{sign}</span>}
+            <Amount
+              parts={nairaParts(item.kobo)}
+              isHidden={isHidden}
+              fractionClassName="text-inherit"
+            />
+          </span>
+          {status && <Badge status={status} size="xs" variant="subtle" />}
+        </div>
+      </Link>
     </li>
   );
 }

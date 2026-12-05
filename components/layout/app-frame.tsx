@@ -4,6 +4,7 @@ import { CardIcon, HomeIcon, PayIcon, SendIcon, UserIcon } from "@worldstreet/ic
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { HomeActions, HomeGreeting } from "@/features/account";
+import { useUnreadCount } from "@/features/notifications";
 import { AppShell, type AppNavItem } from "@/components/patterns/app-shell-01/app-shell";
 import { KashMark } from "@/components/ui/kash-mark";
 import { Dock } from "./dock";
@@ -31,6 +32,7 @@ function withSlash(path: string) {
 export function AppFrame({ children }: { children: ReactNode }) {
   const path = withSlash(usePathname());
   const router = useRouter();
+  const unread = useUnreadCount();
   const isHome = path === "/";
   const isTab = TABS.some((tab) => tab.id === path);
 
@@ -50,7 +52,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
         value={path}
         onValueChange={(href) => router.push(href)}
         onBack={isTab ? undefined : () => router.push("/")}
-        actions={isHome ? <HomeActions /> : undefined}
+        actions={isHome ? <HomeActions unread={unread} /> : undefined}
         dock={<Dock path={path} />}
       >
         {children}

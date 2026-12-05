@@ -11,6 +11,10 @@ export const activity: Activity[] = [
     direction: "out",
     status: "success",
     at: "2026-12-05T08:41:00.000Z",
+    receipt: [
+      ["Phone number", "0803 123 4521"],
+      ["Network", "MTN"],
+    ],
   },
   {
     id: "tx-1006",
@@ -22,6 +26,10 @@ export const activity: Activity[] = [
     direction: "in",
     status: "success",
     at: "2026-12-04T17:12:00.000Z",
+    receipt: [
+      ["From", "Tunde Bakare (@tundeb)"],
+      ["Note", "For the weekend"],
+    ],
   },
   {
     id: "tx-1005",
@@ -33,6 +41,11 @@ export const activity: Activity[] = [
     direction: "out",
     status: "pending",
     at: "2026-12-04T09:30:00.000Z",
+    receipt: [
+      ["Meter number", "4500 2231 8812"],
+      ["Meter type", "Prepaid"],
+      ["Customer", "ADA OBI"],
+    ],
   },
   {
     id: "tx-1004",
@@ -44,6 +57,11 @@ export const activity: Activity[] = [
     direction: "internal",
     status: "success",
     at: "2026-12-03T19:05:00.000Z",
+    receipt: [
+      ["From", "Kash ESP"],
+      ["To", "Spendable"],
+      ["Rate", "$1 = ₦1,545.20"],
+    ],
   },
   {
     id: "tx-1003",
@@ -55,6 +73,11 @@ export const activity: Activity[] = [
     direction: "in",
     status: "success",
     at: "2026-12-03T10:22:00.000Z",
+    receipt: [
+      ["Bank", "GTBank"],
+      ["Account", "•• 0192"],
+      ["Rate", "$1 = ₦1,545.20"],
+    ],
   },
   {
     id: "tx-1002",
@@ -66,5 +89,10 @@ export const activity: Activity[] = [
     direction: "out",
     status: "failed",
     at: "2026-12-02T14:47:00.000Z",
+    receipt: [
+      ["Phone number", "0902 118 1180"],
+      ["Plan", "10 GB, 30 days"],
+      ["Reason", "Airtel didn't confirm. You weren't charged."],
+    ],
   },
 ];

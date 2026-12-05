@@ -31,6 +31,18 @@ export const useUnlockWithPin = () =>
   useVaultMutation((pin: string) => vaultApi.unlockWithPin(pin));
 export const useUnlockWithPasskey = () => useVaultMutation(() => vaultApi.unlockWithPasskey());
 export const useConfirmBackup = () => useVaultMutation(() => vaultApi.confirmBackup());
+export const useSetPasskey = () => useVaultMutation((isOn: boolean) => vaultApi.setPasskey(isOn));
+export const useLock = () => useVaultMutation(() => vaultApi.lock());
+export const useForgetWallet = () => useVaultMutation(() => vaultApi.forgetWallet());
+export const useChangePin = () =>
+  useVaultMutation(({ current, next }: { current: string; next: string }) =>
+    vaultApi.changePin(current, next)
+  );
+
+export const useApproveWithPin = () =>
+  useMutation({ mutationFn: (pin: string) => vaultApi.approveWithPin(pin) });
+export const useApproveWithPasskey = () =>
+  useMutation({ mutationFn: () => vaultApi.approveWithPasskey() });
 
 export function useEnablePasskey() {
   return useMutation({ mutationFn: () => vaultApi.enablePasskey() });

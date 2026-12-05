@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useAutoLock, useVault } from "../hooks/use-vault";
+import { ApproveProvider } from "./approve-provider";
 
 // the app only renders for an unlocked wallet; everyone else is sent to sign up or unlock
 export function VaultGate({ children }: { children: ReactNode }) {
@@ -17,5 +18,5 @@ export function VaultGate({ children }: { children: ReactNode }) {
   }, [vault?.status, router, pathname]);
 
   if (vault?.status !== "unlocked") return <div className="min-h-dvh bg-canvas" />;
-  return children;
+  return <ApproveProvider>{children}</ApproveProvider>;
 }

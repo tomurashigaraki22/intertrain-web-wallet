@@ -1,5 +1,5 @@
-import { ActivitySection } from "@/features/activity";
+import { ActivityScreen } from "@/features/activity";
 
 export default function ActivityPage() {
-  return <ActivitySection />;
+  return <ActivityScreen />;
 }

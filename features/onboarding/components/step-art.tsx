@@ -154,9 +154,9 @@ function CardFace({ id, x, y }: { id: string; x: number; y: number }) {
     <g>
       <rect x={x} y={y} width="200" height="126" rx="14" fill={`url(#${id}-ink)`} />
       <Guilloche x={x} y={y} width={200} height={126} opacity={0.3} />
-      <rect x={x + 18} y={y + 46} width="30" height="23" rx="5" fill={`url(#${id}-gold)`} />
-      <KashMark x={x + 16} y={y + 12} width={22} height={22} color="#FFC42E" />
-      <text x={x + 18} y={y + 100} fill="#F4FAF6" fontSize="12" fontWeight="600">
+      <KashMark x={x + 120} y={y - 14} width={110} height={110} color="#F4FAF6" opacity={0.06} />
+      <KashMark x={x + 16} y={y + 14} width={18} height={18} color="#FFC42E" />
+      <text x={x + 39} y={y + 27.5} fill="#F4FAF6" fontSize="13" fontWeight="600">
         Kash
       </text>
       <text x={x + 18} y={y + 113} fill="#A6C4B6" fontSize="8" letterSpacing="1">

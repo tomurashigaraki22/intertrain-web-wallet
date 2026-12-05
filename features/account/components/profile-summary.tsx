@@ -9,9 +9,17 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { useAccount } from "../hooks/use-account";
 import { EditProfileSheet } from "./edit-profile-sheet";
 
-export function ProfileSummary() {
+export function ProfileSummary({
+  isEditing: controlled,
+  onEditingChange,
+}: {
+  isEditing?: boolean;
+  onEditingChange?: (isEditing: boolean) => void;
+} = {}) {
   const { data: account, status } = useAccount();
-  const [isEditing, setIsEditing] = useState(false);
+  const [own, setOwn] = useState(false);
+  const isEditing = controlled ?? own;
+  const setIsEditing = onEditingChange ?? setOwn;
 
   if (status !== "success") {
     return (

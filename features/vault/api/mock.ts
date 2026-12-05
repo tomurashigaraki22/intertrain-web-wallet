@@ -4,7 +4,7 @@ import { mockCall } from "@/api/mock-call";
 import { DEVICE_WALLET_KEY, clearDevice, readDevice, writeDevice } from "@/api/mock-device";
 import { MOCK_SCENARIO } from "@/config/env";
 import { RECOVERY_PHRASE, RESTORED_PROFILE, TAKEN_USERNAMES } from "./fixtures";
-import type { NewWallet, RestoredWallet, UsernameCheck, VaultState } from "./schema";
+import type { Approval, NewWallet, RestoredWallet, UsernameCheck, VaultState } from "./schema";
 
 type DeviceWallet = {
   firstName: string;
@@ -120,7 +120,8 @@ export function unlockWithPasskey(): Promise<VaultState> {
   return mockCall(state());
 }
 
-export async function unlockWithPin(pin: string): Promise<VaultState> {
+// one PIN check for unlocking and for approving payments, so wrong tries add up across both
+async function checkPin(pin: string) {
   const wallet = device();
   if (!wallet) throw new Error("There's no wallet on this phone.");
   if (wallet.lockedUntil && wallet.lockedUntil > Date.now()) {
@@ -141,8 +142,38 @@ export async function unlockWithPin(pin: string): Promise<VaultState> {
     );
   }
   save({ ...wallet, failedPins: 0, lockedUntil: null });
+}
+
+export async function unlockWithPin(pin: string): Promise<VaultState> {
+  await checkPin(pin);
   isUnlocked = true;
   return state();
+}
+
+export async function approveWithPin(pin: string): Promise<Approval> {
+  await checkPin(pin);
+  return { method: "pin", approvedAt: Date.now() };
+}
+
+export function approveWithPasskey(): Promise<Approval> {
+  if (!device()?.hasPasskey)
+    return Promise.reject(new Error("Passkey isn't set up on this phone."));
+  if (MOCK_SCENARIO === "error") return Promise.reject(new Error("The passkey prompt was closed."));
+  return mockCall<Approval>({ method: "passkey", approvedAt: Date.now() });
+}
+
+export async function changePin(current: string, next: string): Promise<VaultState> {
+  if (!/^\d{4}$/.test(next)) throw new Error("Your new PIN must be 4 digits.");
+  await checkPin(current);
+  const wallet = device();
+  if (wallet) save({ ...wallet, pinHash: await hashPin(next) });
+  return state();
+}
+
+export function setPasskey(isOn: boolean): Promise<VaultState> {
+  const wallet = device();
+  if (wallet) save({ ...wallet, hasPasskey: isOn });
+  return mockCall(state());
 }
 
 export function lock(): Promise<VaultState> {

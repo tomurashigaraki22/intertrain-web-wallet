@@ -5,3 +5,5 @@ export { RestoreFlow } from "./components/restore-flow";
 export { UnlockScreen } from "./components/unlock-screen";
 export { VaultGate } from "./components/vault-gate";
 export { useVault } from "./hooks/use-vault";
+export { ChangePinFlow } from "./components/change-pin-flow";
+export { SecurityScreen } from "./components/security-screen";

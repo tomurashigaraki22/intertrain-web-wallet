@@ -22,3 +22,6 @@ export type UsernameCheck = z.infer<typeof usernameCheckSchema>;
 
 export type NewWallet = { firstName: string; username: string; pin: string; hasPasskey: boolean };
 export type RestoredWallet = { phrase: string; pin: string; hasPasskey: boolean };
+
+// proof the person said yes to one payment; the live vault will sign with it, never store it
+export type Approval = { method: "pin" | "passkey"; approvedAt: number };

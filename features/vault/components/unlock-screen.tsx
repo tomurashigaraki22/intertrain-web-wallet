@@ -188,6 +188,12 @@ export function UnlockScreen({
                   ) : null
                 }
               />
+              {!vault?.hasPasskey && (
+                <p className="flex items-center gap-2 rounded-pill bg-surface-hover/60 px-3 py-1.5 type-caption text-fg-secondary">
+                  <FaceIdIcon aria-hidden className="size-glyph-sm text-brand-solid" />
+                  Passkey is off. Turn it on in Security after you unlock.
+                </p>
+              )}
               <Button
                 variant="ghost"
                 size="sm"

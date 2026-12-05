@@ -1,19 +1,13 @@
 "use client";
 
 import { BellIcon, HeadsetIcon, ScanIcon } from "@worldstreet/icons";
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { notReadyMessage } from "@/lib/not-ready";
 import { useAccount } from "../hooks/use-account";
 import { ScanSheet } from "./scan-sheet";
-
-function comingSoon(feature: string) {
-  const { title, description } = notReadyMessage(feature);
-  toast.info(title, { description });
-}
 
 export function HomeGreeting() {
   const { data: account, status } = useAccount();
@@ -45,9 +39,8 @@ export function HomeGreeting() {
   );
 }
 
-export function HomeActions() {
+export function HomeActions({ unread }: { unread: number }) {
   const { data: account } = useAccount();
-  const unread = account?.unreadNotifications ?? 0;
   const [isScanning, setIsScanning] = useState(false);
 
   return (
@@ -66,21 +59,28 @@ export function HomeActions() {
         size="icon"
         aria-label="Help and support"
         className="rounded-pill"
-        onClick={() => comingSoon("Help and support")}
+        asChild
       >
-        <HeadsetIcon />
+        <Link href="/help/">
+          <HeadsetIcon />
+        </Link>
       </Button>
       <Button
         variant="ghost"
         size="icon"
         aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
         className="relative rounded-pill"
-        onClick={() => comingSoon("Notifications")}
+        asChild
       >
-        <BellIcon />
-        {unread > 0 && (
-          <span aria-hidden className="absolute top-2 right-2 size-2 rounded-pill bg-error-solid" />
-        )}
+        <Link href="/notifications/">
+          <BellIcon />
+          {unread > 0 && (
+            <span
+              aria-hidden
+              className="absolute top-2 right-2 size-2 rounded-pill bg-error-solid"
+            />
+          )}
+        </Link>
       </Button>
       {account && (
         <ScanSheet

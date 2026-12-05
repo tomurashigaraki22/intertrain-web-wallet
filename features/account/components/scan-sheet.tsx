@@ -8,6 +8,7 @@ import {
   ScanQrCodeIcon,
   ShareIcon,
 } from "@worldstreet/icons";
+import Link from "next/link";
 import qrcode from "qrcode-generator";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,6 @@ import {
 import { KashMark } from "@/components/ui/kash-mark";
 import { toast } from "@/components/ui/toast";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { notReadyMessage } from "@/lib/not-ready";
 
 type View = "choose" | "my-code";
 
@@ -84,12 +84,9 @@ export function ScanSheet({
               </SheetDescription>
             </SheetHeader>
             <div className="mt-6 grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  const { title, description } = notReadyMessage("Scan to send");
-                  toast.info(title, { description });
-                }}
+              <Link
+                href="/send/scan/"
+                onClick={() => close(false)}
                 className="press flex cursor-pointer flex-col items-start gap-6 rounded-card bg-surface-default p-4 text-left transition-[scale,background-color] hover:bg-surface-hover"
               >
                 <span className="grid size-11 place-items-center rounded-pill bg-surface-elevated shadow-raised">
@@ -99,7 +96,7 @@ export function ScanSheet({
                   <span className="type-body font-medium">Scan to send</span>
                   <span className="type-caption text-fg-muted">Use your camera</span>
                 </span>
-              </button>
+              </Link>
               <button
                 type="button"
                 onClick={() => setView("my-code")}

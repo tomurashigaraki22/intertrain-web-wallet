@@ -21,7 +21,7 @@ WorldStreet ([worldstreet-ds](https://github.com/millercreator/worldstreet-ds)) 
 - Token classes only. No hex values, palette colours or arbitrary sizes.
 - Content first. No boxes or borders that only group content; spacing does the grouping.
 - Never edit `worldstreet/` or the installed `lib` files (`utils`, `motion-tokens`, `breakpoints`). Update them by reinstalling.
-- Keep a visible credit link to https://worldstreet-ds.vercel.app.
+- No design-system credit in the app. The footer on Me is the Kash Wallet copyright (product decision, 2026-12-05).
 - For a moment WorldStreet has no piece for (a reveal, a hold-to-confirm, a number roll), look at [Kokonut UI](https://kokonutui.com) and [Vengeance UI](https://www.vengenceui.com) next. Add by URL with a dry run first (`npx shadcn@latest add https://kokonutui.com/r/<name>.json --dry-run`). They land in `components/kokonutui/` or `components/vengeance/`, stay as shipped, and get our tokens through `className` where they are used.
 
 ## Colour

@@ -3,24 +3,9 @@
 import { useState } from "react";
 import { FlowScreen } from "@/components/patterns/flow-screen";
 import { PinPad } from "@/components/ui/pin-pad";
+import { isWeakPin } from "./weak-pins";
 
 const PIN_LENGTH = 4;
-const WEAK = [
-  "1234",
-  "4321",
-  "0000",
-  "1111",
-  "2222",
-  "3333",
-  "4444",
-  "5555",
-  "6666",
-  "7777",
-  "8888",
-  "9999",
-  "1212",
-  "2580",
-];
 
 // choose a PIN, then type it again; both screens move on by themselves once four digits are in
 export function PinStep({
@@ -44,7 +29,7 @@ export function PinStep({
     setValue(next);
     if (next.length < PIN_LENGTH) return;
     if (!isConfirming) {
-      if (WEAK.includes(next)) {
+      if (isWeakPin(next)) {
         setError("That PIN is easy to guess. Choose another.");
         setValue("");
         return;
