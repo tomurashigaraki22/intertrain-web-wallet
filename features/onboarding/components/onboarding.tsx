@@ -77,7 +77,7 @@ export function Onboarding({
   const slide = reduced ? 0 : 48;
 
   return (
-    <main className="dark onboarding-surface fixed inset-0 flex flex-col text-hero-fg">
+    <main className="dark onboarding-surface fixed inset-x-0 top-0 flex h-dvh flex-col overflow-hidden text-hero-fg">
       <OceanWaves />
       <div className="relative mx-auto flex size-full max-w-phone flex-col px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
         <header className="flex h-12 items-center gap-4">
@@ -108,7 +108,7 @@ export function Onboarding({
         </header>
 
         <motion.div
-          className="flex flex-1 cursor-grab touch-pan-y flex-col active:cursor-grabbing"
+          className="flex min-h-0 flex-1 cursor-grab touch-pan-y flex-col active:cursor-grabbing"
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.18}
@@ -118,15 +118,13 @@ export function Onboarding({
             <motion.div
               key={step}
               custom={direction}
-              className="flex flex-1 flex-col"
+              className="flex min-h-0 flex-1 flex-col"
               initial={{ opacity: 0, x: direction * slide }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -direction * slide }}
               transition={{ duration: 0.35, ease: ease.standard }}
             >
-              <div className="-mx-6 flex flex-1 items-center justify-center py-6">
-                {current.visual}
-              </div>
+              <div className="relative -mx-6 my-4 min-h-24 flex-1">{current.visual}</div>
               <h1 className="type-display text-balance">
                 {current.lead}
                 <br />
@@ -137,7 +135,7 @@ export function Onboarding({
           </AnimatePresence>
         </motion.div>
 
-        <footer className="mt-8 flex flex-col gap-3">
+        <footer className="mt-6 flex shrink-0 flex-col gap-3">
           {step < LAST ? (
             <div className="flex items-center gap-3">
               {step > 0 && (

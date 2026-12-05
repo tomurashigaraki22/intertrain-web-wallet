@@ -1,4 +1,5 @@
 // The intro's sea: four swells that roll sideways and rise and fall, back layers slower for depth.
+// Pinned to the screen, not the content, so a scrolling screen never lifts them off the bottom.
 // Each path repeats exactly every TILE units, so sliding it one tile over loops without a seam.
 const TILE = 900;
 const HEIGHT = 600;
@@ -82,10 +83,7 @@ const PATHS = SWELLS.map(pathFor);
 
 export function OceanWaves() {
   return (
-    <div
-      aria-hidden
-      className="ocean pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden"
-    >
+    <div aria-hidden className="ocean pointer-events-none fixed inset-x-0 bottom-0 overflow-hidden">
       {SWELLS.map((swell, index) => (
         <div
           key={swell.base}

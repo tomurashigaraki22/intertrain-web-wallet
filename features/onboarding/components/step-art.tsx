@@ -4,7 +4,8 @@ import { useId } from "react";
 import { KashMark } from "@/components/ui/kash-mark";
 import { ArtDefs, Drift, GroundShadow, Guilloche, Tick } from "./art-parts";
 
-const frame = "h-auto w-[min(94vw,26rem)] max-w-none select-none";
+// fills the room the text and buttons leave, keeping its shape, so short phones never scroll
+const frame = "absolute inset-0 m-auto size-full max-w-104 select-none";
 
 function FlatCoin({ id, cx, cy }: { id: string; cx: number; cy: number }) {
   return (

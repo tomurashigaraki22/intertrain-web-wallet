@@ -40,7 +40,7 @@ function Welcome() {
 
 export default function WelcomePage() {
   return (
-    <Suspense fallback={<div className="dark onboarding-surface fixed inset-0" />}>
+    <Suspense fallback={<div className="dark onboarding-surface fixed inset-x-0 top-0 h-dvh" />}>
       <Welcome />
     </Suspense>
   );

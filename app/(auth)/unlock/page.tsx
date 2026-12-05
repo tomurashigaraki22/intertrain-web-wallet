@@ -22,7 +22,7 @@ export default function UnlockPage() {
 
   if (vault?.status !== "locked")
     return (
-      <div className="dark onboarding-surface fixed inset-0">
+      <div className="dark onboarding-surface fixed inset-x-0 top-0 h-dvh">
         <OceanWaves />
       </div>
     );

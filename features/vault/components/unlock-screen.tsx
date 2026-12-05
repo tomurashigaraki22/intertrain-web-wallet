@@ -59,25 +59,25 @@ export function UnlockScreen({
   };
 
   return (
-    <main className="dark onboarding-surface fixed inset-0 overflow-y-auto text-fg">
+    <main className="dark onboarding-surface fixed inset-x-0 top-0 h-dvh overflow-y-auto text-fg">
       <OceanWaves />
       <div className="relative mx-auto flex min-h-full w-full max-w-phone flex-col px-6 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
-        <header className="flex h-12 items-center gap-2 text-fg-secondary">
+        <header className="flex h-12 items-center gap-2 text-fg-secondary tiny:hidden">
           <KashMark className="size-6" />
           <span className="type-label">Kash</span>
         </header>
 
-        <div className="flex flex-col items-center gap-4 pt-6 text-center">
+        <div className="flex flex-col items-center gap-4 pt-6 text-center short:gap-2 short:pt-2">
           <span className="rounded-pill bg-surface-hover/60 p-1.5 ring-1 ring-line-subtle">
             {username && (
               <UserAvatar
                 seed={vault?.avatarSeed ?? username}
-                className={method === "pin" ? "size-16" : "size-20"}
+                className={method === "pin" ? "size-16 short:size-12" : "size-20 short:size-14"}
               />
             )}
           </span>
           <div className="flex flex-col items-center gap-2">
-            <h1 className="type-heading-1 text-balance">
+            <h1 className="type-heading-1 text-balance short:type-heading-3">
               {greeting(hour)}
               {name}
             </h1>
@@ -90,13 +90,13 @@ export function UnlockScreen({
         <AnimatePresence mode="wait" initial={false}>
           {method === "choose" ? (
             <motion.div key="choose" className="flex flex-1 flex-col" {...swap}>
-              <div className="flex flex-1 flex-col items-center justify-center gap-5 py-10">
+              <div className="flex flex-1 flex-col items-center justify-center gap-5 py-10 short:gap-3 short:py-4">
                 <button
                   type="button"
                   onClick={startPasskey}
                   aria-busy={passkey.isPending || undefined}
                   aria-describedby="passkey-hint"
-                  className="group relative grid size-28 cursor-pointer place-items-center rounded-pill"
+                  className="group relative grid size-28 cursor-pointer place-items-center rounded-pill short:size-20"
                 >
                   {!reduced &&
                     [0, 1].map((ring) => (
@@ -165,7 +165,7 @@ export function UnlockScreen({
           ) : (
             <motion.div
               key="pin"
-              className="flex flex-1 flex-col items-center justify-end gap-4 pt-8"
+              className="flex flex-1 flex-col items-center justify-end gap-4 pt-8 short:gap-2 short:pt-3"
               {...swap}
             >
               <p className="type-body-sm text-fg-muted">Enter your 4-digit PIN</p>
@@ -191,7 +191,7 @@ export function UnlockScreen({
                 }
               />
               {!vault?.hasPasskey && (
-                <p className="flex items-center gap-2 rounded-pill bg-surface-hover/60 px-3 py-1.5 type-caption text-fg-secondary">
+                <p className="flex items-center gap-2 rounded-pill bg-surface-hover/60 px-3 py-1.5 type-caption text-fg-secondary tiny:hidden">
                   <FaceIdIcon aria-hidden className="size-glyph-sm text-brand-solid" />
                   Passkey is off. Turn it on in Security after you unlock.
                 </p>

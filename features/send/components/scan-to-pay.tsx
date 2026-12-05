@@ -96,7 +96,7 @@ export function ScanToPay({
   const isLive = status === "scanning" || status === "wrong-code" || status === "starting";
 
   return (
-    <main className="dark fixed inset-0 flex flex-col bg-canvas text-fg">
+    <main className="dark fixed inset-x-0 top-0 flex h-dvh flex-col bg-canvas text-fg">
       {isLive && (
         <video
           ref={video}

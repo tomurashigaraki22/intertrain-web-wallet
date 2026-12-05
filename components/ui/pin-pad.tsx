@@ -44,8 +44,8 @@ export function PinPad({
   };
 
   return (
-    <div className="flex w-full flex-col items-center gap-8">
-      <div className="flex flex-col items-center gap-3">
+    <div className="flex w-full flex-col items-center gap-8 short:gap-4">
+      <div className="flex flex-col items-center gap-3 short:gap-2">
         <motion.div
           role="img"
           aria-label={`${label}: ${value.length} of ${length} digits entered`}
@@ -73,7 +73,7 @@ export function PinPad({
         </p>
       </div>
 
-      <div className="grid w-full max-w-72 grid-cols-3 gap-x-6 gap-y-3">
+      <div className="grid w-full max-w-72 grid-cols-3 gap-x-6 gap-y-3 short:gap-y-1.5">
         {KEYS.map((digit) => (
           <Key key={digit} onPress={() => press(digit)} disabled={isBusy}>
             {digit}
@@ -112,7 +112,7 @@ function Key({
       aria-label={label}
       disabled={disabled}
       onClick={onPress}
-      className="press grid h-16 cursor-pointer place-items-center rounded-pill font-sans text-24 font-normal text-fg tabular-nums transition-[background-color,scale] hover:bg-surface-default active:bg-surface-hover disabled:cursor-default disabled:opacity-disabled"
+      className="press grid h-16 cursor-pointer short:h-12 place-items-center rounded-pill font-sans text-24 font-normal text-fg tabular-nums transition-[background-color,scale] hover:bg-surface-default active:bg-surface-hover disabled:cursor-default disabled:opacity-disabled"
     >
       {children}
     </button>
