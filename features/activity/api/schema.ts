@@ -1,0 +1,38 @@
+import { z } from "zod";
+import { BRANDS, type BrandId } from "@/lib/brands";
+
+const brandIds = Object.keys(BRANDS) as [BrandId, ...BrandId[]];
+
+const counterpartySchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("person"), username: z.string().min(1) }),
+  z.object({ type: z.literal("brand"), id: z.enum(brandIds) }),
+  z.object({ type: z.literal("self") }),
+]);
+
+const activityKinds = [
+  "add_money",
+  "cash_out",
+  "send",
+  "receive",
+  "move",
+  "airtime",
+  "data",
+  "electricity",
+  "p2p",
+] as const;
+
+const activitySchema = z.object({
+  id: z.string().min(1),
+  kind: z.enum(activityKinds),
+  title: z.string().min(1),
+  detail: z.string(),
+  counterparty: counterpartySchema,
+  kobo: z.bigint().positive(),
+  direction: z.enum(["in", "out", "internal"]),
+  status: z.enum(["success", "pending", "failed"]),
+  at: z.iso.datetime(),
+});
+
+export const activityListSchema = z.array(activitySchema);
+
+export type Activity = z.infer<typeof activitySchema>;

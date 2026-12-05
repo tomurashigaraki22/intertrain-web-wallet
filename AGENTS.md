@@ -12,7 +12,7 @@ Read these before your first change in a session:
 
 1. Read the files you will change, the files that import them, and their tests.
 2. Check `git log --oneline -20 -- <path>` for the area.
-3. Search for code that already does the job (feature `index.js` files, `hooks`, `lib`, `components/ui`). Extend it instead of adding a second one.
+3. Search for code that already does the job (feature `index.ts` files, `hooks`, `lib`, `components/ui`). Extend it instead of adding a second one.
 4. Check current docs for every library you touch (Context7 or the official docs). Do not code from memory.
 5. Say how the code works today and what you will change before the first edit.
 
@@ -70,7 +70,7 @@ Add a package in the change that first uses it, pinned to an exact version, with
 - WorldStreet is the only design system. Read `worldstreet/DESIGN.md` and [docs/design.md](docs/design.md), and run both checklists before calling a screen done.
 - Look for an existing piece first: `npx shadcn@latest search @worldstreet`. Add it with `npx shadcn@latest add @worldstreet/<name>`, dry run first. Never `add <name>` alone, never `--overwrite` on a component.
 - Token classes only: no hex values, Tailwind palette colours or arbitrary sizes.
-- Never edit `worldstreet/`, `lib/utils.js`, `lib/motion-tokens.js` or `lib/breakpoints.js`. Update them by reinstalling the foundation.
+- Never edit `worldstreet/`, `lib/utils.ts`, `lib/motion-tokens.ts` or `lib/breakpoints.ts`. Update them by reinstalling the foundation.
 - Icons from `@worldstreet/icons`. Phosphor only for an icon that animates.
 - Keep the visible credit link to https://worldstreet-ds.vercel.app.
 - Data is mock first, behind each feature's `api/` layer. Every async screen has loading, empty and error states.
@@ -88,15 +88,16 @@ Use Context7 for library docs, the shadcn registry for WorldStreet components, a
 
 ## Commands
 
-| Command                  | Does                                 |
-| ------------------------ | ------------------------------------ |
-| `npm run dev`            | Dev server on :3400                  |
-| `npm run check`          | Format, lint, comments, tests, knip  |
-| `npm run check:full`     | The above plus a static export build |
-| `npm test`               | Tests once                           |
-| `npm run lint:fix`       | Fix what ESLint can                  |
-| `npm run format`         | Format everything                    |
-| `npm run comments:check` | Comment rules                        |
+| Command                  | Does                                       |
+| ------------------------ | ------------------------------------------ |
+| `npm run dev`            | Dev server on :3400                        |
+| `npm run check`          | Format, lint, comments, types, tests, knip |
+| `npm run check:full`     | The above plus a static export build       |
+| `npm run typecheck`      | TypeScript, no emit                        |
+| `npm test`               | Tests once                                 |
+| `npm run lint:fix`       | Fix what ESLint can                        |
+| `npm run format`         | Format everything                          |
+| `npm run comments:check` | Comment rules                              |
 
 The `next-devtools` MCP server in `.mcp.json` connects agents to the running dev server.
 

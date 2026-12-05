@@ -1,0 +1,123 @@
+/* Kash colour layer over WorldStreet: only the 30% (surfaces, text, the hero) is greenback green. The canvas (60%) and gold (10%) are WorldStreet's own. */
+
+:root,
+.light {
+  --ws-bg-canvas: #ffffff;
+  --ws-bg-subtle: #fafafc;
+  --ws-surface-default: #ebf1ec;
+  --ws-surface-hover: #dfe9e2;
+  --ws-surface-strong: #cfddd3;
+  --ws-surface-elevated: #ffffff;
+  --ws-text-primary: #0f1a15;
+  --ws-text-secondary: #35463d;
+  --ws-text-muted: #5b6d63;
+  --ws-focus-ring: #11392c;
+
+  --kash-hero: #11392c;
+  --kash-hero-deep: #0a261d;
+  --kash-hero-fg: #f4faf6;
+  --kash-hero-muted: #a6c4b6;
+  --kash-hero-tile: rgb(255 255 255 / 0.1);
+  --kash-hero-glow: rgb(234 179 8 / 0.2);
+  --kash-glass: rgb(255 255 255 / 0.92);
+  --kash-glass-edge: rgb(255 255 255 / 0.8);
+}
+
+.dark {
+  --ws-bg-canvas: #0c0c0f;
+  --ws-bg-subtle: #19191d;
+  --ws-surface-default: #102019;
+  --ws-surface-hover: #172b22;
+  --ws-surface-strong: #20372c;
+  --ws-surface-elevated: #172b22;
+  --ws-text-primary: #f1f7f3;
+  --ws-text-secondary: #d3e1d8;
+  --ws-text-muted: #94ab9f;
+  --ws-focus-ring: #a6c4b6;
+
+  --kash-hero: #144232;
+  --kash-hero-deep: #0b2a20;
+  --kash-hero-fg: #f4faf6;
+  --kash-hero-muted: #a6c4b6;
+  --kash-hero-tile: rgb(255 255 255 / 0.09);
+  --kash-hero-glow: rgb(234 179 8 / 0.18);
+  --kash-glass: rgb(16 32 25 / 0.92);
+  --kash-glass-edge: rgb(255 255 255 / 0.08);
+}
+
+@theme inline {
+  --color-hero: var(--kash-hero);
+  --color-hero-fg: var(--kash-hero-fg);
+  --color-hero-muted: var(--kash-hero-muted);
+  --color-hero-tile: var(--kash-hero-tile);
+  --color-glass: var(--kash-glass);
+}
+
+/* the hero is a banknote: deep greenback ink, faint guilloche engraving and one gold glow */
+@utility hero-surface {
+  background-color: var(--kash-hero);
+  background-image:
+    radial-gradient(70% 60% at 10% 0%, var(--kash-hero-glow), transparent 70%),
+    url("/textures/guilloche.svg"),
+    linear-gradient(160deg, var(--kash-hero) 0%, var(--kash-hero-deep) 100%);
+  background-size: auto, cover, auto;
+}
+
+@utility glass {
+  background-color: var(--kash-glass);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 var(--kash-glass-edge),
+    0 12px 32px -12px rgb(0 0 0 / 0.28);
+}
+
+@utility card-chip {
+  background: linear-gradient(135deg, #fde68a 0%, #eab308 55%, #b8890f 100%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+
+/* the intro: the dark canvas, dollar green pooled into it, layered waves below and a faint dot grid above */
+@utility onboarding-surface {
+  background-color: #0c0c0f;
+  background-image:
+    radial-gradient(110% 60% at 90% -5%, rgb(20 66 50 / 0.95), transparent 60%),
+    radial-gradient(80% 50% at -10% 105%, rgb(17 57 44 / 0.9), transparent 65%),
+    url("/textures/waves.svg"), radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.5px);
+  background-size:
+    auto,
+    auto,
+    100% 55%,
+    22px 22px;
+  background-position:
+    0 0,
+    0 0,
+    bottom,
+    0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+}
+
+/* a primary action that cannot run yet keeps its weight in greenback ink, with quiet text */
+[data-slot="button"][data-variant="default"]:disabled {
+  background-color: var(--kash-hero);
+  color: var(--kash-hero-muted);
+  opacity: 1;
+}
+
+/* taps act at once and flash nothing; our press feedback is the scale on .press */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* the app scrolls like a phone app: no visible scrollbars, scrolling still works */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}

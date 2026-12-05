@@ -2,13 +2,20 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["scripts/*.mjs"],
   "ignore": [
-    "vendor/**",
     "contracts/**",
+    "lib/breakpoints.ts",
+    "lib/motion-tokens.ts",
+    "lib/utils.ts",
     "out/**",
-    "worldstreet/**",
-    "lib/utils.js",
-    "lib/motion-tokens.js",
-    "lib/breakpoints.js"
+    "vendor/**",
+    "worldstreet/**"
   ],
-  "ignoreDependencies": ["clsx", "tailwind-merge", "@worldstreet/icons"]
+  "ignoreIssues": {
+    "components/ui/button.tsx": ["exports", "types", "duplicates"],
+    "components/ui/scroll-area.tsx": ["exports", "types", "duplicates"],
+    "components/ui/toast.tsx": ["exports", "types", "duplicates"],
+    "components/patterns/**": ["exports", "types", "duplicates"],
+    "components/ui/sheet.tsx": ["exports", "types", "duplicates"],
+    "components/ui/amount-input.tsx": ["exports", "types", "duplicates"]
+  }
 }

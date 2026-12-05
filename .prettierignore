@@ -9,7 +9,13 @@ server
 public
 worldstreet
 .claude/skills/worldstreet-design-system
-lib/utils.js
-lib/motion-tokens.js
-lib/breakpoints.js
+lib/utils.ts
+lib/motion-tokens.ts
+lib/breakpoints.ts
 app/wallet
+next-env.d.ts
+components/ui/button.tsx
+components/ui/scroll-area.tsx
+components/ui/toast.tsx
+components/ui/sheet.tsx
+components/ui/amount-input.tsx

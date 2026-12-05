@@ -8,9 +8,16 @@
 - One job per file. A file past about 200 lines is a sign it does two.
 - Correct first, then fast.
 
+## TypeScript
+
+- Strict mode. New code is `.ts` or `.tsx`; old `.js` files convert when they are touched for real work.
+- No `any`, no `@ts-ignore`, no non-null `!` to quiet the compiler. Narrow the type instead.
+- Types for data come from the zod schema (`z.infer`), so mock and live share one shape.
+- `import type` for type-only imports.
+
 ## Naming
 
-- Files and folders in kebab-case: `send-form.jsx`, `use-send.js`.
+- Files and folders in kebab-case: `send-form.tsx`, `use-send.ts`.
 - Components in PascalCase, hooks as `useThing`, constants in `UPPER_SNAKE_CASE` only when truly constant.
 - Booleans read as questions: `isOpen`, `hasBalance`, `canSend`.
 - Props `onX`, handlers `handleX`. Never `data`, `utils2` or `handleStuff`.

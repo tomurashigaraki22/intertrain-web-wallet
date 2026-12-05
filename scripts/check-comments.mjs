@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
 
@@ -7,7 +7,7 @@ const MAX_LINES = 3;
 const CODE_EXTENSIONS = /\.(js|jsx|mjs|cjs|ts|tsx)$/;
 const CHECKED_EXTENSIONS = /\.(js|jsx|mjs|cjs|ts|tsx|css)$/;
 const SKIPPED_PATHS = new RegExp(
-  "^(vendor|worldstreet|contracts|server|node_modules|out|\\.next)/|^lib/(utils|motion-tokens|breakpoints)\\.js$"
+  "^(vendor|worldstreet|contracts|server|node_modules|out|\\.next)/|^lib/(utils|motion-tokens|breakpoints)\\.ts$"
 );
 const DIRECTIVE =
   /^(eslint-disable|eslint-enable|@ts-expect-error|prettier-ignore|#region|#endregion|\/ <reference)/;
@@ -59,7 +59,9 @@ function filesToCheck() {
       : execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
           encoding: "utf8",
         }).split("\n");
-  return files.filter((file) => CHECKED_EXTENSIONS.test(file) && !SKIPPED_PATHS.test(file));
+  return files.filter(
+    (file) => CHECKED_EXTENSIONS.test(file) && !SKIPPED_PATHS.test(file) && existsSync(file)
+  );
 }
 
 function codeComments(source, file) {

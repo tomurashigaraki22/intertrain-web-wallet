@@ -1,0 +1,277 @@
+"use client";
+
+import {
+  AddMoneyIcon,
+  AirtimeIcon,
+  ArrowsDownUpIcon,
+  BankTransferIcon,
+  BillsIcon,
+  CashOutIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  EyeIcon,
+  EyeOffIcon,
+  MobileDataIcon,
+  ReceiveMoneyIcon,
+  SendIcon,
+  type WorldStreetIcon,
+} from "@worldstreet/icons";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
+import { useState } from "react";
+import { Amount } from "@/components/ui/amount";
+import { MoneyFigure } from "@/components/ui/money-figure";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toast";
+import { useHiddenBalances } from "@/hooks/use-hidden-balances";
+import { CurrencySheet } from "@/components/ui/currency-sheet";
+import { useDisplayCurrency } from "@/hooks/use-display-currency";
+import { formatKash, formatMoneyWhole, kashToMinor, moneyParts } from "@/lib/money";
+import { duration, ease } from "@/lib/motion-tokens";
+import { notReadyMessage } from "@/lib/not-ready";
+import { cn } from "@/lib/utils";
+import type { Balances, Pocket } from "../api/schema";
+import { MoveSheet } from "./move-sheet";
+import { useBalances } from "../hooks/use-balances";
+
+type HeroAction = { label: string; icon: WorldStreetIcon; href?: string; isPrimary?: boolean };
+
+const ACTIONS: Record<Pocket, HeroAction[]> = {
+  kash: [
+    { label: "Add money", icon: AddMoneyIcon, isPrimary: true },
+    { label: "Send", icon: SendIcon, href: "/send/" },
+    { label: "Receive", icon: ReceiveMoneyIcon },
+    { label: "Cash out", icon: CashOutIcon },
+  ],
+  spendable: [
+    { label: "Transfer", icon: BankTransferIcon },
+    { label: "Airtime", icon: AirtimeIcon },
+    { label: "Data", icon: MobileDataIcon },
+    { label: "Pay bills", icon: BillsIcon, href: "/pay/" },
+  ],
+};
+
+const LABEL: Record<Pocket, string> = { kash: "Kash", spendable: "Spendable" };
+
+function comingSoon(feature: string) {
+  const { title, description } = notReadyMessage(feature);
+  toast.info(title, { description });
+}
+
+function HeroActionButton({ action }: { action: HeroAction }) {
+  const Icon = action.icon;
+  const body = (
+    <>
+      <span
+        className={cn(
+          "grid size-13 place-items-center rounded-pill transition-colors",
+          action.isPrimary
+            ? "bg-brand-solid text-brand-on-solid group-hover:bg-brand-solid-hover"
+            : "bg-hero-tile text-hero-fg"
+        )}
+      >
+        <Icon aria-hidden className="size-icon-md" />
+      </span>
+      <span className="type-caption text-hero-fg">{action.label}</span>
+    </>
+  );
+  const className =
+    "press group flex w-full cursor-pointer flex-col items-center gap-2 transition-[scale]";
+
+  return action.href ? (
+    <Link href={action.href} className={className}>
+      {body}
+    </Link>
+  ) : (
+    <button type="button" className={className} onClick={() => comingSoon(action.label)}>
+      {body}
+    </button>
+  );
+}
+
+function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
+  const { isHidden, toggle } = useHiddenBalances();
+  const { currency, setCurrency } = useDisplayCurrency();
+  const [isPickingCurrency, setIsPickingCurrency] = useState(false);
+  const reduced = useReducedMotion() ?? false;
+  const amount = pocket === "kash" ? balances.kash : balances.spendable;
+  const shown = kashToMinor(amount, balances.rates[currency]);
+  const reference =
+    currency === "USD"
+      ? `≈ ${formatMoneyWhole("NGN", kashToMinor(amount, balances.rates.NGN))}`
+      : formatKash(amount);
+
+  return (
+    <section
+      aria-label={`${LABEL[pocket]} balance`}
+      className="hero-surface relative z-1 flex flex-col gap-7 overflow-hidden rounded-dialog px-6 pt-6 pb-7 text-hero-fg shadow-overlay"
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={pocket}
+          className="flex flex-col gap-3"
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: "blur(4px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: "blur(4px)" }}
+          transition={{ duration: duration.standard, ease: ease.standard }}
+        >
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsPickingCurrency(true)}
+              aria-label={`${LABEL[pocket]} shown in ${currency}. Change currency`}
+              className="press -ml-2 flex h-8 cursor-pointer items-center gap-1 rounded-pill px-2 type-label text-hero-muted transition-[color,scale,background-color] hover:bg-hero-tile hover:text-hero-fg"
+            >
+              {LABEL[pocket]} · {currency}
+              <ChevronDownIcon aria-hidden className="size-glyph-xs" />
+            </button>
+            <button
+              type="button"
+              aria-label={isHidden ? "Show balances" : "Hide balances"}
+              aria-pressed={isHidden}
+              onClick={toggle}
+              className="press grid size-8 cursor-pointer place-items-center rounded-pill text-hero-muted transition-[color,scale] hover:text-hero-fg"
+            >
+              {isHidden ? (
+                <EyeOffIcon className="size-glyph-sm" />
+              ) : (
+                <EyeIcon className="size-glyph-sm" />
+              )}
+            </button>
+          </div>
+          <MoneyFigure
+            parts={moneyParts(currency, shown)}
+            isHidden={isHidden}
+            mutedClassName="text-hero-muted"
+          />
+          <p className="type-body-sm text-hero-muted">
+            {amount === 0n
+              ? pocket === "kash"
+                ? "Add money to get started"
+                : "Move Kash here to pay bills and transfer"
+              : isHidden
+                ? "Balance hidden"
+                : reference}
+          </p>
+        </motion.div>
+      </AnimatePresence>
+      <ul className="grid grid-cols-4 gap-2">
+        {ACTIONS[pocket].map((action) => (
+          <li key={action.label}>
+            <HeroActionButton action={action} />
+          </li>
+        ))}
+      </ul>
+      <CurrencySheet
+        isOpen={isPickingCurrency}
+        onOpenChange={setIsPickingCurrency}
+        value={currency}
+        onChange={setCurrency}
+      />
+    </section>
+  );
+}
+
+function BackTab({
+  pocket,
+  balances,
+  onSwap,
+}: {
+  pocket: Pocket;
+  balances: Balances;
+  onSwap: () => void;
+}) {
+  const { isHidden } = useHiddenBalances();
+  const { currency } = useDisplayCurrency();
+  const amount = pocket === "kash" ? balances.kash : balances.spendable;
+
+  return (
+    <button
+      type="button"
+      onClick={onSwap}
+      aria-label={`Show ${LABEL[pocket]} balance`}
+      className="press -mt-7 flex h-23 w-full cursor-pointer items-end justify-between rounded-b-dialog bg-surface-default px-6 pb-4 text-left transition-[scale,background-color] hover:bg-surface-hover"
+    >
+      <span className="type-label text-fg-secondary">{LABEL[pocket]}</span>
+      <span className="flex items-center gap-1 type-body text-fg">
+        <Amount
+          parts={moneyParts(currency, kashToMinor(amount, balances.rates[currency]))}
+          isHidden={isHidden}
+        />
+        <ChevronRightIcon aria-hidden className="size-glyph-sm text-fg-muted" />
+      </span>
+    </button>
+  );
+}
+
+function MoveButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="Move between Kash and Spendable"
+      onClick={onClick}
+      className="press absolute bottom-16 left-1/2 z-2 grid size-10 -translate-x-1/2 translate-y-1/2 cursor-pointer place-items-center rounded-pill bg-surface-elevated text-fg shadow-raised transition-[scale]"
+    >
+      <ArrowsDownUpIcon aria-hidden className="size-glyph-sm" />
+    </button>
+  );
+}
+
+function StackLoading() {
+  return (
+    <div role="status" className="flex flex-col">
+      <span className="sr-only">Loading your balances</span>
+      <Skeleton className="h-76 rounded-dialog" />
+      <Skeleton className="-mt-7 h-23 rounded-b-dialog opacity-dim" />
+    </div>
+  );
+}
+
+function StackError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div
+      role="alert"
+      className="flex flex-col items-start gap-3 rounded-dialog bg-surface-default p-6"
+    >
+      <p className="type-heading-4">We couldn&apos;t load your balances</p>
+      <p className="type-body-sm text-fg-muted">
+        {message} Your money is safe; only this view failed.
+      </p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="press mt-1 h-control-sm cursor-pointer rounded-pill bg-surface-hover px-4 type-label transition-[scale,background-color] hover:bg-surface-strong"
+      >
+        Try again
+      </button>
+    </div>
+  );
+}
+
+export function BalanceStack() {
+  const { data, status, error, refetch } = useBalances();
+  const [front, setFront] = useState<Pocket>("kash");
+  const [isMoving, setIsMoving] = useState(false);
+  const back: Pocket = front === "kash" ? "spendable" : "kash";
+
+  return (
+    <div className="px-gutter md:px-0">
+      {status === "pending" && <StackLoading />}
+      {status === "error" && <StackError message={error.message} onRetry={() => void refetch()} />}
+      {status === "success" && (
+        <div className="relative flex flex-col">
+          <Hero pocket={front} balances={data} />
+          <BackTab pocket={back} balances={data} onSwap={() => setFront(back)} />
+          <MoveButton onClick={() => setIsMoving(true)} />
+          <MoveSheet
+            key={front}
+            isOpen={isMoving}
+            onOpenChange={setIsMoving}
+            balances={data}
+            initialFrom={front}
+          />
+        </div>
+      )}
+    </div>
+  );
+}

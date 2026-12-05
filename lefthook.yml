@@ -2,11 +2,11 @@ pre-commit:
   piped: true
   jobs:
     - name: format
-      glob: "*.{js,jsx,mjs,cjs,json,css,md,yml,yaml}"
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md,yml,yaml}"
       run: npx --no-install prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
     - name: lint
-      glob: "*.{js,jsx,mjs,cjs}"
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
       run: npx --no-install eslint --fix --max-warnings=0 --no-warn-ignored {staged_files}
       stage_fixed: true
     - name: comments

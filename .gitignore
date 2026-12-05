@@ -4,3 +4,5 @@ node_modules
 .DS_Store
 contracts/build
 .claude/settings.local.json
+*.tsbuildinfo
+next-env.d.ts
