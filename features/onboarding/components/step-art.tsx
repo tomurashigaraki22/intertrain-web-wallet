@@ -39,7 +39,7 @@ export function EspeesArt() {
           <text x="116" y="104" fill="#ADB6BD" fontSize="6.5">
             ≈ ₦2,125,000
           </text>
-          <rect x="116" y="112" width="34" height="10" rx="5" fill="#FFC42E" />
+          <rect x="116" y="112" width="34" height="10" rx="5" fill="#FFEE8C" />
           <rect x="154" y="112" width="26" height="10" rx="5" fill="#F6F7F8" fillOpacity="0.16" />
 
           <text x="108" y="148" fill="#5F6569" fontSize="6.5" fontWeight="600">
@@ -70,8 +70,8 @@ export function EspeesArt() {
           </g>
           <g>
             <rect x="106" y="190" width="108" height="30" rx="10" fill="#FFFFFF" />
-            <circle cx="120" cy="205" r="8" fill="#FDF3D0" />
-            <text x="120" y="208" textAnchor="middle" fill="#7A5806" fontSize="8" fontWeight="700">
+            <circle cx="120" cy="205" r="8" fill="#FFF8D6" />
+            <text x="120" y="208" textAnchor="middle" fill="#6B5C00" fontSize="8" fontWeight="700">
               ₦
             </text>
             <text x="133" y="202" fill="#111518" fontSize="7" fontWeight="600">
@@ -92,12 +92,12 @@ export function EspeesArt() {
         <circle cx="262" cy="64" r="30" fill={`url(#${id}-gold-edge)`} />
         <circle cx="262" cy="60" r="30" fill={`url(#${id}-gold)`} />
         <circle cx="262" cy="60" r="23" fill={`url(#${id}-ink)`} />
-        <KashMark x={250} y={44} width={24} height={24} color="#FFC42E" />
+        <KashMark x={250} y={44} width={24} height={24} color="#FFEE8C" />
         <text
           x="262"
           y="80"
           textAnchor="middle"
-          fill="#FDE68A"
+          fill="#FFF6C2"
           fontSize="6.5"
           fontWeight="700"
           letterSpacing="1"
@@ -108,8 +108,8 @@ export function EspeesArt() {
 
       <Drift delay={1.2} distance={6}>
         <rect x="4" y="168" width="96" height="34" rx="17" fill={`url(#${id}-ink)`} />
-        <circle cx="22" cy="185" r="10" fill="#FDF3D0" />
-        <text x="18.5" y="189" fill="#7A5806" fontSize="11" fontWeight="700">
+        <circle cx="22" cy="185" r="10" fill="#FFF8D6" />
+        <text x="18.5" y="189" fill="#6B5C00" fontSize="11" fontWeight="700">
           ₦
         </text>
         <text x="38" y="188.5" fill="#F6F7F8" fontSize="8" fontWeight="600">
@@ -187,13 +187,13 @@ export function GlobalArt() {
         <path
           d="M118 112 Q160 58 206 104"
           fill="none"
-          stroke="#FFC42E"
+          stroke="#FFEE8C"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeDasharray="1 7"
         />
-        <circle cx="118" cy="112" r="5" fill="#FFC42E" />
-        <circle cx="206" cy="104" r="5" fill="#FFC42E" />
+        <circle cx="118" cy="112" r="5" fill="#FFEE8C" />
+        <circle cx="206" cy="104" r="5" fill="#FFEE8C" />
         <circle cx="160" cy="138" r="88" fill={`url(#${id}-sheen)`} />
       </Drift>
 
@@ -204,7 +204,7 @@ export function GlobalArt() {
           rx="136"
           ry="38"
           fill="none"
-          stroke="#EAB308"
+          stroke="#FFEE8C"
           strokeOpacity="0.55"
           strokeWidth="1.5"
         />
@@ -230,14 +230,14 @@ function CardFace({ id, x, y }: { id: string; x: number; y: number }) {
       <rect x={x} y={y} width="200" height="126" rx="14" fill={`url(#${id}-ink)`} />
       <Guilloche x={x} y={y} width={200} height={126} opacity={0.3} />
       <KashMark x={x + 120} y={y - 14} width={110} height={110} color="#F6F7F8" opacity={0.06} />
-      <KashMark x={x + 16} y={y + 14} width={18} height={18} color="#FFC42E" />
+      <KashMark x={x + 16} y={y + 14} width={18} height={18} color="#FFEE8C" />
       <text x={x + 39} y={y + 27.5} fill="#F6F7F8" fontSize="13" fontWeight="600">
         Kash
       </text>
       <text x={x + 18} y={y + 113} fill="#ADB6BD" fontSize="8" letterSpacing="1">
         •••• 4821
       </text>
-      <KashMark x={x + 168} y={y + 88} width={16} height={16} color="#FFC42E" />
+      <KashMark x={x + 168} y={y + 88} width={16} height={16} color="#FFEE8C" />
       <text x={x + 186} y={y + 115} textAnchor="end" fontSize="7" letterSpacing="1.3">
         <tspan fill="#F6F7F8" fontWeight="600">
           KASH
@@ -271,7 +271,7 @@ export function CardArt() {
         </Drift>
 
         <Drift delay={1.4} distance={5}>
-          <g fill="none" stroke="#EAB308" strokeLinecap="round" strokeWidth="4">
+          <g fill="none" stroke="#FFEE8C" strokeLinecap="round" strokeWidth="4">
             <path d="M262 36a22 22 0 0 1 0 30" />
             <path d="M274 26a36 36 0 0 1 0 50" opacity="0.7" />
             <path d="M286 16a50 50 0 0 1 0 70" opacity="0.4" />

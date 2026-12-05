@@ -1,4 +1,4 @@
-/* Kash colour layer over WorldStreet: only the 30% (surfaces, text, the hero) is charcoal. The canvas (60%) and gold (10%) are WorldStreet's own. The earlier green is saved in docs/themes/greenback.md. */
+/* Kash colour layer over WorldStreet: only the 30% (surfaces, text, the hero) is charcoal. The canvas (60%) is WorldStreet's; the 10% accent is pastel yellow (the earlier gold is saved in docs/themes/gold-accent.md). The earlier green is saved in docs/themes/greenback.md. */
 
 :root,
 .light {
@@ -18,10 +18,18 @@
   --kash-hero-fg: #f6f7f8;
   --kash-hero-muted: #adb6bd;
   --kash-hero-tile: rgb(255 255 255 / 0.1);
-  --kash-hero-glow: rgb(234 179 8 / 0.2);
+  --kash-hero-glow: rgb(255 238 140 / 0.16);
   --kash-glass: rgb(255 255 255 / 0.92);
   --kash-glass-edge: rgb(255 255 255 / 0.8);
   --kash-glass-ring: rgb(17 21 24 / 0.08);
+
+  /* the 10% accent: pastel yellow fills; text and rings use a deep shade so they read on white */
+  --ws-brand-solid: #ffee8c;
+  --ws-brand-solid-hover: #fff3a8;
+  --ws-brand-on-solid: #1c1a0e;
+  --ws-brand-text: #6b5c00;
+  --ws-brand-border: #c9b24a;
+  --ws-brand-bg-subtle: #fff9d6;
 }
 
 .dark {
@@ -41,7 +49,7 @@
   --kash-hero-fg: #f6f7f8;
   --kash-hero-muted: #adb6bd;
   --kash-hero-tile: rgb(255 255 255 / 0.09);
-  --kash-hero-glow: rgb(234 179 8 / 0.18);
+  --kash-hero-glow: rgb(255 238 140 / 0.14);
   --kash-glass: rgb(20 25 28 / 0.92);
   --kash-glass-edge: rgb(255 255 255 / 0.08);
   --kash-glass-ring: rgb(255 255 255 / 0.12);
@@ -50,6 +58,12 @@
   --ws-warning-bg-subtle: #262e35;
   --ws-warning-bg-hover: #2e373f;
   --ws-brand-bg-subtle: #262e35;
+
+  --ws-brand-solid: #ffee8c;
+  --ws-brand-solid-hover: #fff3a8;
+  --ws-brand-on-solid: #1c1a0e;
+  --ws-brand-text: #ffee8c;
+  --ws-brand-border: #a8963f;
 }
 
 @theme inline {
@@ -81,7 +95,7 @@
   --color-glass: var(--kash-glass);
 }
 
-/* the hero is a banknote: deep charcoal ink, faint guilloche engraving and one gold glow */
+/* the hero is a banknote: deep charcoal ink, faint guilloche engraving and one pastel yellow glow */
 @utility hero-surface {
   background-color: var(--kash-hero);
   background-image:
