@@ -157,7 +157,7 @@ export const offers: Offer[] = [
     1_551,
     10n,
     2_000n,
-    ["bank", "opay"],
+    ["bank"],
     "Pay from an account in your own name. No third-party payments."
   ),
   offer(
@@ -167,20 +167,11 @@ export const offers: Offer[] = [
     1_553,
     5n,
     500n,
-    ["bank", "palmpay", "kuda"],
+    ["bank"],
     "Add the order reference as your narration."
   ),
-  offer(
-    "o-b3",
-    "buy",
-    "m-5",
-    1_556,
-    20n,
-    5_000n,
-    ["bank", "moniepoint"],
-    "Fast release during business hours."
-  ),
-  offer("o-b4", "buy", "m-2", 1_560, 5n, 300n, ["opay", "palmpay"], "Mobile money only."),
+  offer("o-b3", "buy", "m-5", 1_556, 20n, 5_000n, ["bank"], "Fast release during business hours."),
+  offer("o-b4", "buy", "m-2", 1_560, 5n, 300n, ["bank"], "Small orders, quick replies."),
   offer(
     "o-b5",
     "buy",
@@ -192,37 +183,19 @@ export const offers: Offer[] = [
     "New trader. Slower replies at night.",
     640n
   ),
-  offer(
-    "o-s1",
-    "sell",
-    "m-1",
-    1_540,
-    5n,
-    800n,
-    ["bank", "opay", "kuda"],
-    "I pay within 5 minutes of the order."
-  ),
-  offer(
-    "o-s2",
-    "sell",
-    "m-3",
-    1_538,
-    10n,
-    3_000n,
-    ["bank", "moniepoint"],
-    "Paying from a business account."
-  ),
-  offer("o-s3", "sell", "m-2", 1_535, 5n, 400n, ["opay", "palmpay"], "Mobile money only."),
+  offer("o-s1", "sell", "m-1", 1_540, 5n, 800n, ["bank"], "I pay within 5 minutes of the order."),
+  offer("o-s2", "sell", "m-3", 1_538, 10n, 3_000n, ["bank"], "Paying from a business account."),
+  offer("o-s3", "sell", "m-2", 1_535, 5n, 400n, ["bank"], "Small orders, quick replies."),
   offer("o-s4", "sell", "m-5", 1_542, 20n, 2_000n, ["bank"], "Large orders welcome."),
 ];
 
 // where naira lands when the person sells
-export const payoutAccount = { bank: "Kuda Bank", accountNumber: "2041887760" };
+export const payoutAccount = { bank: "Phoenix MFB", accountNumber: "5020418877" };
 
 export const merchantBanks: Record<string, { bank: string; accountNumber: string }> = {
-  "m-1": { bank: "Kuda Bank", accountNumber: "2049917334" },
-  "m-2": { bank: "OPay", accountNumber: "8061234470" },
-  "m-3": { bank: "GTBank", accountNumber: "0123998812" },
-  "m-4": { bank: "Access Bank", accountNumber: "1449002771" },
-  "m-5": { bank: "Moniepoint", accountNumber: "5513307729" },
+  "m-1": { bank: "Phoenix MFB", accountNumber: "5020499173" },
+  "m-2": { bank: "Phoenix MFB", accountNumber: "5020612344" },
+  "m-3": { bank: "Phoenix MFB", accountNumber: "5020123998" },
+  "m-4": { bank: "Phoenix MFB", accountNumber: "5020449002" },
+  "m-5": { bank: "Phoenix MFB", accountNumber: "5020551330" },
 };

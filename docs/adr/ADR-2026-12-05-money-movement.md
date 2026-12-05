@@ -52,3 +52,7 @@ Kash ESP is your dollars. Spendable is your everyday money. Whenever money is ab
 
 - Tests: the approve step is required for every outgoing action, wrong PIN counts and lockout, an expired quote refreshes, failure and insufficient-money paths.
 - Every flow walked end to end at 360 px in light and dark, including failure, with no dead ends against [docs/flows.md](../flows.md).
+
+## Update, 2026-12-05
+
+Product decisions after this ADR: Kash is what people hold, shown as a quantity and never in dollars; Espees (ESP) is accepted for topping up and paying, not held as its own balance; Spendable is renamed Spend; Phoenix Microfinance Bank is the only payout bank; the Kash Card carries Kash's own mark, not the Freedom network.

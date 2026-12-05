@@ -223,7 +223,8 @@ function PlanStep({
       )}
       {availableKobo !== null && (
         <p className="text-center type-caption text-fg-muted">
-          Spendable {formatMoney("NGN", availableKobo)}. Plans you can&apos;t afford are greyed out.
+          Spend balance {formatMoney("NGN", availableKobo)}. Plans you can&apos;t afford are greyed
+          out.
         </p>
       )}
     </FlowScreen>

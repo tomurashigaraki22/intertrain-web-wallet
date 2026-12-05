@@ -27,7 +27,7 @@ export default function SendAbroadPage() {
     <FlowScreen
       onBack={() => goBack()}
       title="Send money abroad"
-      description="Pay family, school fees and suppliers in their own currency, straight from Spendable."
+      description="Pay family, school fees and suppliers in their own currency, straight from Spend."
       footer={
         isWaiting ? (
           <Button

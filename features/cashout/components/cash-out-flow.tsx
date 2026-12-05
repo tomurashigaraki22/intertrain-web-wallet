@@ -4,7 +4,7 @@ import { ArrowDownIcon, ArrowRightIcon, CashOutIcon, ChevronDownIcon } from "@wo
 import { FlowScreen } from "@/components/patterns/flow-screen";
 import { AmountPad } from "@/components/ui/amount-pad";
 import { Button } from "@/components/ui/button";
-import { dollarsToKash, formatKashDollars, formatMoney, kashToMinor } from "@/lib/money";
+import { amountToKash, formatKash, formatMoney, kashToMinor } from "@/lib/money";
 import { useState, type ReactNode } from "react";
 import { CurrencySheet } from "@/components/ui/currency-sheet";
 import { KashMark } from "@/components/ui/kash-mark";
@@ -12,7 +12,7 @@ import { SPENDABLE_CURRENCIES } from "@/hooks/use-spendable-currency";
 import { currencyOf, type CurrencyCode } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 
-const MIN_KASH = dollarsToKash(1);
+const MIN_KASH = amountToKash(1);
 
 export type CashOutOrder = { kash: bigint; minor: bigint; rate: bigint; currency: CurrencyCode };
 
@@ -64,7 +64,7 @@ function Pocket({
   );
 }
 
-// Kash ESP into Spendable, in the person's local money: the off-ramp; the page runs review and approval
+// Kash ESP into Spend, in the person's local money: the off-ramp; the page runs review and approval
 export function CashOutFlow({
   availableKash,
   currency,
@@ -76,7 +76,7 @@ export function CashOutFlow({
   availableKash: bigint | null;
   currency: CurrencyCode;
   onCurrencyChange: (currency: CurrencyCode) => void;
-  // minor units of the Spendable currency per 1 Kash
+  // minor units of the Spend currency per 1 Kash
   rate: bigint | null;
   onExit: () => void;
   onReview: (order: CashOutOrder) => void;
@@ -84,13 +84,13 @@ export function CashOutFlow({
   const [value, setValue] = useState("");
   const [isPicking, setIsPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const kash = value ? dollarsToKash(Number(value)) : 0n;
+  const kash = value ? amountToKash(Number(value)) : 0n;
   const minor = rate ? kashToMinor(kash, rate) : 0n;
   const { name, flag } = currencyOf(currency);
 
-  const presets = [10, 25, 50, 100].map((dollars) => ({
-    label: `$${dollars}`,
-    value: String(dollars),
+  const presets = [10, 25, 50, 100].map((amount) => ({
+    label: `${amount} Kash`,
+    value: String(amount),
   }));
   if (availableKash !== null && availableKash > 0n) {
     // the 0.5% fee comes on top, so Max leaves room for it
@@ -103,7 +103,7 @@ export function CashOutFlow({
 
   const submit = () => {
     if (!rate) return;
-    if (kash < MIN_KASH) return setError(`Cash out at least ${formatKashDollars(MIN_KASH)}.`);
+    if (kash < MIN_KASH) return setError(`Cash out at least ${formatKash(MIN_KASH)}.`);
     if (availableKash !== null && kash > availableKash) {
       return setError("That's more than you have in Kash ESP.");
     }
@@ -115,7 +115,7 @@ export function CashOutFlow({
       step={1}
       steps={2}
       onBack={onExit}
-      title="Cash out to Spendable"
+      title="Cash out to Spend"
       description={`Turn Kash into ${SPOKEN[currency] ?? name} for transfers, airtime and bills.`}
       footer={
         <Button
@@ -132,7 +132,7 @@ export function CashOutFlow({
       <div className="-mt-2 flex flex-col gap-2">
         <Pocket
           label="From Kash ESP"
-          value={availableKash === null ? "…" : `${formatKashDollars(availableKash)} available`}
+          value={availableKash === null ? "…" : `${formatKash(availableKash)} available`}
           mark={<KashMark className="size-6 text-brand-solid" />}
         />
         <span className="z-1 -my-5 grid size-9 place-items-center self-center rounded-pill bg-canvas text-fg ring-4 ring-canvas">
@@ -141,11 +141,11 @@ export function CashOutFlow({
         <button
           type="button"
           onClick={() => setIsPicking(true)}
-          aria-label={`To Spendable in ${name}. Change currency`}
+          aria-label={`To Spend in ${name}. Change currency`}
           className="press cursor-pointer rounded-dialog text-left transition-[scale]"
         >
           <Pocket
-            label="To Spendable"
+            label="To Spend"
             value={`${name}, ready to spend`}
             mark={flag}
             trailing={<ChevronDownIcon aria-hidden className="size-glyph-sm text-fg-muted" />}
@@ -159,12 +159,12 @@ export function CashOutFlow({
           onChange={onCurrencyChange}
           codes={SPENDABLE_CURRENCIES}
           title="Cash out to"
-          description="Spendable holds your local money. Pick the currency you spend in."
+          description="Spend holds your local money. Pick the currency you spend in."
         />
       </div>
 
       <AmountPad
-        symbol="$"
+        unit="Kash"
         value={value}
         maxDigits={7}
         onChange={(next) => {
@@ -178,13 +178,13 @@ export function CashOutFlow({
             <span className="flex flex-col items-center gap-0.5">
               <span className="flex items-center gap-1.5 text-fg-secondary">
                 <CashOutIcon aria-hidden className="size-glyph-sm" />
-                Spendable gets{" "}
+                Spend gets{" "}
                 <span className="font-semibold text-fg tabular-nums">
                   {formatMoney(currency, minor)}
                 </span>
               </span>
               <span className="type-caption text-fg-muted tabular-nums">
-                $1 = {formatMoney(currency, rate)}
+                1 Kash = {formatMoney(currency, rate)}
               </span>
             </span>
           )
@@ -198,13 +198,13 @@ export function cashOutRequest(order: CashOutOrder) {
   return {
     kind: "cash_out" as const,
     pocket: "kash" as const,
-    title: "Spendable",
+    title: "Spend",
     detail: "From Kash ESP",
     party: { type: "self" as const },
     amount: { unit: "kash" as const, value: order.kash },
     rows: [
-      ["Spendable gets", formatMoney(order.currency, order.minor)],
-      ["Rate", `$1 = ${formatMoney(order.currency, order.rate)}`],
+      ["Spend gets", formatMoney(order.currency, order.minor)],
+      ["Rate", `1 Kash = ${formatMoney(order.currency, order.rate)}`],
       ["Arrives", "In a few minutes"],
     ] as [string, string][],
   };

@@ -2,11 +2,7 @@ import { useEffect, useState } from "react";
 import type { Order, PayMethod } from "../api/schema";
 
 export const METHOD_LABEL: Record<PayMethod, string> = {
-  bank: "Bank transfer",
-  opay: "OPay",
-  palmpay: "PalmPay",
-  kuda: "Kuda",
-  moniepoint: "Moniepoint",
+  bank: "Phoenix bank transfer",
 };
 
 export const STATUS_BADGE = {

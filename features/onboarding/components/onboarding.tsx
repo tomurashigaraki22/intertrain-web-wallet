@@ -6,28 +6,28 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ease } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
-import { BillsArt, CardArt, DollarsArt } from "./step-art";
+import { CardArt, EspeesArt, GlobalArt } from "./step-art";
 import { OceanWaves } from "@/components/patterns/ocean-waves";
 
 type Step = { lead: string; accent: string; body: string; visual: ReactNode };
 
 const STEPS: Step[] = [
   {
-    lead: "Dollars that",
-    accent: "stay dollars",
-    body: "Kash Wallet holds Kash, a digital dollar that is always worth $1. Add naira, hold dollars and spend whenever you like.",
-    visual: <DollarsArt />,
+    lead: "Kash, with",
+    accent: "Espees built in",
+    body: "Hold your money as Kash in one simple wallet. Top up with naira or Espees (ESP), and pay wherever ESP is accepted.",
+    visual: <EspeesArt />,
   },
   {
-    lead: "Pay bills",
-    accent: "in seconds",
-    body: "Airtime, data, electricity and TV, paid straight from your Kash Wallet.",
-    visual: <BillsArt />,
+    lead: "Part of the",
+    accent: "global economy",
+    body: "Kash moves across borders in seconds. Pay, get paid and spend Kash anywhere in the world.",
+    visual: <GlobalArt />,
   },
   {
     lead: "One card,",
     accent: "everywhere",
-    body: "Your Kash Card works online and in stores, on the Freedom network.",
+    body: "Your Kash Card works online and in stores, wherever cards are accepted.",
     visual: <CardArt />,
   },
 ];

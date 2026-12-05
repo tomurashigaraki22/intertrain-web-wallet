@@ -21,7 +21,7 @@ import { KashCardArt } from "@/components/ui/kash-card-art";
 import { MoneyFigure } from "@/components/ui/money-figure";
 import { toast } from "@/components/ui/toast";
 import { useApprove } from "@/hooks/use-approve";
-import { formatKashDollars, kashToMinor, moneyParts } from "@/lib/money";
+import { formatKash, kashToMinor, moneyParts, type MoneyParts } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Card, CardSecrets, CardSetting } from "../api/schema";
 import { useRevealDetails, useSetFrozen, useSetSetting } from "../hooks/use-card";
@@ -30,6 +30,12 @@ import { CardTransactions } from "./card-transactions";
 import { FreezeSheet } from "./freeze-sheet";
 import { LimitsSheet } from "./limits-sheet";
 import { SettingSwitch } from "./setting-switch";
+
+// the card holds Kash, so its balance is a quantity with no currency sign
+function kashParts(kash: bigint): MoneyParts {
+  const parts = moneyParts("USD", kashToMinor(kash, 100n));
+  return { ...parts, symbol: "", whole: parts.whole.slice(parts.symbol.length) };
+}
 
 const SETTINGS: { key: CardSetting; icon: WorldStreetIcon; title: string; detail: string }[] = [
   {
@@ -129,10 +135,10 @@ export function CardHome({ card }: { card: Card }) {
               </Badge>
             )}
           </div>
-          <MoneyFigure
-            parts={moneyParts("USD", kashToMinor(card.balance, 100n))}
-            className="text-fg"
-          />
+          <div className="flex items-end gap-2">
+            <MoneyFigure parts={kashParts(card.balance)} className="text-fg" />
+            <span className="pb-1 type-label text-fg-muted">Kash</span>
+          </div>
         </div>
 
         <ul className="grid grid-cols-4 gap-2">
@@ -168,7 +174,7 @@ export function CardHome({ card }: { card: Card }) {
             Spent this month
           </h2>
           <span className="type-caption text-fg-muted tabular-nums">
-            {formatKashDollars(card.spentThisMonth)} of {formatKashDollars(card.monthlyLimit)}
+            {formatKash(card.spentThisMonth)} of {formatKash(card.monthlyLimit)}
           </span>
         </div>
         <div

@@ -59,7 +59,7 @@ export function PhoneStep({
       steps={steps}
       onBack={onBack}
       title={title}
-      description="Paid from your Spendable balance. Arrives in seconds."
+      description="Paid from your Spend balance. Arrives in seconds."
       footer={
         <Button
           size="xl"

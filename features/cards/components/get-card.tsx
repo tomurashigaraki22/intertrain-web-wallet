@@ -15,7 +15,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { KashCardArt } from "@/components/ui/kash-card-art";
-import { formatKashDollars } from "@/lib/money";
+import { formatKash } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { ISSUE_FEE } from "../constants";
 import type { CardKind } from "../api/schema";
@@ -36,7 +36,7 @@ const KINDS: { kind: CardKind; name: string; detail: string; perks: string[] }[]
 ];
 
 const PROMISES: { icon: WorldStreetIcon; text: string }[] = [
-  { icon: GlobeIcon, text: "Pay in dollars anywhere the Freedom network is accepted" },
+  { icon: GlobeIcon, text: "Pay with Kash online, in shops and across borders" },
   { icon: SnowflakeIcon, text: "Freeze it in a tap if it goes missing" },
   { icon: ShieldCheckIcon, text: "Card details only show after your passkey or PIN" },
 ];
@@ -63,7 +63,7 @@ export function GetCard() {
         <div className="flex flex-col items-center gap-1.5 text-center">
           <h2 className="type-heading-2">Your Kash, on a card</h2>
           <p className="max-w-xs type-body-sm text-fg-muted">
-            Spend your dollars online and in shops. Top it up from Kash ESP whenever you like.
+            Spend your Kash online and in shops. Top it up from Kash ESP whenever you like.
           </p>
         </div>
       </div>
@@ -105,7 +105,7 @@ export function GetCard() {
                   </Badge>
                 ) : (
                   <Badge size="xs" variant="subtle">
-                    {formatKashDollars(fee)}
+                    {formatKash(fee)}
                   </Badge>
                 )}
               </span>

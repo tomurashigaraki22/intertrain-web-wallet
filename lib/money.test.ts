@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  dollarsToKash,
+  amountToKash,
   formatKash,
   formatMoney,
   formatMoneyWhole,
@@ -43,7 +43,7 @@ describe("money", () => {
   });
 
   it("turns a typed dollar amount into exact Kash units", () => {
-    expect(dollarsToKash(12.5)).toBe(12_500_000n);
-    expect(dollarsToKash(0.1 + 0.2)).toBe(300_000n);
+    expect(amountToKash(12.5)).toBe(12_500_000n);
+    expect(amountToKash(0.1 + 0.2)).toBe(300_000n);
   });
 });

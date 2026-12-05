@@ -17,7 +17,7 @@ export const personSchema = z.object({
 
 export type Person = z.infer<typeof personSchema>;
 
-// what a crypto wallet send needs, priced per 1 Kash ($1)
+// what a crypto wallet send needs, priced per 1 Kash
 export type WalletQuote = {
   // units of the token they get for 1 Kash
   perKash: number;

@@ -3,7 +3,6 @@
 import {
   AlertCircleIcon,
   ArrowRightIcon,
-  ChevronDownIcon,
   CircleCheckIcon,
   SearchIcon,
   UserPlusIcon,
@@ -19,7 +18,6 @@ import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Bank, Recipient } from "../api/schema";
 import { useBanks, useRecipients, useResolveAccount } from "../hooks/use-transfers";
-import { BankSheet } from "./bank-sheet";
 
 const MIN_KOBO = 10_000n;
 const MAX_KOBO = 500_000_000n;
@@ -109,7 +107,7 @@ function RecipientStep({
       steps={3}
       onBack={onBack}
       title="Send to a bank"
-      description="Any Nigerian bank or fintech, from your Spendable balance."
+      description="To any Phoenix MFB account, from your Spend balance."
     >
       <Button
         variant="secondary"
@@ -204,8 +202,8 @@ function RecipientStep({
 }
 
 function AccountStep({ onBack, onNext }: { onBack: () => void; onNext: (payee: Payee) => void }) {
-  const [bank, setBank] = useState<Bank | null>(null);
-  const [isPicking, setIsPicking] = useState(false);
+  // one bank for now, so there is nothing to pick
+  const bank = useBanks().data?.[0] ?? null;
   const [accountNumber, setAccountNumber] = useState("");
   const [shouldSave, setShouldSave] = useState(true);
   const [hasTried, setHasTried] = useState(false);
@@ -215,7 +213,7 @@ function AccountStep({ onBack, onNext }: { onBack: () => void; onNext: (payee: P
   const error = !hasTried
     ? null
     : !bank
-      ? "Choose the bank first."
+      ? "We couldn't reach the bank. Try again in a moment."
       : !isComplete
         ? "Account numbers have 10 digits."
         : resolved.isError
@@ -249,29 +247,12 @@ function AccountStep({ onBack, onNext }: { onBack: () => void; onNext: (payee: P
       }
     >
       <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
-          <span id="bank-label" className="type-label text-fg-secondary">
-            Bank
+        <div className="flex items-center gap-3 rounded-card bg-surface-default px-4 py-3">
+          <PartyMark party={{ type: "brand", id: "phoenix" }} className="size-10" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="type-body font-medium">Phoenix Microfinance Bank</span>
+            <span className="type-caption text-fg-muted">Kash sends to Phoenix MFB accounts</span>
           </span>
-          <button
-            type="button"
-            aria-labelledby="bank-label"
-            onClick={() => setIsPicking(true)}
-            className={cn(
-              "press flex h-control-lg cursor-pointer items-center gap-3 rounded-control bg-surface-hover px-control-x text-left transition-[background-color,scale] hover:bg-surface-strong",
-              hasTried && !bank && "ring-2 ring-error-border ring-inset"
-            )}
-          >
-            {bank ? (
-              <>
-                <PartyMark party={{ type: "brand", id: bank.id }} className="size-7" />
-                <span className="flex-1 type-body">{bank.name}</span>
-              </>
-            ) : (
-              <span className="flex-1 type-body text-fg-muted">Choose a bank</span>
-            )}
-            <ChevronDownIcon aria-hidden className="size-glyph-sm text-fg-muted" />
-          </button>
         </div>
 
         <label className="flex flex-col gap-2">
@@ -317,7 +298,7 @@ function AccountStep({ onBack, onNext }: { onBack: () => void; onNext: (payee: P
             </p>
           ) : (
             <p className="type-body-sm text-fg-muted">
-              The name shows here once the number and bank match.
+              The name shows here once the account number is complete.
             </p>
           )}
         </div>
@@ -349,16 +330,6 @@ function AccountStep({ onBack, onNext }: { onBack: () => void; onNext: (payee: P
           </span>
         </button>
       </div>
-
-      <BankSheet
-        isOpen={isPicking}
-        onOpenChange={setIsPicking}
-        value={bank?.id ?? null}
-        onPick={(picked) => {
-          setBank(picked);
-          setHasTried(false);
-        }}
-      />
     </FlowScreen>
   );
 }
@@ -384,7 +355,7 @@ function AmountStep({
       return setError(`The smallest transfer is ${formatMoney("NGN", MIN_KOBO)}.`);
     if (kobo > MAX_KOBO) return setError(`The most at once is ${formatMoney("NGN", MAX_KOBO)}.`);
     if (availableKobo !== null && kobo > availableKobo) {
-      return setError("That's more than your Spendable balance.");
+      return setError("That's more than your Spend balance.");
     }
     onReview({ ...payee, kobo, note: note.trim() });
   };
@@ -442,7 +413,7 @@ function AmountStep({
         hint={
           availableKobo === null ? null : (
             <span className="text-fg-muted">
-              Spendable{" "}
+              Spend balance{" "}
               <span className="font-medium text-fg tabular-nums">
                 {formatMoney("NGN", availableKobo)}
               </span>

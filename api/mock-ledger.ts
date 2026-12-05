@@ -1,3 +1,4 @@
+import { BRANDS } from "@/lib/brands";
 import { readDevice, writeDevice } from "./mock-device";
 
 // Payments made in the mock land here, so balances drop and Activity shows them across reloads.
@@ -45,10 +46,19 @@ const counts = (entry: LedgerEntry) => entry.status !== "failed" && entry.status
 
 const KEY = "kash.mock.ledger.v1";
 
+// payments saved before a company left Kash: bank transfers now go through Phoenix, anything else
+// shows as the person's own move, so one old entry never stops Activity from loading
+function knownParty(entry: Stored): LedgerEntry["counterparty"] {
+  const party = entry.counterparty;
+  if (party.type !== "brand" || party.id in BRANDS) return party;
+  return entry.kind === "transfer" ? { type: "brand", id: "phoenix" } : { type: "self" };
+}
+
 export function ledgerEntries(): LedgerEntry[] {
   const stored = readDevice<Stored[]>(KEY) ?? [];
   return stored.map((entry) => ({
     ...entry,
+    counterparty: knownParty(entry),
     debitKash: BigInt(entry.debitKash),
     creditKash: entry.creditKash ? BigInt(entry.creditKash) : undefined,
     kash: entry.kash ? BigInt(entry.kash) : undefined,

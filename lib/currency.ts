@@ -11,7 +11,10 @@ export const CURRENCIES = [
 
 export type CurrencyCode = (typeof CURRENCIES)[number]["code"];
 
-export const DEFAULT_CURRENCY: CurrencyCode = "USD";
+export const DEFAULT_CURRENCY: CurrencyCode = "NGN";
+
+// what Kash's value can be shown in; Kash is never shown in dollars
+export const KASH_VALUE_CURRENCIES: CurrencyCode[] = ["NGN", "KES", "GHS", "ZAR", "GBP", "EUR"];
 
 export function isCurrencyCode(value: string | null | undefined): value is CurrencyCode {
   return CURRENCIES.some((currency) => currency.code === value);

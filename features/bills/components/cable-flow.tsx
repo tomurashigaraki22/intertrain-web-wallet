@@ -240,8 +240,8 @@ function PackageStep({
       )}
       {availableKobo !== null && (
         <p className="text-center type-caption text-fg-muted">
-          Spendable {formatMoney("NGN", availableKobo)}. Packages you can&apos;t afford are greyed
-          out.
+          Spend balance {formatMoney("NGN", availableKobo)}. Packages you can&apos;t afford are
+          greyed out.
         </p>
       )}
     </FlowScreen>

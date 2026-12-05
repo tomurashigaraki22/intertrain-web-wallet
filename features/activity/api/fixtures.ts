@@ -50,7 +50,7 @@ export const activity: Activity[] = [
   {
     id: "tx-1004",
     kind: "move",
-    title: "Moved to Spendable",
+    title: "Moved to Spend",
     detail: "From Kash ESP",
     counterparty: { type: "self" },
     kobo: 8_112_300n,
@@ -59,8 +59,8 @@ export const activity: Activity[] = [
     at: "2026-12-03T19:05:00.000Z",
     receipt: [
       ["From", "Kash ESP"],
-      ["To", "Spendable"],
-      ["Rate", "$1 = ₦1,545.20"],
+      ["To", "Spend"],
+      ["Rate", "1 Kash = ₦1,545.20"],
     ],
   },
   {
@@ -68,7 +68,7 @@ export const activity: Activity[] = [
     kind: "add_money",
     title: "Added money",
     detail: "From GTBank •• 0192",
-    counterparty: { type: "brand", id: "gtbank" },
+    counterparty: { type: "brand", id: "phoenix" },
     kobo: 50_000_000n,
     direction: "in",
     status: "success",
@@ -76,7 +76,7 @@ export const activity: Activity[] = [
     receipt: [
       ["Bank", "GTBank"],
       ["Account", "•• 0192"],
-      ["Rate", "$1 = ₦1,545.20"],
+      ["Rate", "1 Kash = ₦1,545.20"],
     ],
   },
   {

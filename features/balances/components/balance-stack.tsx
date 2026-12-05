@@ -27,13 +27,8 @@ import { CurrencySheet } from "@/components/ui/currency-sheet";
 import { GlassAction } from "@/components/ui/glass-action";
 import { useDisplayCurrency } from "@/hooks/use-display-currency";
 import { SPENDABLE_CURRENCIES, useSpendableCurrency } from "@/hooks/use-spendable-currency";
-import {
-  formatKash,
-  formatKashDollars,
-  formatMoneyWhole,
-  kashToMinor,
-  moneyParts,
-} from "@/lib/money";
+import { KASH_VALUE_CURRENCIES } from "@/lib/currency";
+import { formatKash, formatMoneyWhole, kashParts, kashToMinor, moneyParts } from "@/lib/money";
 import { duration, ease } from "@/lib/motion-tokens";
 import { notReadyMessage } from "@/lib/not-ready";
 import type { Balances, Pocket } from "../api/schema";
@@ -57,7 +52,7 @@ const ACTIONS: Record<Pocket, HeroAction[]> = {
   ],
 };
 
-const LABEL: Record<Pocket, string> = { kash: "Kash ESP", spendable: "Spendable" };
+const LABEL: Record<Pocket, string> = { kash: "Kash ESP", spendable: "Spend" };
 
 function comingSoon(feature: string) {
   const { title, description } = notReadyMessage(feature);
@@ -76,7 +71,7 @@ function HeroActionButton({ action }: { action: HeroAction }) {
   );
 }
 
-// Kash shows in the display currency; Spendable is local money, so it shows in its own currency
+// Kash shows as a quantity with its value in the chosen currency; Spend is local money in its own
 function usePocketCurrency(pocket: Pocket) {
   const display = useDisplayCurrency();
   const spendable = useSpendableCurrency();
@@ -89,13 +84,14 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
   const [isPickingCurrency, setIsPickingCurrency] = useState(false);
   const reduced = useReducedMotion() ?? false;
   const amount = pocket === "kash" ? balances.kash : balances.spendable;
-  const shown = kashToMinor(amount, balances.rates[currency]);
+  const figure =
+    pocket === "kash"
+      ? kashParts(amount)
+      : moneyParts(currency, kashToMinor(amount, balances.rates[currency]));
   const reference =
-    pocket === "spendable"
-      ? `≈ ${formatKashDollars(amount)}`
-      : currency === "USD"
-        ? `≈ ${formatMoneyWhole("NGN", kashToMinor(amount, balances.rates.NGN))}`
-        : formatKash(amount);
+    pocket === "kash"
+      ? `≈ ${formatMoneyWhole(currency, kashToMinor(amount, balances.rates[currency]))}`
+      : `≈ ${formatKash(amount)}`;
 
   return (
     <section
@@ -111,7 +107,7 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: "blur(4px)" }}
           transition={{ duration: duration.standard, ease: ease.standard }}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3.5">
             <p className="flex items-baseline gap-1 type-label text-hero-muted">
               <PocketName pocket={pocket} />
             </p>
@@ -131,7 +127,11 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
             <button
               type="button"
               onClick={() => setIsPickingCurrency(true)}
-              aria-label={`Shown in ${currency}. Change currency`}
+              aria-label={
+                pocket === "kash"
+                  ? `Value shown in ${currency}. Change currency`
+                  : `Shown in ${currency}. Change currency`
+              }
               className="press ml-auto flex h-8 cursor-pointer items-center gap-1 rounded-pill bg-hero-tile pr-2 pl-3 type-label-sm text-hero-fg transition-[scale,background-color] hover:bg-hero-fg/20"
             >
               {currency}
@@ -147,11 +147,7 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
                 exit={reduced ? { opacity: 0 } : { opacity: 0, y: "-60%", filter: "blur(6px)" }}
                 transition={{ type: "spring", visualDuration: 0.4, bounce: 0.1 }}
               >
-                <MoneyFigure
-                  parts={moneyParts(currency, shown)}
-                  isHidden={isHidden}
-                  mutedClassName="text-hero-muted"
-                />
+                <MoneyFigure parts={figure} isHidden={isHidden} mutedClassName="text-hero-muted" />
               </motion.div>
             </AnimatePresence>
           </div>
@@ -181,10 +177,14 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
         {...(pocket === "spendable"
           ? {
               codes: SPENDABLE_CURRENCIES,
-              title: "Spendable currency",
-              description: "Spendable holds your local money. Pick the currency you spend in.",
+              title: "Spend currency",
+              description: "Spend holds your local money. Pick the currency you spend in.",
             }
-          : {})}
+          : {
+              codes: KASH_VALUE_CURRENCIES,
+              title: "Show Kash's value in",
+              description: "Your balance stays in Kash. This picks the currency shown under it.",
+            })}
       />
     </section>
   );
@@ -215,7 +215,11 @@ function BackTab({
       </span>
       <span className="flex items-center gap-1 type-body text-fg">
         <Amount
-          parts={moneyParts(currency, kashToMinor(amount, balances.rates[currency]))}
+          parts={
+            pocket === "kash"
+              ? kashParts(amount)
+              : moneyParts(currency, kashToMinor(amount, balances.rates[currency]))
+          }
           isHidden={isHidden}
         />
         <ChevronRightIcon aria-hidden className="size-glyph-sm text-fg-muted" />
@@ -228,7 +232,7 @@ function MoveButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
-      aria-label="Move between Kash ESP and Spendable"
+      aria-label="Move between Kash ESP and Spend"
       onClick={onClick}
       className="press absolute bottom-16 left-1/2 z-2 grid size-10 -translate-x-1/2 translate-y-1/2 cursor-pointer place-items-center rounded-pill bg-surface-elevated text-fg shadow-raised transition-[scale]"
     >
@@ -300,8 +304,8 @@ export function BalanceStack() {
 function PocketName({ pocket }: { pocket: Pocket }) {
   if (pocket === "spendable") return LABEL.spendable;
   return (
-    <>
-      Kash<span className="type-caption font-normal">ESP</span>
-    </>
+    <span>
+      Kash<sup className="ml-0.5 fs-10 font-medium tracking-wide">ESP</sup>
+    </span>
   );
 }

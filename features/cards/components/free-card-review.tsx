@@ -22,7 +22,6 @@ export function FreeCardReview({
   const rows: [string, React.ReactNode][] = [
     ["Card", order.kind === "virtual" ? "Virtual Kash Card" : "Physical Kash Card"],
     ["Name on card", order.nameOnCard.toUpperCase()],
-    ["Network", "Freedom"],
     [
       "Fee",
       <Badge key="fee" tone="success" variant="subtle" size="sm">

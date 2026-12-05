@@ -29,7 +29,7 @@ export function CurrencySheet({
   onChange,
   codes,
   title = "Display currency",
-  description = "Kash is always held in dollars. This only changes how your balances are shown.",
+  description = "Your balance stays in Kash. This only changes the currency its value is shown in.",
 }: CurrencySheetProps) {
   const shown = codes ? CURRENCIES.filter((currency) => codes.includes(currency.code)) : CURRENCIES;
   return (

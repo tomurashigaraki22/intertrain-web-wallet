@@ -2,7 +2,7 @@ import type { Balances } from "./schema";
 
 const now = () => new Date().toISOString();
 
-// minor units per 1 Kash (1 US dollar)
+// minor units of each currency per 1 Kash
 const rates: Balances["rates"] = {
   USD: 100n,
   NGN: 154_520n,

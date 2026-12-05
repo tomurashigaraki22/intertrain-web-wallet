@@ -25,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { useApprove } from "@/hooks/use-approve";
-import { formatKashDollars, formatMoney } from "@/lib/money";
+import { formatKash, formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Order } from "../api/schema";
 import {
@@ -93,8 +93,8 @@ function descriptionFor(order: Order) {
       return `Open your bank app and check for ${naira} from ${order.merchant.name} before you release anything.`;
     case "completed":
       return order.side === "buy"
-        ? `${formatKashDollars(order.kash)} is in your Kash ESP.`
-        : `You sold ${formatKashDollars(order.kash)} for ${naira}.`;
+        ? `${formatKash(order.kash)} is in your Kash ESP.`
+        : `You sold ${formatKash(order.kash)} for ${naira}.`;
     case "disputed":
       return "Our team is reviewing it, usually within 24 hours. The escrow stays locked until then.";
     default:
@@ -262,7 +262,7 @@ export function OrderScreen({
     setSheet(null);
     const approval = await approve({
       title: `Release Kash to ${order.merchant.name}`,
-      amount: formatKashDollars(order.kash),
+      amount: formatKash(order.kash),
     });
     if (approval) release.mutate({ id: order.id, approval });
   };
@@ -312,7 +312,7 @@ export function OrderScreen({
             iconStart={<LockIcon aria-hidden />}
             onClick={() => setSheet("release")}
           >
-            Release {formatKashDollars(order.kash)}
+            Release {formatKash(order.kash)}
           </Button>
           <Button
             variant="ghost"
@@ -412,7 +412,7 @@ export function OrderScreen({
               )}
             </span>
             <span className="type-caption text-hero-muted tabular-nums">
-              {formatMoney("NGN", order.rate)} per $1 · {METHOD_LABEL[order.method]}
+              {formatMoney("NGN", order.rate)} per Kash · {METHOD_LABEL[order.method]}
             </span>
           </span>
           <ChevronRightIcon aria-hidden className="size-glyph-sm shrink-0 text-hero-muted" />
@@ -429,7 +429,7 @@ export function OrderScreen({
               {isBuy ? (isDone ? "You got" : "You get") : isDone ? "You sold" : "You sell"}
             </dt>
             <dd className="font-sans text-20 font-semibold tabular-nums">
-              {formatKashDollars(order.kash)}
+              {formatKash(order.kash)}
             </dd>
           </div>
         </dl>
@@ -464,7 +464,7 @@ export function OrderScreen({
           <div className="flex items-center gap-3 rounded-dialog bg-surface-default p-4">
             <ShieldCheckIcon aria-hidden className="size-icon-sm shrink-0 text-brand-text" />
             <p className="type-body-sm text-fg-secondary">
-              {formatKashDollars(order.kash)} is held in escrow. It only moves when you release it.
+              {formatKash(order.kash)} is held in escrow. It only moves when you release it.
             </p>
           </div>
         </>
@@ -589,7 +589,7 @@ export function OrderScreen({
       <ConfirmSheet
         isOpen={sheet === "release"}
         onOpenChange={close}
-        title={`Release ${formatKashDollars(order.kash)}?`}
+        title={`Release ${formatKash(order.kash)}?`}
         description="Once released, Kash can't be taken back. Only release after the money is in your account."
         checks={[
           `My ${order.bank.bank} app shows ${naira} received`,

@@ -17,16 +17,16 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { dollarsToKash, formatKashDollars } from "@/lib/money";
+import { amountToKash, formatKash } from "@/lib/money";
 import type { Person } from "../api/schema";
 import { useRecents } from "../hooks/use-recents";
 import { usePeopleSearch } from "../hooks/use-send";
 
-const PRESETS = [5, 10, 20, 50, 100, 200].map((dollars) => ({
-  label: `$${dollars}`,
-  value: String(dollars),
+const PRESETS = [5, 10, 20, 50, 100, 200].map((amount) => ({
+  label: `${amount} Kash`,
+  value: String(amount),
 }));
-const MIN_KASH = dollarsToKash(0.5);
+const MIN_KASH = amountToKash(0.5);
 
 export type UsernameOrder = { person: Person; kash: bigint; note: string };
 
@@ -198,9 +198,9 @@ export function UsernameFlow({
 
   if (!person) return <SearchStep onExit={onExit} onPick={setPerson} />;
 
-  const kash = value ? dollarsToKash(Number(value)) : 0n;
+  const kash = value ? amountToKash(Number(value)) : 0n;
   const submit = () => {
-    if (kash < MIN_KASH) return setError(`Send at least ${formatKashDollars(MIN_KASH)}.`);
+    if (kash < MIN_KASH) return setError(`Send at least ${formatKash(MIN_KASH)}.`);
     if (availableKash !== null && kash > availableKash) {
       return setError("That's more than you have in Kash ESP.");
     }
@@ -248,7 +248,7 @@ export function UsernameFlow({
       </div>
 
       <AmountPad
-        symbol="$"
+        unit="Kash"
         value={value}
         onChange={(next) => {
           setValue(next);
@@ -261,9 +261,7 @@ export function UsernameFlow({
           availableKash === null ? null : (
             <span className="text-fg-muted">
               Kash ESP{" "}
-              <span className="font-medium text-fg tabular-nums">
-                {formatKashDollars(availableKash)}
-              </span>
+              <span className="font-medium text-fg tabular-nums">{formatKash(availableKash)}</span>
             </span>
           )
         }

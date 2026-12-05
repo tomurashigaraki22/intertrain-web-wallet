@@ -113,7 +113,7 @@ describe("p2p orders", () => {
   it("caps orders at what the merchant still holds", async () => {
     await expect(
       createOrder({ offerId: "o-b5", kash: 900n * KASH, method: "bank" }, null)
-    ).rejects.toThrow("$640.00");
+    ).rejects.toThrow("640.00 Kash");
   });
 
   it("keeps the cancel reason on the order", async () => {

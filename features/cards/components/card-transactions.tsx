@@ -4,7 +4,7 @@ import { ArrowDownLeftIcon, ShoppingBagIcon } from "@worldstreet/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatKashDollars } from "@/lib/money";
+import { formatKash } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useCardTransactions } from "../hooks/use-card";
 
@@ -74,7 +74,7 @@ export function CardTransactions() {
                     )}
                   >
                     {isIn ? "+" : "−"}
-                    {formatKashDollars(transaction.amount)}
+                    {formatKash(transaction.amount)}
                   </span>
                   {transaction.status !== "completed" && (
                     <Badge

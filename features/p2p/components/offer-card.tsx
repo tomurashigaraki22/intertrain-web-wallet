@@ -5,13 +5,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatKashDollars, formatMoney } from "@/lib/money";
+import { PartyMark } from "@/components/ui/party-mark";
+import { formatKash, formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { maxKashFor, type Offer } from "../api/schema";
 import { METHOD_LABEL } from "./format";
 import { MerchantAvatar, MerchantSheet, presence } from "./merchant-sheet";
 
-const whole = (kash: bigint) => formatKashDollars(kash).replace(".00", "");
+const whole = (kash: bigint) => formatKash(kash).replace(".00", "");
+const count = (kash: bigint) => whole(kash).replace(" Kash", "");
 
 export function OfferCard({ offer, isBest }: { offer: Offer; isBest: boolean }) {
   const { merchant } = offer;
@@ -68,7 +70,7 @@ export function OfferCard({ offer, isBest }: { offer: Offer; isBest: boolean }) 
           <span className="font-sans text-24 font-semibold tracking-tight tabular-nums">
             {formatMoney("NGN", offer.rate)}
           </span>
-          <span className="type-caption text-fg-muted">per $1</span>
+          <span className="type-caption text-fg-muted">per Kash</span>
         </p>
         <span className="flex flex-col items-end gap-0.5">
           <span className="type-caption text-fg-muted">Available</span>
@@ -82,7 +84,7 @@ export function OfferCard({ offer, isBest }: { offer: Offer; isBest: boolean }) 
         <div className="flex flex-col gap-1">
           <dt className="type-caption text-fg-muted">Order limits</dt>
           <dd className="type-body-sm font-medium tabular-nums">
-            {whole(offer.minKash)} to {whole(maxKashFor(offer))}
+            {count(offer.minKash)} to {whole(maxKashFor(offer))}
           </dd>
         </div>
         <div className="flex flex-col gap-1">
@@ -99,8 +101,9 @@ export function OfferCard({ offer, isBest }: { offer: Offer; isBest: boolean }) 
             {offer.methods.map((method) => (
               <span
                 key={method}
-                className="rounded-pill bg-surface-hover px-2.5 py-1 type-caption font-medium text-fg-secondary"
+                className="flex items-center gap-1.5 rounded-pill bg-surface-hover py-1 pr-2.5 pl-1 type-caption font-medium text-fg-secondary"
               >
+                <PartyMark party={{ type: "brand", id: "phoenix" }} className="size-5" />
                 {METHOD_LABEL[method]}
               </span>
             ))}

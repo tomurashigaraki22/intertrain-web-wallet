@@ -118,11 +118,11 @@ export function PayServices({
     <Stagger className="flex flex-col gap-7 px-gutter pt-2 pb-stack-lg md:px-0">
       <StaggerItem>
         <section
-          aria-label="Spendable balance"
+          aria-label="Spend balance"
           className="hero-surface flex items-center justify-between gap-3 rounded-dialog px-5 py-4 text-hero-fg"
         >
           <div className="flex flex-col gap-1">
-            <span className="type-caption text-hero-muted">Spendable</span>
+            <span className="type-caption text-hero-muted">Spend</span>
             {spendable === null ? (
               <Skeleton className="h-7 w-28 bg-hero-tile" />
             ) : (

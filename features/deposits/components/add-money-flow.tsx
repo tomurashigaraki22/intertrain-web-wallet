@@ -19,7 +19,7 @@ import { AmountPad } from "@/components/ui/amount-pad";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatKashDollars, formatMoney } from "@/lib/money";
+import { formatKash, formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type {
   DepositAccount,
@@ -61,7 +61,7 @@ export function AddMoneyFlow({ onExit, onDone }: { onExit: () => void; onDone: (
       <FlowScreen
         onBack={onExit}
         title="Add money"
-        description="It arrives as Kash, your digital dollars. 1 Kash is always $1."
+        description="It arrives as Kash, ready to send, spend or cash out."
       >
         <div className="flex flex-col gap-3">
           <MethodCard
@@ -69,7 +69,7 @@ export function AddMoneyFlow({ onExit, onDone }: { onExit: () => void; onDone: (
             title="Bank transfer"
             detail="Send naira from any Nigerian bank or app. Lands as Kash in minutes."
             badge="Recommended"
-            facts={["₦1,553 ≈ $1", "1% fee", "Any amount"]}
+            facts={["1 Kash ≈ ₦1,553", "1% fee", "Any amount"]}
             onPick={() => setStep("amount")}
           />
           <MethodCard
@@ -129,13 +129,12 @@ export function AddMoneyFlow({ onExit, onDone }: { onExit: () => void; onDone: (
                 <span className="text-fg-secondary">
                   You get{" "}
                   <span className="font-semibold text-fg tabular-nums">
-                    ≈ {formatKashDollars(quote.data.kash)}
-                  </span>{" "}
-                  Kash
+                    ≈ {formatKash(quote.data.kash)}
+                  </span>
                 </span>
                 <span className="type-caption text-fg-muted tabular-nums">
-                  Fee {formatMoney("NGN", quote.data.fee)} · ₦
-                  {(Number(quote.data.rate) / 100).toLocaleString("en-NG")} = $1
+                  Fee {formatMoney("NGN", quote.data.fee)} · 1 Kash = ₦
+                  {(Number(quote.data.rate) / 100).toLocaleString("en-NG")}
                 </span>
               </span>
             ) : quote.isError ? (
@@ -182,7 +181,7 @@ export function AddMoneyFlow({ onExit, onDone }: { onExit: () => void; onDone: (
             {formatMoney("NGN", locked.kobo)}
           </span>
           <Badge tone="success" variant="subtle" size="sm">
-            You get ≈ {formatKashDollars(locked.kash)} Kash
+            You get ≈ {formatKash(locked.kash)}
           </Badge>
         </div>
         {account.isPending ? (
@@ -436,8 +435,8 @@ function Pending({
           We&apos;re watching for your transfer
         </h1>
         <p className="max-w-xs type-body-sm text-fg-muted">
-          {formatMoney("NGN", quote.kobo)} becomes ≈ {formatKashDollars(quote.kash)} Kash. Most land
-          by {by}. We&apos;ll tell you when it does.
+          {formatMoney("NGN", quote.kobo)} becomes ≈ {formatKash(quote.kash)}. Most land by {by}.
+          We&apos;ll tell you when it does.
         </p>
       </div>
 

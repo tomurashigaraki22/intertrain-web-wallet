@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getBalances, moveBalance } from "./mock";
 
-describe("moving money between Kash and Spendable", () => {
+describe("moving money between Kash and Spend", () => {
   it("takes from one balance and adds to the other", async () => {
     const before = await getBalances();
     const after = await moveBalance({ from: "kash", amount: 10_000_000n });

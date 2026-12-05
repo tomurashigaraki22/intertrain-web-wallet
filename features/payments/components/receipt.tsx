@@ -35,7 +35,7 @@ const DONE: Record<string, string> = {
   Pay: "Payment successful",
   Send: "Money sent",
   Fund: "Card funded",
-  "Cash out": "Cashed out to Spendable",
+  "Cash out": "Cashed out to Spend",
 };
 
 const HEADLINE = {

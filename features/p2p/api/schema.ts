@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export const methods = ["bank", "opay", "palmpay", "kuda", "moniepoint"] as const;
+// Phoenix MFB is the only bank Kash pays into and out of, so every trade settles by bank transfer there
+export const methods = ["bank"] as const;
 export type PayMethod = (typeof methods)[number];
 
 // the side is the person's: "buy" offers sell Kash to them, "sell" offers buy it from them
@@ -30,7 +31,7 @@ export const offerSchema = z.object({
   id: z.string().min(1),
   side: z.enum(["buy", "sell"]),
   merchant: merchantSchema,
-  // kobo per 1 Kash ($1)
+  // kobo per 1 Kash
   rate: z.bigint().positive(),
   // Kash base units
   minKash: z.bigint().positive(),

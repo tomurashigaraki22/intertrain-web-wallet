@@ -1,13 +1,13 @@
-import { moneyParts, type MoneyParts } from "@/lib/money";
+import { kashParts, moneyParts, type MoneyParts } from "@/lib/money";
 import type { Activity } from "../api/schema";
 
-const CENTS_PER_KASH_BASE = 10_000n;
-
-// Kash moves read in dollars, the way the person typed them; everything else in naira
+// Kash moves read as a quantity of Kash, the way the person typed them; everything else in naira
 export function amountParts(item: Activity): MoneyParts {
-  return item.kash === undefined
-    ? moneyParts("NGN", item.kobo)
-    : moneyParts("USD", item.kash / CENTS_PER_KASH_BASE);
+  return item.kash === undefined ? moneyParts("NGN", item.kobo) : kashParts(item.kash);
+}
+
+export function amountUnit(item: Activity) {
+  return item.kash === undefined ? undefined : "Kash";
 }
 
 // canceled and failed payments never moved money

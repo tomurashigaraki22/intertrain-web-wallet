@@ -1,9 +1,10 @@
-// official marks, from each company's site or brand library; MTN's sits on its own yellow
+// official marks, from each company's site or brand library; MTN's sits on its own yellow.
+// Phoenix MFB is the one bank Kash pays out to.
 export const BRANDS = {
+  phoenix: { logo: "/brand/providers/phoenix.svg" },
   mtn: { logo: "/brand/providers/mtn.svg", tile: "#FFCB05" },
   airtel: { logo: "/brand/providers/airtel.svg" },
   "ikeja-electric": { logo: "/brand/providers/ikeja-electric.png" },
-  gtbank: { logo: "/brand/providers/gtbank.svg" },
   glo: { logo: "/brand/providers/glo.svg" },
   "9mobile": { logo: "/brand/providers/9mobile.svg" },
   dstv: { logo: "/brand/providers/dstv.png" },
@@ -13,20 +14,6 @@ export const BRANDS = {
   aedc: { logo: "/brand/providers/aedc.png" },
   smile: { logo: "/brand/providers/smile.png" },
   spectranet: { logo: "/brand/providers/spectranet.svg" },
-  access: { logo: "/brand/providers/access.svg" },
-  zenith: { logo: "/brand/providers/zenith.svg" },
-  firstbank: { logo: "/brand/providers/firstbank.png" },
-  uba: { logo: "/brand/providers/uba.png" },
-  kuda: { logo: "/brand/providers/kuda.png" },
-  opay: { logo: "/brand/providers/opay.png" },
-  moniepoint: { logo: "/brand/providers/moniepoint.svg" },
-  palmpay: { logo: "/brand/providers/palmpay.png" },
-  fidelity: { logo: "/brand/providers/fidelity.svg" },
-  fcmb: { logo: "/brand/providers/fcmb.png" },
-  sterling: { logo: "/brand/providers/sterling.png" },
-  wema: { logo: "/brand/providers/wema.svg" },
-  stanbic: { logo: "/brand/providers/stanbic.png" },
-  union: { logo: "/brand/providers/union.svg" },
   ikedc: { logo: "/brand/providers/ikeja-electric.png" },
   ibedc: { logo: "/brand/providers/ibedc.png" },
   phed: { logo: "/brand/providers/phed.png" },

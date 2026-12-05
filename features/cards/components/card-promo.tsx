@@ -19,7 +19,7 @@ export function CardPromo() {
           <h2 id="card-promo" className="type-heading-4">
             Kash Card
           </h2>
-          <p className="type-body-sm text-fg-muted">Spend your dollars online and in stores.</p>
+          <p className="type-body-sm text-fg-muted">Spend your Kash online and in stores.</p>
           <Link
             href="/cards/"
             className="mt-1 inline-flex items-center gap-0.5 type-label text-fg hover:underline"

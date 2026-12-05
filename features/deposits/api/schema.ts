@@ -39,7 +39,7 @@ export const DEPOSIT_NETWORKS: DepositNetwork[] = [
 
 export type DepositAddress = {
   address: string;
-  // the smallest deposit we credit, in dollars
+  // the smallest deposit we credit, in Kash
   minimum: number;
   confirmations: number;
 };

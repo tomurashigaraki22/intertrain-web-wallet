@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Activity } from "../api/schema";
-import { amountParts } from "./amount";
+import { amountParts, amountUnit } from "./amount";
 import { totals } from "./filters";
 
 const base: Activity = {
@@ -16,11 +16,12 @@ const base: Activity = {
 };
 
 describe("activity amounts", () => {
-  it("shows Kash moves in dollars and naira payments in naira", () => {
+  it("shows Kash moves as a quantity of Kash and naira payments in naira", () => {
     expect(amountParts({ ...base, kash: 50_000_000n })).toMatchObject({
-      whole: "$50",
+      whole: "50",
       fraction: ".00",
     });
+    expect(amountUnit({ ...base, kash: 50_000_000n })).toBe("Kash");
     expect(amountParts(base)).toMatchObject({ whole: "₦77,550", fraction: ".00" });
   });
 

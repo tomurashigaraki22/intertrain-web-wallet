@@ -11,9 +11,9 @@ export const FAQS: Faq[] = [
   },
   {
     topic: "payments",
-    question: "What's the difference between Kash ESP and Spendable?",
+    question: "What's the difference between Kash ESP and Spend?",
     answer:
-      "Kash ESP is your dollars: 1 Kash is always $1. Spendable is your everyday money for transfers, airtime, data and bills. Cash out moves money from Kash ESP into Spendable.",
+      "Kash ESP holds your Kash, the digital currency you save, send and spend anywhere. Spend is your everyday naira for transfers, airtime, data and bills. Cash out moves money from Kash ESP into Spend.",
   },
   {
     topic: "payments",
@@ -25,7 +25,7 @@ export const FAQS: Faq[] = [
     topic: "cards",
     question: "Where can I use my Kash Card?",
     answer:
-      "Anywhere cards are accepted on the Freedom network, online and in stores. The virtual card works for online payments the moment it's ready.",
+      "Online and in shops wherever card payments are accepted. The virtual card works for online payments the moment it's ready.",
   },
   {
     topic: "cards",

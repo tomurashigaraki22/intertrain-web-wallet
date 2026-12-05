@@ -41,7 +41,7 @@ export function AddressCard({ token, network }: { token: DepositToken; network: 
 
   const { address, minimum, confirmations } = deposit.data;
   const facts: [string, ReactNode][] = [
-    ["Smallest deposit", `$${minimum}`],
+    ["Smallest deposit", `${minimum} Kash`],
     ["Arrives", `About ${network.minutes} min, after ${confirmations} confirmations`],
     [
       "You get",

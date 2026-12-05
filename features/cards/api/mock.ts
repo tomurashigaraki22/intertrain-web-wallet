@@ -134,7 +134,7 @@ export async function setFrozen(isFrozen: boolean): Promise<Card> {
 
 export async function setLimit(limit: bigint, approval: Approval | null): Promise<Card> {
   checkApproval(approval);
-  if (limit <= 0n) throw new Error("Set a limit above $0.");
+  if (limit <= 0n) throw new Error("Set a limit above 0 Kash.");
   return update((card) => ({ ...card, monthlyLimit: String(limit) }));
 }
 

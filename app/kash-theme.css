@@ -51,6 +51,7 @@
   /* full-screen flows keep a phone-width column on tablets */
   --container-phone: 30rem;
   /* button and badge scale from the WorldStreet Figma branch, ahead of the published foundation */
+  --text-10: 0.625rem;
   --text-13: 0.8125rem;
   --text-15: 0.9375rem;
   --text-17: 1.0625rem;
@@ -298,6 +299,9 @@ input[type="search"]::-webkit-search-decoration {
 
 /* the four Figma button and badge sizes. Named fs-* rather than text-*, because cn() only knows the
    foundation's text sizes and would read text-15 as a colour and drop the real text colour */
+@utility fs-10 {
+  font-size: var(--text-10);
+}
 @utility fs-13 {
   font-size: var(--text-13);
 }

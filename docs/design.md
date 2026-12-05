@@ -4,9 +4,10 @@
 
 Kash Wallet (formerly Intertrain) is a mobile-first money app that must feel like Opay, Kuda, Moniepoint or Onboard, not like a crypto wallet.
 
-- **Kash**: the main balance, a crypto token. Users add money (naira on-ramp), cash out, send to other users, send abroad, and send out to a crypto wallet where the recipient gets the token they prefer.
-- **Spendable Kash**: a separate balance for daily spending: bank transfers, airtime, data, electricity and other bills. Users move money between Kash and Spendable Kash.
-- **Kash Card**: virtual and physical cards issued by Kash Wallet. The Freedom Network logo sits at the bottom right of the card face, where Visa or Verve would be.
+- **Kash ESP**: the main balance, held as Kash. Espees (ESP) is supported for topping up and paying; it is not a separate balance. Kash is shown as a quantity, never with a dollar sign; its value shows underneath in a local currency (naira by default). Users add money (naira on-ramp), cash out, send to other users, send abroad, and send out to a crypto wallet where the recipient gets the token they prefer.
+- **Spend**: a separate balance in local money for daily spending: bank transfers, airtime, data, electricity and other bills. Users move money between Kash and Spend.
+- **Bank**: Phoenix Microfinance Bank (phoenixmfb.ng) is the only bank Kash pays out to, for transfers and P2P.
+- **Kash Card**: virtual and physical cards issued by Kash Wallet. A gold Kash mark and a KASH CARD wordmark sit at the bottom right of the card face; there is no third-party network logo.
 - Also: P2P market, usernames, receive by QR, activity history.
 
 ## Navigation

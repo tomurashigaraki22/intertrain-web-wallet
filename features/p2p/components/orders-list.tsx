@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stagger, StaggerItem } from "@/components/ui/stagger";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { formatKashDollars, formatMoney } from "@/lib/money";
+import { formatKash, formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Order } from "../api/schema";
 import { useOrders } from "../hooks/use-p2p";
@@ -72,7 +72,7 @@ function Row({ order }: { order: Order }) {
           )}
         >
           {order.status === "canceled" ? "" : order.side === "buy" ? "+" : "−"}
-          {formatKashDollars(order.kash)}
+          {formatKash(order.kash)}
         </span>
         <span className="type-caption text-fg-muted tabular-nums">
           {formatMoney("NGN", order.kobo)}

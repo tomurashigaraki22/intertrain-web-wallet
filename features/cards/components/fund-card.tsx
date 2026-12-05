@@ -6,13 +6,13 @@ import { FlowScreen } from "@/components/patterns/flow-screen";
 import { AmountPad } from "@/components/ui/amount-pad";
 import { Button } from "@/components/ui/button";
 import { KashCardArt } from "@/components/ui/kash-card-art";
-import { dollarsToKash, formatKashDollars } from "@/lib/money";
+import { amountToKash, formatKash } from "@/lib/money";
 import type { Card } from "../api/schema";
 
-const MIN = dollarsToKash(1);
-const PRESETS = [10, 25, 50, 100, 250, 500].map((dollars) => ({
-  label: `$${dollars}`,
-  value: String(dollars),
+const MIN = amountToKash(1);
+const PRESETS = [10, 25, 50, 100, 250, 500].map((kash) => ({
+  label: `${kash} Kash`,
+  value: String(kash),
 }));
 
 // how much to move from Kash ESP onto the card
@@ -29,10 +29,10 @@ export function FundCard({
 }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const amount = value ? dollarsToKash(Number(value)) : 0n;
+  const amount = value ? amountToKash(Number(value)) : 0n;
 
   const submit = () => {
-    if (amount < MIN) return setError(`The smallest top-up is ${formatKashDollars(MIN)}.`);
+    if (amount < MIN) return setError(`The smallest top-up is ${formatKash(MIN)}.`);
     if (availableKash !== null && amount > availableKash) {
       return setError("That's more than you have in Kash ESP.");
     }
@@ -63,12 +63,12 @@ export function FundCard({
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate type-label-sm">Kash Card •••• {card.last4}</span>
           <span className="type-caption text-fg-muted tabular-nums">
-            Balance {formatKashDollars(card.balance)}
+            Balance {formatKash(card.balance)}
           </span>
         </span>
       </div>
       <AmountPad
-        symbol="$"
+        unit="Kash"
         value={value}
         onChange={(next) => {
           setValue(next);
@@ -82,9 +82,7 @@ export function FundCard({
           availableKash === null ? null : (
             <span className="text-fg-muted">
               Kash ESP{" "}
-              <span className="font-medium text-fg tabular-nums">
-                {formatKashDollars(availableKash)}
-              </span>
+              <span className="font-medium text-fg tabular-nums">{formatKash(availableKash)}</span>
             </span>
           )
         }

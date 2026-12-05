@@ -9,14 +9,14 @@ import {
 } from "@worldstreet/icons";
 import { SettingsSheet } from "./settings-sheet";
 
-// mock limits in minor units (kobo or cents) until a provider sets them
+// mock limits in minor units (kobo, or hundredths of a Kash) until a provider sets them
 const LIMITS: {
   label: string;
   icon: WorldStreetIcon;
   used: number;
   limit: number;
   per: "today" | "this month";
-  currency: "NGN" | "USD";
+  unit: "NGN" | "KASH";
 }[] = [
   {
     label: "Bank transfers",
@@ -24,7 +24,7 @@ const LIMITS: {
     used: 4_500_000,
     limit: 500_000_000,
     per: "today",
-    currency: "NGN",
+    unit: "NGN",
   },
   {
     label: "Bills and airtime",
@@ -32,7 +32,7 @@ const LIMITS: {
     used: 350_000,
     limit: 50_000_000,
     per: "today",
-    currency: "NGN",
+    unit: "NGN",
   },
   {
     label: "Sending Kash",
@@ -40,7 +40,7 @@ const LIMITS: {
     used: 2_500,
     limit: 1_000_000,
     per: "today",
-    currency: "USD",
+    unit: "KASH",
   },
   {
     label: "Card spending",
@@ -48,12 +48,13 @@ const LIMITS: {
     used: 0,
     limit: 500_000,
     per: "this month",
-    currency: "USD",
+    unit: "KASH",
   },
 ];
 
-function money(minor: number, currency: "NGN" | "USD") {
-  return `${currency === "USD" ? "$" : "₦"}${(minor / 100).toLocaleString("en-NG")}`;
+function money(minor: number, unit: "NGN" | "KASH") {
+  const amount = (minor / 100).toLocaleString("en-NG");
+  return unit === "KASH" ? `${amount} Kash` : `₦${amount}`;
 }
 
 // leads with what is left, since that is the question people bring here
@@ -72,7 +73,7 @@ export function LimitsSheet({
       onOpenChange={onOpenChange}
     >
       <ul className="flex flex-col divide-y divide-line-subtle rounded-dialog bg-surface-default px-4">
-        {LIMITS.map(({ label, icon: Icon, used, limit, per, currency }) => {
+        {LIMITS.map(({ label, icon: Icon, used, limit, per, unit }) => {
           const share = Math.min(100, (used / limit) * 100);
           return (
             <li key={label} className="flex flex-col gap-3 py-4">
@@ -83,19 +84,19 @@ export function LimitsSheet({
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="type-body font-medium">{label}</span>
                   <span className="type-caption text-fg-muted tabular-nums">
-                    {money(limit, currency)} {per === "today" ? "a day" : "a month"}
+                    {money(limit, unit)} {per === "today" ? "a day" : "a month"}
                   </span>
                 </span>
                 <span className="flex flex-col items-end">
                   <span className="type-body font-semibold tabular-nums">
-                    {money(limit - used, currency)}
+                    {money(limit - used, unit)}
                   </span>
                   <span className="type-caption text-fg-muted">left</span>
                 </span>
               </div>
               <div
                 role="meter"
-                aria-label={`${label}: ${money(used, currency)} used of ${money(limit, currency)}`}
+                aria-label={`${label}: ${money(used, unit)} used of ${money(limit, unit)}`}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(share)}
@@ -107,7 +108,7 @@ export function LimitsSheet({
                 />
               </div>
               <span className="type-caption text-fg-muted tabular-nums">
-                {used === 0 ? `Nothing used ${per}` : `${money(used, currency)} used ${per}`}
+                {used === 0 ? `Nothing used ${per}` : `${money(used, unit)} used ${per}`}
               </span>
             </li>
           );

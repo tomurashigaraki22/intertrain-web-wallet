@@ -6,7 +6,7 @@ import { PartyMark } from "@/components/ui/party-mark";
 import type { TransactionStatus } from "@/lib/transaction-states";
 import { cn } from "@/lib/utils";
 import type { Activity } from "../api/schema";
-import { amountParts, didMove } from "./amount";
+import { amountParts, amountUnit, didMove } from "./amount";
 
 const STATUS: Record<Activity["status"], TransactionStatus | null> = {
   success: null,
@@ -87,6 +87,7 @@ function ActivityRow({
             {!isHidden && <span aria-hidden>{sign}</span>}
             <Amount
               parts={amountParts(item)}
+              unit={amountUnit(item)}
               isHidden={isHidden}
               fractionClassName="text-inherit"
             />

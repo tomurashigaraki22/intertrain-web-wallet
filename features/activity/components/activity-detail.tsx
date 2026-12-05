@@ -14,7 +14,7 @@ import type { TransactionStatus } from "@/lib/transaction-states";
 import { cn } from "@/lib/utils";
 import type { Activity } from "../api/schema";
 import { useActivityItem } from "../hooks/use-activity";
-import { amountParts, didMove } from "./amount";
+import { amountParts, amountUnit, didMove } from "./amount";
 import { ReportSheet } from "./report-sheet";
 
 const STATUS: Record<Activity["status"], TransactionStatus> = {
@@ -97,7 +97,8 @@ function Detail({ item, onBack }: { item: Activity; onBack: () => void }) {
   const reference = referenceFor(item);
   const sign = item.direction === "in" ? "+" : item.direction === "out" ? "−" : "";
   const parts = amountParts(item);
-  const amount = `${parts.whole}${parts.fraction}`;
+  const unit = amountUnit(item);
+  const amount = `${parts.whole}${parts.fraction}${unit ? ` ${unit}` : ""}`;
   const rows: [string, string][] = [
     ...(item.kash !== undefined && !item.receipt?.some(([label]) => label === "Naira")
       ? [["In naira", formatMoney("NGN", item.kobo)] as [string, string]]

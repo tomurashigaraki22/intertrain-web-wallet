@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { KashCardArt } from "@/components/ui/kash-card-art";
-import { formatKashDollars } from "@/lib/money";
+import { formatKash } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { ISSUE_FEE, STATES } from "../constants";
 import {
@@ -104,7 +104,7 @@ export function NewCardFlow({
                   </Badge>
                 ) : (
                   <Badge size="sm" variant="subtle">
-                    {formatKashDollars(fee)}
+                    {formatKash(fee)}
                   </Badge>
                 )}
               </button>

@@ -13,10 +13,11 @@ import {
 import { useState } from "react";
 import { FlowScreen } from "@/components/patterns/flow-screen";
 import { AmountPad } from "@/components/ui/amount-pad";
+import { PartyMark } from "@/components/ui/party-mark";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApprove } from "@/hooks/use-approve";
-import { formatKashDollars, formatMoney } from "@/lib/money";
+import { formatKash, formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { maxKashFor, type Offer, type PayMethod } from "../api/schema";
 import { useCreateOrder, useOffers, usePayoutAccount } from "../hooks/use-p2p";
@@ -24,14 +25,14 @@ import { METHOD_LABEL } from "./format";
 import { MerchantAvatar, MerchantSheet, presence } from "./merchant-sheet";
 
 const KASH_UNIT = 1_000_000n;
-type Unit = "usd" | "ngn";
+type Unit = "kash" | "ngn";
 
 // what was typed, as Kash base units, whichever currency it was typed in
 function toKash(value: string, unit: Unit, rate: bigint) {
   const number = Number(value);
   if (!value || !Number.isFinite(number) || number <= 0) return 0n;
   const minor = BigInt(Math.round(number * 100));
-  return unit === "usd" ? minor * 10_000n : (minor * KASH_UNIT) / rate;
+  return unit === "kash" ? minor * 10_000n : (minor * KASH_UNIT) / rate;
 }
 
 export function TradeFlow({
@@ -90,9 +91,9 @@ function Trade({
 }) {
   const approve = useApprove();
   const create = useCreateOrder();
-  const [unit, setUnit] = useState<Unit>("usd");
+  const [unit, setUnit] = useState<Unit>("kash");
   const [value, setValue] = useState("");
-  const [method, setMethod] = useState<PayMethod>(offer.methods[0] ?? "bank");
+  const method: PayMethod = offer.methods[0] ?? "bank";
   const [error, setError] = useState<string | null>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const payout = usePayoutAccount();
@@ -103,9 +104,8 @@ function Trade({
 
   const check = () => {
     if (kash === 0n) return "Enter an amount.";
-    if (kash < offer.minKash)
-      return `The smallest order here is ${formatKashDollars(offer.minKash)}.`;
-    if (kash > max) return `The largest order here is ${formatKashDollars(max)}.`;
+    if (kash < offer.minKash) return `The smallest order here is ${formatKash(offer.minKash)}.`;
+    if (kash > max) return `The largest order here is ${formatKash(max)}.`;
     if (!isBuy && kashAvailable !== null && kash > kashAvailable)
       return "That's more than your Kash ESP balance.";
     return null;
@@ -118,7 +118,7 @@ function Trade({
     if (!isBuy) {
       approval = await approve({
         title: `Sell Kash to ${offer.merchant.name}`,
-        amount: formatKashDollars(kash),
+        amount: formatKash(kash),
       });
       if (!approval) return;
     }
@@ -173,7 +173,7 @@ function Trade({
               <ChevronRightIcon aria-hidden className="size-glyph-xs shrink-0 text-fg-muted" />
             </span>
             <span className="truncate type-caption text-fg-muted tabular-nums">
-              {formatMoney("NGN", offer.rate)} per $1 · {presence(offer.merchant)}
+              {formatMoney("NGN", offer.rate)} per Kash · {presence(offer.merchant)}
             </span>
           </span>
         </button>
@@ -182,7 +182,7 @@ function Trade({
           aria-label="Type the amount in"
           className="flex shrink-0 gap-1 rounded-pill bg-surface-hover p-1"
         >
-          {(["usd", "ngn"] as Unit[]).map((option) => (
+          {(["kash", "ngn"] as Unit[]).map((option) => (
             <button
               key={option}
               type="button"
@@ -198,7 +198,7 @@ function Trade({
                 unit === option ? "bg-surface-elevated text-fg shadow-raised" : "text-fg-muted"
               )}
             >
-              {option === "usd" ? "$" : "₦"}
+              {option === "kash" ? "Kash" : "₦"}
             </button>
           ))}
         </div>
@@ -208,24 +208,10 @@ function Trade({
         <legend className="mb-2 type-label text-fg-secondary">
           {isBuy ? "You'll pay with" : "You'll be paid by"}
         </legend>
-        <div className="flex flex-wrap gap-2">
-          {offer.methods.map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={method === option}
-              onClick={() => setMethod(option)}
-              className={cn(
-                "press h-10 cursor-pointer rounded-pill px-4 type-label-sm transition-[background-color,color,scale]",
-                method === option
-                  ? "bg-brand-bg-subtle text-brand-text ring-1 ring-brand-border ring-inset"
-                  : "bg-surface-hover text-fg hover:bg-surface-strong"
-              )}
-            >
-              {METHOD_LABEL[option]}
-            </button>
-          ))}
-        </div>
+        <p className="flex items-center gap-2.5 rounded-card bg-surface-default px-3 py-2.5 type-body-sm font-medium">
+          <PartyMark party={{ type: "brand", id: "phoenix" }} className="size-8" />
+          {METHOD_LABEL[method]}
+        </p>
         {offer.terms && (
           <p className="pt-1 type-caption text-fg-muted">
             {offer.merchant.name.split(" ")[0]}&apos;s terms: &ldquo;{offer.terms}&rdquo;
@@ -237,7 +223,8 @@ function Trade({
         <li className="flex items-center justify-between gap-3">
           <span>Order limits</span>
           <span className="font-medium text-fg tabular-nums">
-            {formatKashDollars(offer.minKash)} to {formatKashDollars(max)}
+            {formatKash(offer.minKash).replace(".00 Kash", "")} to{" "}
+            {formatKash(max).replace(".00", "")}
           </span>
         </li>
         {isBuy ? (
@@ -261,9 +248,10 @@ function Trade({
       </ul>
 
       <AmountPad
-        symbol={unit === "usd" ? "$" : "₦"}
+        symbol={unit === "kash" ? undefined : "₦"}
+        unit={unit === "kash" ? "Kash" : undefined}
         value={value}
-        decimals={unit === "usd" ? 2 : 0}
+        decimals={unit === "kash" ? 2 : 0}
         onChange={(next) => {
           setValue(next);
           setError(null);
@@ -275,10 +263,10 @@ function Trade({
               {isBuy ? "You pay " : "You receive "}
               <span className="font-medium text-fg tabular-nums">{formatMoney("NGN", naira)}</span>
               {" for "}
-              <span className="font-medium text-fg tabular-nums">{formatKashDollars(kash)}</span>
+              <span className="font-medium text-fg tabular-nums">{formatKash(kash)}</span>
             </span>
             {!isBuy && kashAvailable !== null && (
-              <span className="type-caption">Kash ESP {formatKashDollars(kashAvailable)}</span>
+              <span className="type-caption">Kash ESP {formatKash(kashAvailable)}</span>
             )}
           </span>
         }

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { useApprove } from "@/hooks/use-approve";
-import { formatKashDollars } from "@/lib/money";
+import { formatKash } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { LIMIT_PRESETS } from "../constants";
 import type { Card } from "../api/schema";
@@ -49,7 +49,7 @@ function LimitsForm({ card, onDone }: { card: Card; onDone: () => void }) {
     if (limit === card.monthlyLimit) return onDone();
     const approval = await approve({
       title: "Change your monthly card limit",
-      amount: formatKashDollars(limit),
+      amount: formatKash(limit),
     });
     if (!approval) return;
     save.mutate(
@@ -69,7 +69,7 @@ function LimitsForm({ card, onDone }: { card: Card; onDone: () => void }) {
         <SheetTitle className="type-heading-3">Monthly spending limit</SheetTitle>
         <SheetDescription className="type-body-sm text-fg-muted">
           Payments over this in a calendar month are declined. You&apos;ve spent{" "}
-          {formatKashDollars(card.spentThisMonth)} so far.
+          {formatKash(card.spentThisMonth)} so far.
         </SheetDescription>
       </SheetHeader>
 
@@ -90,7 +90,7 @@ function LimitsForm({ card, onDone }: { card: Card; onDone: () => void }) {
                   : "bg-surface-default hover:bg-surface-hover"
               )}
             >
-              {formatKashDollars(preset).replace(".00", "")}
+              {formatKash(preset).replace(".00", "")}
               {isChosen && (
                 <CheckIcon aria-hidden className="absolute top-1.5 right-1.5 size-glyph-xs" />
               )}

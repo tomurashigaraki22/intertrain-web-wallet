@@ -33,7 +33,7 @@ const activitySchema = z.object({
   detail: z.string(),
   counterparty: counterpartySchema,
   kobo: z.bigint().positive(),
-  // the Kash that moved, shown first in dollars; kobo stays for totals and statements
+  // the Kash that moved, shown first as a quantity; kobo stays for totals and statements
   kash: z.bigint().positive().optional(),
   direction: z.enum(["in", "out", "internal"]),
   status: z.enum(["success", "pending", "failed", "canceled"]),

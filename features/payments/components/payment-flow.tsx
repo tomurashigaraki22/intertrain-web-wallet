@@ -15,10 +15,10 @@ import { formatAmount } from "./format";
 import { Processing } from "./processing";
 import { Receipt } from "./receipt";
 
-const POCKET = { kash: "Kash ESP", spendable: "Spendable" } as const;
+const POCKET = { kash: "Kash ESP", spendable: "Spend" } as const;
 const RATE_LOCKED = new Set<PaymentRequest["kind"]>(["cash_out", "send_abroad", "send"]);
 
-// dollars to a Kash user don't convert, so there is no rate to lock
+// Kash to a Kash user doesn't convert, so there is no rate to lock
 function isRateLocked(request: PaymentRequest) {
   return RATE_LOCKED.has(request.kind) && request.party.type !== "person";
 }

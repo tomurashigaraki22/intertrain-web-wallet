@@ -6,10 +6,10 @@ Legend: ✅ built · 🟡 built but thin · ⬜ missing
 
 ## The two balances
 
-| Balance       | What it is                                                         | Money in                                                                                                                                         | Money out                                                                                                                                                       |
-| ------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Kash ESP**  | A dollar stablecoin, held in the person's own wallet. 1 Kash = $1. | **Add money**: naira bank transfer (on-ramp through Onswitch), or a stablecoin deposit from another wallet. **Receive**: from another Kash user. | **Send**: to a Kash username (free), or to any crypto wallet in the token the recipient picks (through Dextopus). **Cash out**: Kash into Spendable (off-ramp). |
-| **Spendable** | Fiat, ready for daily spending.                                    | Cash out from Kash.                                                                                                                              | **Transfer** to any bank, **Airtime**, **Data**, **Pay bills** (electricity, cable, internet), and the Kash Card.                                               |
+| Balance      | What it is                                                    | Money in                                                                                                                                         | Money out                                                                                                                                                   |
+| ------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Kash ESP** | Kash, held in the person's own wallet; Espees (ESP) accepted. | **Add money**: naira bank transfer (on-ramp through Onswitch), or a stablecoin deposit from another wallet. **Receive**: from another Kash user. | **Send**: to a Kash username (free), or to any crypto wallet in the token the recipient picks (through Dextopus). **Cash out**: Kash into Spend (off-ramp). |
+| **Spend**    | Local money, ready for daily spending.                        | Cash out from Kash.                                                                                                                              | **Transfer** to a Phoenix MFB account, **Airtime**, **Data**, **Pay bills** (electricity, cable, internet), and the Kash Card.                              |
 
 Anything that takes money out of the app, or out of the person's control, asks for their passkey or PIN first. See [ADR-2026-12-05-money-movement](adr/ADR-2026-12-05-money-movement.md).
 
@@ -32,9 +32,9 @@ Anything that takes money out of the app, or out of the person's control, asks f
 
 ## Home
 
-- ✅ Balance card (Kash ESP and Spendable), currency picker, hide balances.
+- ✅ Balance card (Kash ESP as a quantity, Spend in local money), currency picker, hide balances.
 - ✅ Kash ESP actions: Add money · Send · Receive · Cash out.
-- ✅ Spendable actions: Transfer · Airtime · Data · Pay bills.
+- ✅ Spend actions: Transfer · Airtime · Data · Pay bills.
 - ✅ Backup reminder, Pay bills grid, Kash Card promo, recent Activity.
 - ✅ Notifications (bell): list, unread, each opens its transaction or screen.
 - ✅ Help (headset): FAQs by topic, contact support.
@@ -47,9 +47,9 @@ Anything that takes money out of the app, or out of the person's control, asks f
   - Crypto deposit: network → address and QR, supported tokens, warnings → arrives in Activity.
 - ✅ **Send** → recipient (username, recent, scan, or wallet address) → amount → (wallet address only) token and network they receive, through Dextopus → review → approve → processing → receipt.
 - ✅ **Receive** → ✅ my username code · ✅ wallet address by network.
-- ✅ **Cash out** (Kash → Spendable) → amount → quote with a rate lock → review → approve → receipt.
+- ✅ **Cash out** (Kash → Spend) → amount → quote with a rate lock → review → approve → receipt.
 
-## Spendable flows
+## Spend flows
 
 - ✅ **Transfer to bank** → saved recipients or new: bank → account number → name check → amount and note → review → approve → receipt. Save recipient.
 - ✅ **Airtime** → phone (mine, recent, contact) → network detected → amount (presets) → review → approve → receipt.

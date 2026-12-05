@@ -3,10 +3,11 @@ import { DEVICE_WALLET_KEY, readDevice, writeDevice } from "@/api/mock-device";
 import { addLedgerEntry, updateLedgerEntry } from "@/api/mock-ledger";
 import { MOCK_SCENARIO } from "@/config/env";
 import type { Approval } from "@/hooks/use-approve";
-import { formatKashDollars, formatMoney } from "@/lib/money";
+import { formatKash, formatMoney } from "@/lib/money";
 import { merchantBanks, offers, payoutAccount } from "./fixtures";
 import {
   maxKashFor,
+  methods,
   orderInputSchema,
   type BankDetails,
   type Offer,
@@ -31,8 +32,11 @@ type Stored = Omit<Order, "rate" | "kash" | "kobo"> & {
   isRecorded: boolean;
 };
 
+// orders saved before Phoenix became the only bank used methods that no longer exist
 function load(): Stored[] {
-  return readDevice<Stored[]>(KEY) ?? [];
+  return (readDevice<Stored[]>(KEY) ?? []).filter((order) =>
+    (methods as readonly string[]).includes(order.method)
+  );
 }
 
 function save(orders: Stored[]) {
@@ -80,7 +84,7 @@ function record(
     at: new Date().toISOString(),
     receipt: [
       ["Merchant", order.merchant.name],
-      ["Rate", `${formatMoney("NGN", BigInt(order.rate))} per $1`],
+      ["Rate", `${formatMoney("NGN", BigInt(order.rate))} per Kash`],
       ["Naira", formatMoney("NGN", BigInt(order.kobo))],
       ["Order", order.reference],
     ],
@@ -112,7 +116,7 @@ function advance(order: Stored, now = Date.now()): Stored {
         next.log.push(
           line(
             "system",
-            `${formatKashDollars(BigInt(order.kash))} Kash is in your Kash ESP.`,
+            `${formatKash(BigInt(order.kash))} is in your Kash ESP.`,
             new Date(releaseAt)
           )
         );
@@ -181,7 +185,7 @@ export async function createOrder(input: OrderInput, approval: Approval | null):
   if (!offer) throw new Error("That offer is no longer available.");
   if (kash < offer.minKash || kash > maxKashFor(offer)) {
     throw new Error(
-      `This merchant trades between ${formatKashDollars(offer.minKash)} and ${formatKashDollars(maxKashFor(offer))}.`
+      `This merchant trades between ${formatKash(offer.minKash)} and ${formatKash(maxKashFor(offer))}.`
     );
   }
   if (offer.side === "sell" && !isFresh(approval)) {
@@ -191,8 +195,8 @@ export async function createOrder(input: OrderInput, approval: Approval | null):
 
   const now = new Date();
   const merchantBank = merchantBanks[offer.merchant.id] ?? {
-    bank: "GTBank",
-    accountNumber: "0123456789",
+    bank: "Phoenix MFB",
+    accountNumber: "5020000000",
   };
   const order: Stored = {
     id: `p2p-${now.getTime()}`,

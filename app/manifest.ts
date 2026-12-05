@@ -53,8 +53,8 @@ export default function manifest(): MetadataRoute.Manifest {
       shortcut("Activity", "/activity/", "Your payments and receipts"),
     ],
     screenshots: [
-      screenshot("home", "Your Kash and Spendable balances"),
-      screenshot("pay", "Pay bills from your Spendable balance"),
+      screenshot("home", "Your Kash and Spend balances"),
+      screenshot("pay", "Pay bills from your Spend balance"),
       screenshot("activity", "Every payment, with receipts"),
     ],
   };

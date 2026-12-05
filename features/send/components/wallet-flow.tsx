@@ -13,7 +13,7 @@ import { AmountPad } from "@/components/ui/amount-pad";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { dollarsToKash, formatKashDollars } from "@/lib/money";
+import { amountToKash, formatKash } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import {
   addressFamily,
@@ -27,7 +27,7 @@ import type { WalletQuote } from "../api/schema";
 import { useWalletQuote } from "../hooks/use-send";
 import { NetworkMark, TokenMark } from "./token-mark";
 
-const MIN_KASH = dollarsToKash(5);
+const MIN_KASH = amountToKash(5);
 
 export type WalletOrder = {
   address: string;
@@ -242,11 +242,10 @@ export function WalletFlow({
 
   if (step === "amount" && network && token) {
     const dollars = Number(value || "0");
-    const kash = value ? dollarsToKash(dollars) : 0n;
+    const kash = value ? amountToKash(dollars) : 0n;
     const submit = () => {
       if (!quote.data) return;
-      if (kash < MIN_KASH)
-        return setError(`Send at least ${formatKashDollars(MIN_KASH)} to a wallet.`);
+      if (kash < MIN_KASH) return setError(`Send at least ${formatKash(MIN_KASH)} to a wallet.`);
       if (dollars <= quote.data.networkCost) return setError("That won't cover the network cost.");
       if (availableKash !== null && kash > availableKash) {
         return setError("That's more than you have in Kash ESP.");
@@ -285,7 +284,7 @@ export function WalletFlow({
           </span>
         </div>
         <AmountPad
-          symbol="$"
+          unit="Kash"
           value={value}
           onChange={(next) => {
             setValue(next);
@@ -303,7 +302,7 @@ export function WalletFlow({
               </span>
               {availableKash !== null && (
                 <span className="type-caption text-fg-muted">
-                  Kash ESP {formatKashDollars(availableKash)}
+                  Kash ESP {formatKash(availableKash)}
                 </span>
               )}
             </span>
@@ -366,7 +365,7 @@ function TokenRow({
         ) : (
           <>
             <span className="type-body-sm font-medium tabular-nums">
-              $100 ≈ {receiveText(100, token, quote.data)}
+              100 Kash ≈ {receiveText(100, token, quote.data)}
             </span>
             <span className="flex items-center gap-1 type-caption text-fg-muted">
               <ClockIcon aria-hidden className="size-glyph-xs" />~{quote.data.minutes} min
@@ -402,7 +401,7 @@ export function walletRequest(order: WalletOrder) {
       ["To", shortAddress(order.address)],
       ["Network", order.network.name],
       ["They get", `≈ ${order.receive}`],
-      ["Network cost", `$${order.networkCost.toFixed(2)}, taken from what they get`],
+      ["Network cost", `${order.networkCost.toFixed(2)} Kash, taken from what they get`],
       ["Swap", "By Dextopus"],
     ] as [string, string][],
   };

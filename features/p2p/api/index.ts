@@ -1,5 +1,8 @@
+import { readable } from "@/api/readable";
 import { DATA_SOURCE } from "@/config/env";
 import * as live from "./live";
 import * as mock from "./mock";
 
-export const p2pApi = DATA_SOURCE === "live" ? live : mock;
+const source = DATA_SOURCE === "live" ? live : mock;
+
+export const p2pApi = readable(source);

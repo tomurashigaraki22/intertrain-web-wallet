@@ -12,15 +12,11 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
-import { dollarsToKash, formatMoney, kashToMinor } from "@/lib/money";
+import { amountToKash, formatKash, kashToMinor } from "@/lib/money";
 import type { Balances, Pocket } from "../api/schema";
 import { useMoveBalance } from "../hooks/use-balances";
 
-const NAME: Record<Pocket, string> = { kash: "Kash ESP", spendable: "Spendable" };
-
-function dollars(kashBase: bigint) {
-  return formatMoney("USD", kashToMinor(kashBase, 100n));
-}
+const NAME: Record<Pocket, string> = { kash: "Kash ESP", spendable: "Spend" };
 
 type MoveSheetProps = {
   isOpen: boolean;
@@ -37,10 +33,10 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
   const to: Pocket = from === "kash" ? "spendable" : "kash";
   const available = from === "kash" ? balances.kash : balances.spendable;
   const destination = to === "kash" ? balances.kash : balances.spendable;
-  const amount = value ? dollarsToKash(value) : 0n;
+  const amount = value ? amountToKash(value) : 0n;
   const isTooMuch = amount > available;
   const error = isTooMuch
-    ? `That's more than your ${NAME[from]} balance. Enter ${dollars(available)} or less.`
+    ? `That's more than your ${NAME[from]} balance. Enter ${formatKash(available)} or less.`
     : isMissingAmount
       ? "Enter how much to move."
       : move.isError
@@ -66,7 +62,7 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
       { from, amount },
       {
         onSuccess: () => {
-          toast.success(`Moved ${dollars(amount)} to ${NAME[to]}`);
+          toast.success(`Moved ${formatKash(amount)} to ${NAME[to]}`);
           close(false);
         },
       }
@@ -82,7 +78,7 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
         <SheetHeader className="p-0 text-left">
           <SheetTitle className="type-heading-3">Move money</SheetTitle>
           <SheetDescription className="type-body-sm text-fg-muted">
-            Between your Kash ESP and Spendable balances. Free and instant.
+            Between your Kash ESP and Spend balances. Free and instant.
           </SheetDescription>
         </SheetHeader>
 
@@ -115,6 +111,7 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
               <AmountInput
                 currency="USD"
                 locale="en-US"
+                unit="Kash"
                 size="xl"
                 value={value}
                 onValueChange={(next) => {
@@ -145,8 +142,8 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
           >
             {error ??
               (amount > 0n
-                ? `${NAME[to]} will be ${dollars(destination + amount)}`
-                : `You have ${dollars(available)} in ${NAME[from]}.`)}
+                ? `${NAME[to]} will be ${formatKash(destination + amount)}`
+                : `You have ${formatKash(available)} in ${NAME[from]}.`)}
           </p>
           <Button
             type="submit"
@@ -154,7 +151,7 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
             className="mt-2 w-full"
             aria-disabled={move.isPending || undefined}
           >
-            {move.isPending ? "Moving…" : amount > 0n ? `Move ${dollars(amount)}` : "Move"}
+            {move.isPending ? "Moving…" : amount > 0n ? `Move ${formatKash(amount)}` : "Move"}
           </Button>
         </form>
       </SheetContent>
@@ -169,7 +166,7 @@ function PocketRow({ label, pocket, amount }: { label: string; pocket: Pocket; a
         <span className="type-caption text-fg-muted">{label}</span>
         <span className="type-body font-medium">{NAME[pocket]}</span>
       </div>
-      <span className="type-body text-fg-secondary tabular-nums">{dollars(amount)}</span>
+      <span className="type-body text-fg-secondary tabular-nums">{formatKash(amount)}</span>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { isCurrencyCode, type CurrencyCode } from "@/lib/currency";
 
-// the markets where Spendable is held in local money
+// the markets where Spend is held in local money
 export const SPENDABLE_CURRENCIES: CurrencyCode[] = ["NGN", "KES", "GHS", "ZAR"];
 
 const KEY = "kash.spendable-currency";
@@ -29,7 +29,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-// the local money Spendable holds and Cash out lands in; separate from the display currency
+// the local money Spend holds and Cash out lands in; separate from the display currency
 export function useSpendableCurrency() {
   const currency = useSyncExternalStore(subscribe, read, () => FALLBACK);
 

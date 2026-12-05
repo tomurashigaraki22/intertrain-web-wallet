@@ -8,7 +8,7 @@ type KashCardArtProps = ComponentProps<"div"> & {
   holder?: string;
 };
 
-// the Kash Card face, flat: greenback ink, a large cropped mark as the pattern, and the Freedom network bottom right
+// the Kash Card face, flat: greenback ink, a large cropped mark as the pattern, our own card mark bottom right
 export function KashCardArt({
   last4 = "4821",
   kind = "Virtual",
@@ -45,14 +45,12 @@ export function KashCardArt({
             )}
             <span className="font-mono text-[5cqw] tracking-widest">•••• {last4}</span>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element -- static export serves images as-is */}
-          <img
-            src="/brand/freedom.svg"
-            alt=""
-            width={296}
-            height={110}
-            className="h-[7.5cqw] w-auto"
-          />
+          <span className="flex flex-col items-end gap-[1.2cqw] leading-none">
+            <KashMark className="size-[7cqw] text-brand-solid" />
+            <span className="font-display text-[3.4cqw] font-semibold tracking-[0.18em] uppercase">
+              Kash <span className="font-normal text-hero-muted">Card</span>
+            </span>
+          </span>
         </div>
       </div>
     </div>

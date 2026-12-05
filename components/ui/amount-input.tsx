@@ -97,6 +97,8 @@ type AmountInputProps = Omit<
   onValueChange?: (value: number | null) => void;
   currency?: string;
   locale?: string;
+  // a word in place of the currency sign, like a currency code, for quantities such as Kash
+  unit?: string;
   size?: "md" | "xl";
 };
 
@@ -106,6 +108,7 @@ function AmountInput({
   onValueChange,
   currency = "NGN",
   locale = "en-NG",
+  unit,
   size = "md",
   className,
   style,
@@ -115,7 +118,10 @@ function AmountInput({
   ref,
   ...props
 }: AmountInputProps) {
-  const format = React.useMemo(() => readFormat(locale, currency), [locale, currency]);
+  const format = React.useMemo(() => {
+    const base = readFormat(locale, currency);
+    return unit ? { ...base, symbol: unit, symbolAfter: false } : base;
+  }, [locale, currency, unit]);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const pendingCaret = React.useRef<number | null>(null);
 

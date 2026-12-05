@@ -60,7 +60,7 @@ export function AirtimeFlow({
     if (kobo < MIN_KOBO) return setError(`The smallest top-up is ${formatMoney("NGN", MIN_KOBO)}.`);
     if (kobo > MAX_KOBO) return setError(`The most at once is ${formatMoney("NGN", MAX_KOBO)}.`);
     if (availableKobo !== null && kobo > availableKobo) {
-      return setError(`That's more than your Spendable balance.`);
+      return setError(`That's more than your Spend balance.`);
     }
     onReview({ ...choice, kobo });
   };
@@ -107,7 +107,7 @@ export function AirtimeFlow({
         hint={
           availableKobo === null ? null : (
             <span className="text-fg-muted">
-              Spendable{" "}
+              Spend balance{" "}
               <span className="font-medium text-fg tabular-nums">
                 {formatMoney("NGN", availableKobo)}
               </span>

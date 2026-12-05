@@ -8,7 +8,9 @@ import { cn } from "@/lib/utils";
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 type AmountPadProps = {
-  symbol: string;
+  // a leading sign such as ₦, or a trailing unit such as Kash for amounts that are a quantity
+  symbol?: string;
+  unit?: string;
   // what has been typed: digits and at most one dot
   value: string;
   onChange: (value: string) => void;
@@ -26,7 +28,8 @@ function group(digits: string) {
 
 // the big amount and the keypad that fills it, as banking apps do; a hardware keyboard works too
 export function AmountPad({
-  symbol,
+  symbol = "",
+  unit,
   value,
   onChange,
   decimals = 2,
@@ -72,19 +75,22 @@ export function AmountPad({
           animate={error && !reduced ? { x: [0, -8, 7, -4, 2, 0] } : undefined}
           transition={{ duration: 0.35 }}
           aria-live="polite"
-          aria-label={`${symbol}${isEmpty ? "0" : value}`}
+          aria-label={`${symbol}${isEmpty ? "0" : value}${unit ? ` ${unit}` : ""}`}
           className={cn(
             "flex items-start font-sans leading-none tracking-tighter tabular-nums",
             error ? "text-error-text" : isEmpty ? "text-fg-muted" : "text-fg"
           )}
         >
-          <span className="mt-1.5 mr-1 text-24 font-normal text-fg-muted">{symbol}</span>
+          {symbol && (
+            <span className="mt-1.5 mr-1 text-24 font-normal text-fg-muted">{symbol}</span>
+          )}
           <span className={cn("font-light transition-[font-size] duration-fast", size)}>
             {isEmpty ? "0" : group(whole || "0")}
           </span>
           {fraction !== undefined && (
             <span className={cn("font-light text-fg-muted", size)}>.{fraction}</span>
           )}
+          {unit && <span className="mt-1.5 ml-2 text-24 font-normal text-fg-muted">{unit}</span>}
         </motion.p>
         <div className="min-h-6 text-center type-body-sm">
           {error ? <span className="text-error-text">{error}</span> : hint}

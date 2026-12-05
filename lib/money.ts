@@ -39,8 +39,8 @@ export function nairaParts(kobo: bigint): MoneyParts {
   return moneyParts("NGN", kobo);
 }
 
-// typed amounts are dollars with up to two decimals; Kash keeps six
-export function dollarsToKash(dollars: number): bigint {
+// a typed Kash amount has up to two decimals; Kash itself keeps six
+export function amountToKash(dollars: number): bigint {
   return BigInt(Math.round(dollars * 100)) * 10n ** BigInt(KASH_DECIMALS - 2);
 }
 
@@ -49,7 +49,14 @@ export function formatKash(kashBase: bigint): string {
   return `${group(cents / 100n)}.${String(cents % 100n).padStart(2, "0")} Kash`;
 }
 
-// Kash base units shown as dollars and cents
-export function formatKashDollars(kashBase: bigint): string {
-  return formatMoney("USD", kashBase / 10n ** BigInt(KASH_DECIMALS - 2));
+// Kash is a quantity, not a currency sign: the big balance shows "821.24", split for styling
+export function kashParts(kashBase: bigint): MoneyParts {
+  const negative = kashBase < 0n;
+  const cents = (negative ? -kashBase : kashBase) / 10n ** BigInt(KASH_DECIMALS - 2);
+  return {
+    symbol: "",
+    sign: negative ? "-" : "",
+    whole: group(cents / 100n),
+    fraction: `.${String(cents % 100n).padStart(2, "0")}`,
+  };
 }
