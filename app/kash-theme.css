@@ -1,0 +1,321 @@
+/* Kash colour layer over WorldStreet: only the 30% (surfaces, text, the hero) is charcoal. The canvas (60%) and gold (10%) are WorldStreet's own. The earlier green is saved in docs/themes/greenback.md. */
+
+:root,
+.light {
+  --ws-bg-canvas: #ffffff;
+  --ws-bg-subtle: #fafafc;
+  --ws-surface-default: #e4e7e9;
+  --ws-surface-hover: #d8dcdf;
+  --ws-surface-strong: #c9ced2;
+  --ws-surface-elevated: #ffffff;
+  --ws-text-primary: #111518;
+  --ws-text-secondary: #393e42;
+  --ws-text-muted: #5f6569;
+  --ws-focus-ring: #36454f;
+
+  --kash-hero: #36454f;
+  --kash-hero-deep: #263038;
+  --kash-hero-fg: #f6f7f8;
+  --kash-hero-muted: #adb6bd;
+  --kash-hero-tile: rgb(255 255 255 / 0.1);
+  --kash-hero-glow: rgb(234 179 8 / 0.2);
+  --kash-glass: rgb(255 255 255 / 0.92);
+  --kash-glass-edge: rgb(255 255 255 / 0.8);
+  --kash-glass-ring: rgb(17 21 24 / 0.08);
+}
+
+.dark {
+  --ws-bg-canvas: #0c0c0f;
+  --ws-bg-subtle: #19191d;
+  --ws-surface-default: #14191c;
+  --ws-surface-hover: #1c2227;
+  --ws-surface-strong: #252d32;
+  --ws-surface-elevated: #1c2227;
+  --ws-text-primary: #f3f4f5;
+  --ws-text-secondary: #d6dbde;
+  --ws-text-muted: #99a1a6;
+  --ws-focus-ring: #adb6bd;
+
+  --kash-hero: #36454f;
+  --kash-hero-deep: #263038;
+  --kash-hero-fg: #f6f7f8;
+  --kash-hero-muted: #adb6bd;
+  --kash-hero-tile: rgb(255 255 255 / 0.09);
+  --kash-hero-glow: rgb(234 179 8 / 0.18);
+  --kash-glass: rgb(20 25 28 / 0.92);
+  --kash-glass-edge: rgb(255 255 255 / 0.08);
+  --kash-glass-ring: rgb(255 255 255 / 0.12);
+
+  /* WorldStreet's dark amber and gold tints read brown next to charcoal; the text and ring keep the meaning */
+  --ws-warning-bg-subtle: #262e35;
+  --ws-warning-bg-hover: #2e373f;
+  --ws-brand-bg-subtle: #262e35;
+}
+
+@theme inline {
+  /* full-screen flows keep a phone-width column on tablets */
+  --container-phone: 30rem;
+  /* button and badge scale from the WorldStreet Figma branch, ahead of the published foundation */
+  --text-10: 0.625rem;
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+  --text-17: 1.0625rem;
+  --text-18: 1.125rem;
+  --size-glyph-md: 0.875rem;
+  --size-glyph-lg: 1.125rem;
+  --tracking-button: -0.005em;
+  --animate-live-dot: live-dot 1.6s ease-in-out infinite;
+  @keyframes live-dot {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+  --color-hero: var(--kash-hero);
+  --color-hero-fg: var(--kash-hero-fg);
+  --color-hero-muted: var(--kash-hero-muted);
+  --color-hero-tile: var(--kash-hero-tile);
+  --color-glass: var(--kash-glass);
+}
+
+/* the hero is a banknote: deep charcoal ink, faint guilloche engraving and one gold glow */
+@utility hero-surface {
+  background-color: var(--kash-hero);
+  background-image:
+    radial-gradient(70% 60% at 10% 0%, var(--kash-hero-glow), transparent 70%),
+    url("/textures/guilloche.svg"),
+    linear-gradient(160deg, var(--kash-hero) 0%, var(--kash-hero-deep) 100%);
+  background-size: auto, cover, auto;
+}
+
+@utility glass {
+  background-color: var(--kash-glass);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  box-shadow:
+    0 0 0 1px var(--kash-glass-ring),
+    inset 0 1px 0 var(--kash-glass-edge),
+    0 12px 32px -12px rgb(0 0 0 / 0.28);
+}
+
+/* the intro: the dark canvas, charcoal pooled into it and a faint dot grid above */
+@utility onboarding-surface {
+  background-color: #0c0c0f;
+  background-image:
+    radial-gradient(110% 60% at 90% -5%, rgb(54 69 79 / 0.95), transparent 60%),
+    radial-gradient(80% 50% at -10% 105%, rgb(54 69 79 / 0.9), transparent 65%),
+    radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.5px);
+  background-size:
+    auto,
+    auto,
+    22px 22px;
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+
+/* the swells under it (components/patterns/ocean-waves.tsx): charcoal inks, deepest at the front */
+.ocean {
+  height: 55dvh;
+  --kash-wave-1: rgb(22 28 33 / 0.55);
+  --kash-wave-2: rgb(54 69 79 / 0.6);
+  --kash-wave-3: rgb(54 69 79 / 0.7);
+  --kash-wave-4: rgb(38 48 56 / 0.9);
+}
+
+/* swell rolls one way at a steady pace, and lifts and settles like water, never in step */
+.ocean-drift {
+  /* two tiles wide; sliding by one tile brings it back to the start */
+  width: 200%;
+  animation: ocean-drift linear infinite;
+  will-change: transform;
+}
+
+.ocean-swell {
+  animation: ocean-swell ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes ocean-drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ocean-swell {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, var(--swell), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean-drift,
+  .ocean-swell {
+    animation: none;
+  }
+}
+
+/* a primary action that cannot run yet keeps its weight in charcoal ink, with quiet text */
+[data-slot="button"][data-variant="default"]:disabled {
+  background-color: var(--kash-hero);
+  color: var(--kash-hero-muted);
+  opacity: 1;
+}
+
+/* taps act at once and flash nothing; our press feedback is the scale on .press */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* full-screen moments (unlock, intro, PIN) tighten on phones with little height left under the browser bars */
+@custom-variant short (@media (max-height: 46rem));
+@custom-variant tiny (@media (max-height: 37.5rem));
+
+/* iOS before 15.4 has no dvh; vh is the closest it gets */
+@supports not (height: 1dvh) {
+  .min-h-dvh {
+    min-height: 100vh;
+  }
+  .h-dvh {
+    height: 100vh;
+  }
+  .ocean {
+    height: 55vh;
+  }
+}
+
+/* the app scrolls like a phone app: no visible scrollbars, scrolling still works */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* Button motion from the Figma spec: lift 1px on hover-capable pointers, press to 0.96 fast, spring back slow */
+.btn-motion {
+  transition:
+    scale 580ms linear(0, 0.42 9%, 0.84 19%, 1.05 29%, 1.09 36%, 1.06 45%, 1.01 58%, 0.995 72%, 1),
+    translate 200ms var(--ws-ease-standard),
+    background-color 150ms var(--ws-ease-standard),
+    color 150ms var(--ws-ease-standard),
+    box-shadow 150ms var(--ws-ease-standard),
+    width 300ms var(--ws-ease-standard);
+}
+.btn-motion:active:not(:disabled, [aria-busy="true"]) {
+  scale: 0.96;
+  transition-duration: 120ms;
+}
+@media (hover: hover) {
+  .btn-motion:hover:not(:disabled, [aria-busy="true"]) {
+    translate: 0 -1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-motion,
+  .btn-motion:active,
+  .btn-motion:hover {
+    transition:
+      background-color 150ms,
+      color 150ms;
+    scale: 1;
+    translate: none;
+  }
+}
+
+/* inner edges shared by buttons and badges; they compose with ring utilities instead of replacing them */
+@utility edge-solid {
+  --tw-inset-shadow: inset 0 1px 1px rgb(255 255 255 / 0.28), inset 0 -1px 1px rgb(0 0 0 / 0.08);
+  box-shadow:
+    var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+    var(--tw-ring-shadow), var(--tw-shadow);
+}
+@utility edge-surface {
+  --tw-inset-shadow: inset 0 1px 2px color-mix(in oklab, currentColor 8%, transparent);
+  box-shadow:
+    var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow),
+    var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+/* Glass Button: frosted body, soft white rim, used only over expressive surfaces such as the balance card */
+.glass-button {
+  position: relative;
+  isolation: isolate;
+  background-color: rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(5px) saturate(140%);
+  backdrop-filter: blur(5px) saturate(140%);
+  box-shadow:
+    inset 1px 3px 2px rgb(255 255 255 / 0.3),
+    inset -1px -3px 2px rgb(255 255 255 / 0.1),
+    inset 0 0 14px rgb(255 255 255 / 0.3);
+}
+.glass-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: url("/textures/noise.svg");
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+}
+.glass-button[data-tone="brand"] {
+  background-color: color-mix(in oklab, var(--ws-brand-solid) 92%, transparent);
+  color: var(--ws-brand-on-solid);
+}
+@media (hover: hover) {
+  .glass-button:hover:not(:disabled) {
+    box-shadow:
+      inset 1px 3px 2px rgb(255 255 255 / 0.3),
+      inset -1px -3px 2px rgb(255 255 255 / 0.1),
+      inset 0 0 14px rgb(255 255 255 / 0.4);
+  }
+}
+.glass-button:active:not(:disabled) {
+  scale: 0.97;
+  box-shadow:
+    inset 1px 3px 2px rgb(255 255 255 / 0.3),
+    inset -1px -3px 2px rgb(255 255 255 / 0.1),
+    inset 0 0 14px rgb(255 255 255 / 0.45);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-button {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--kash-hero-deep);
+  }
+}
+
+/* SearchInput draws its own clear button; hide the browser's so there is only one */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  appearance: none;
+}
+
+/* the four Figma button and badge sizes. Named fs-* rather than text-*, because cn() only knows the
+   foundation's text sizes and would read text-15 as a colour and drop the real text colour */
+@utility fs-10 {
+  font-size: var(--text-10);
+}
+@utility fs-13 {
+  font-size: var(--text-13);
+}
+@utility fs-15 {
+  font-size: var(--text-15);
+}
+@utility fs-17 {
+  font-size: var(--text-17);
+}
+@utility fs-18 {
+  font-size: var(--text-18);
+}

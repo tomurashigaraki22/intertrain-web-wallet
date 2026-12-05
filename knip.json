@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["scripts/*.mjs"],
+  "ignore": [
+    "contracts/**",
+    "lib/breakpoints.ts",
+    "lib/motion-tokens.ts",
+    "lib/utils.ts",
+    "out/**",
+    "vendor/**",
+    "worldstreet/**"
+  ],
+  "ignoreIssues": {
+    "components/ui/button.tsx": ["exports", "types", "duplicates"],
+    "components/ui/scroll-area.tsx": ["exports", "types", "duplicates"],
+    "components/ui/toast.tsx": ["exports", "types", "duplicates"],
+    "components/patterns/**": ["exports", "types", "duplicates"],
+    "components/ui/sheet.tsx": ["exports", "types", "duplicates"],
+    "components/ui/amount-input.tsx": ["exports", "types", "duplicates"],
+    "components/ui/input.tsx": ["exports", "types", "duplicates"],
+    "components/kokonutui/**": ["exports", "types", "duplicates"],
+    "components/ui/accordion.tsx": ["exports", "types", "duplicates"],
+    "components/ui/search-input.tsx": ["exports", "types", "duplicates"],
+    "components/ui/switch.tsx": ["exports", "types", "duplicates"]
+  }
+}

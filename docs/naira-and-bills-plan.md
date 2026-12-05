@@ -8,14 +8,14 @@ Goal: in the Kash wallet, a person sees **how much naira they hold** and **spend
 
 ## 1. Where we start from (what already exists)
 
-| Piece | What it does today | Where |
-|---|---|---|
-| Buy with naira | One-time Flutterwave virtual account → Flutterwave confirms → K-ESP minted through the node's **naira lane** (`naira_wsk_mint`) | `app/wallet/BuyNaira.jsx`, `lib/kesp.js`, backend `src/kesp/naira/*` |
-| Sell for naira | Wallet burns K-ESP (`WithdrawMna`) to a provider's Arbitrum address → Onswitch/Centiiv pays a Nigerian bank | `app/wallet/Sell.jsx`, backend `src/kesp/sell.ts` |
-| Flutterwave client | Rates, virtual accounts, payment verification. **No bills methods yet.** | backend `src/kesp/flutterwave/FlutterwaveClient.ts` |
-| Wallet-key sign-in | Challenge/signature sessions (no password) | `lib/p2p.js`, backend `src/p2p/auth.ts` |
-| Transfers with memo | `wallet.transfer(to, amount, { memo })` | `vendor/sdk/wallet.js:38` |
-| Activity log | On-device list of what the app did | `lib/activity.js` |
+| Piece               | What it does today                                                                                                              | Where                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Buy with naira      | One-time Flutterwave virtual account → Flutterwave confirms → K-ESP minted through the node's **naira lane** (`naira_wsk_mint`) | `app/wallet/BuyNaira.jsx`, `lib/kesp.js`, backend `src/kesp/naira/*` |
+| Sell for naira      | Wallet burns K-ESP (`WithdrawMna`) to a provider's Arbitrum address → Onswitch/Centiiv pays a Nigerian bank                     | `app/wallet/Sell.jsx`, backend `src/kesp/sell.ts`                    |
+| Flutterwave client  | Rates, virtual accounts, payment verification. **No bills methods yet.**                                                        | backend `src/kesp/flutterwave/FlutterwaveClient.ts`                  |
+| Wallet-key sign-in  | Challenge/signature sessions (no password)                                                                                      | `lib/p2p.js`, backend `src/p2p/auth.ts`                              |
+| Transfers with memo | `wallet.transfer(to, amount, { memo })`                                                                                         | `vendor/sdk/wallet.js:38`                                            |
+| Activity log        | On-device list of what the app did                                                                                              | `lib/activity.js`                                                    |
 
 Nothing for bills exists in any of the repos. The chain can **mint** on the naira lane but has **no naira-lane burn**.
 
@@ -87,29 +87,29 @@ Every transition is compare-and-set in Mongo (as in `NairaStore.transition`), so
 
 New module `src/bills/`, built like `src/kesp/naira/` (pure core + ports, tested in memory):
 
-| File | Purpose |
-|---|---|
-| `core.ts` | Quote, create, accept transfer, pay, refund, state machine. No I/O. |
-| `catalog.ts` | Curated list: airtime + data for MTN, Airtel, Glo, 9mobile; prepaid + postpaid for IKEDC, EKEDC, AEDC, IBEDC, PHED, KEDCO, EEDC, JED, KAEDCO, BEDC; DStv, GOtv, StarTimes. Everything else hidden. Cached 1h, with our own labels and min/max. |
-| `flutterwave/billRail.ts` | `BillRail` adapter: `billers()`, `items()`, `validate()`, `pay({ reference })`, `status(reference)`. Adds bills methods to `FlutterwaveClient`. |
-| `vtpass/billRail.ts` | Same port, second provider (phase 5). |
-| `chainPort.ts` | Read a transfer by hash, list incoming treasury transfers, send a refund from the treasury key. |
-| `mongoStore.ts`, `models/BillOrder.ts` | Orders; unique indexes on `orderId`, `txHash`, provider reference. Full phone/meter numbers stored (needed for support), never logged. |
-| `runtime.ts` | Wires env; returns `null` (bills off) unless every secret is set — same pattern as `getNairaRuntime()`. |
-| `workers/billsWorker.ts` | Every few seconds: pick up received transfers, pay, poll, refund, expire. Daily reconcile against Flutterwave bill history. |
-| `api/routes/bills.ts` | Routes below, rate-limited like `kesp.ts`. |
+| File                                   | Purpose                                                                                                                                                                                                                                        |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core.ts`                              | Quote, create, accept transfer, pay, refund, state machine. No I/O.                                                                                                                                                                            |
+| `catalog.ts`                           | Curated list: airtime + data for MTN, Airtel, Glo, 9mobile; prepaid + postpaid for IKEDC, EKEDC, AEDC, IBEDC, PHED, KEDCO, EEDC, JED, KAEDCO, BEDC; DStv, GOtv, StarTimes. Everything else hidden. Cached 1h, with our own labels and min/max. |
+| `flutterwave/billRail.ts`              | `BillRail` adapter: `billers()`, `items()`, `validate()`, `pay({ reference })`, `status(reference)`. Adds bills methods to `FlutterwaveClient`.                                                                                                |
+| `vtpass/billRail.ts`                   | Same port, second provider (phase 5).                                                                                                                                                                                                          |
+| `chainPort.ts`                         | Read a transfer by hash, list incoming treasury transfers, send a refund from the treasury key.                                                                                                                                                |
+| `mongoStore.ts`, `models/BillOrder.ts` | Orders; unique indexes on `orderId`, `txHash`, provider reference. Full phone/meter numbers stored (needed for support), never logged.                                                                                                         |
+| `runtime.ts`                           | Wires env; returns `null` (bills off) unless every secret is set — same pattern as `getNairaRuntime()`.                                                                                                                                        |
+| `workers/billsWorker.ts`               | Every few seconds: pick up received transfers, pay, poll, refund, expire. Daily reconcile against Flutterwave bill history.                                                                                                                    |
+| `api/routes/bills.ts`                  | Routes below, rate-limited like `kesp.ts`.                                                                                                                                                                                                     |
 
 ### Routes
 
-| Method | Path | Notes |
-|---|---|---|
-| GET | `/bills/config` | `enabled`, per-category on/off, `spendRateNgnPerKesp`, limits |
-| GET | `/bills/catalog` | categories → billers → items (plans with prices for data/cable) |
-| POST | `/bills/validate` | `{ billerCode, itemCode, customer }` → `{ name, address?, minAmount? }` |
-| POST | `/bills/orders` | `{ category, billerCode, itemCode, customer, amountNgn, wskAddress }` → `{ orderId, amountMicro, payTo, memo, expiresAt, rate }` |
-| POST | `/bills/orders/:id/paid` | `{ txHash }` — hint only |
-| GET | `/bills/orders/:id` | state, token, units, receipt fields |
-| GET | `/bills/me` | history for a signed-in wallet (reuses the P2P wallet-signature session) |
+| Method | Path                     | Notes                                                                                                                            |
+| ------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/bills/config`          | `enabled`, per-category on/off, `spendRateNgnPerKesp`, limits                                                                    |
+| GET    | `/bills/catalog`         | categories → billers → items (plans with prices for data/cable)                                                                  |
+| POST   | `/bills/validate`        | `{ billerCode, itemCode, customer }` → `{ name, address?, minAmount? }`                                                          |
+| POST   | `/bills/orders`          | `{ category, billerCode, itemCode, customer, amountNgn, wskAddress }` → `{ orderId, amountMicro, payTo, memo, expiresAt, rate }` |
+| POST   | `/bills/orders/:id/paid` | `{ txHash }` — hint only                                                                                                         |
+| GET    | `/bills/orders/:id`      | state, token, units, receipt fields                                                                                              |
+| GET    | `/bills/me`              | history for a signed-in wallet (reuses the P2P wallet-signature session)                                                         |
 
 ### Config / secrets
 
@@ -157,15 +157,15 @@ New module `src/bills/`, built like `src/kesp/naira/` (pure core + ports, tested
 
 ## 7. Phases
 
-| # | Phase | Contents | Ships when |
-|---|---|---|---|
-| 0 | Setup | Enable Flutterwave Bills (sandbox + live), confirm endpoints and commissions, fund NGN float, create treasury key, decide limits and markup | You've answered §10 |
-| 1 | Naira view | `/bills/config` with spend rate; ₦ / $ toggle on the balance card | Backend route + wallet change |
-| 2 | Bills core | `src/bills` core, store, Flutterwave rail, chain port, worker, routes; in-memory tests for every state and failure | Tests green, sandbox end to end |
-| 3 | Airtime + data | Wallet Bills screen for those two, saved recipients, activity, receipt | Real ₦100 MTN airtime + small data bundle on mainnet |
-| 4 | Electricity + cable | Validation step, tokens on receipt, postpaid, plan lists | Real ₦1,000 prepaid token + one GOtv renewal |
-| 5 | Hardening | Auto refunds, reconcile job, float alerts and auto-off, daily caps, VTpass fallback, admin view of `review` orders | One week live with low caps |
-| 6 | Clean-up | `naira_wsk_burn` on the node; mobile app parity; raise caps | Node upgrade approved |
+| #   | Phase               | Contents                                                                                                                                    | Ships when                                           |
+| --- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 0   | Setup               | Enable Flutterwave Bills (sandbox + live), confirm endpoints and commissions, fund NGN float, create treasury key, decide limits and markup | You've answered §10                                  |
+| 1   | Naira view          | `/bills/config` with spend rate; ₦ / $ toggle on the balance card                                                                           | Backend route + wallet change                        |
+| 2   | Bills core          | `src/bills` core, store, Flutterwave rail, chain port, worker, routes; in-memory tests for every state and failure                          | Tests green, sandbox end to end                      |
+| 3   | Airtime + data      | Wallet Bills screen for those two, saved recipients, activity, receipt                                                                      | Real ₦100 MTN airtime + small data bundle on mainnet |
+| 4   | Electricity + cable | Validation step, tokens on receipt, postpaid, plan lists                                                                                    | Real ₦1,000 prepaid token + one GOtv renewal         |
+| 5   | Hardening           | Auto refunds, reconcile job, float alerts and auto-off, daily caps, VTpass fallback, admin view of `review` orders                          | One week live with low caps                          |
+| 6   | Clean-up            | `naira_wsk_burn` on the node; mobile app parity; raise caps                                                                                 | Node upgrade approved                                |
 
 ---
 
@@ -180,15 +180,15 @@ New module `src/bills/`, built like `src/kesp/naira/` (pure core + ports, tested
 
 ## 9. Risks
 
-| Risk | Mitigation |
-|---|---|
-| Float runs out | Balance check before paying; alert; auto-off below floor |
+| Risk                                    | Mitigation                                                                        |
+| --------------------------------------- | --------------------------------------------------------------------------------- |
+| Float runs out                          | Balance check before paying; alert; auto-off below floor                          |
 | Biller delays (esp. electricity tokens) | Long poll window, "token on its way" state, token retrievable later from Activity |
-| Paid on chain, biller fails | Certain failures refunded automatically; ambiguous go to review with alert |
-| Wrong meter/phone | Validation shows the name before paying; airtime networks confirmed by the user |
-| Treasury hot key | Small float only, refunds only; separate from mint operator token |
-| Rate moves | 10-minute lock, markup covers drift |
-| Abuse/fraud | Per-address daily cap, rate limits, per-order max |
+| Paid on chain, biller fails             | Certain failures refunded automatically; ambiguous go to review with alert        |
+| Wrong meter/phone                       | Validation shows the name before paying; airtime networks confirmed by the user   |
+| Treasury hot key                        | Small float only, refunds only; separate from mint operator token                 |
+| Rate moves                              | 10-minute lock, markup covers drift                                               |
+| Abuse/fraud                             | Per-address daily cap, rate limits, per-order max                                 |
 
 ---
 

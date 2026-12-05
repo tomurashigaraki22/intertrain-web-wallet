@@ -3,5 +3,9 @@
 export const WSK_TEXT = "Kᴱˢᴾ"; // for places that only take a string (titles, alerts, <option>)
 
 export function Wsk() {
-  return <span className="wsk" aria-label="WSK">K<sup>ESP</sup></span>;
+  return (
+    <span className="wsk" aria-label="WSK">
+      K<sup>ESP</sup>
+    </span>
+  );
 }
