@@ -1,4 +1,4 @@
-/* Intertrain Wallet — mobile-first. One dark warm surface, gold as the only accent. */
+/* Intertrain Wallet, mobile first. One dark warm surface, gold as the only accent. */
 body{background:var(--bg)}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 38% at 50% -8%,#2b210a 0%,transparent 72%),radial-gradient(50% 30% at 100% 100%,#1a1407 0%,transparent 70%);z-index:0}
 .wsk sup{font-size:.52em;font-weight:600;letter-spacing:.05em;vertical-align:super;margin-left:.08em;line-height:0}

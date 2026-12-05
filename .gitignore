@@ -3,3 +3,4 @@ node_modules
 .env*
 .DS_Store
 contracts/build
+.claude/settings.local.json

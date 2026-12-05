@@ -1,0 +1,10 @@
+pre-commit:
+  jobs:
+    - name: comments
+      glob: "*.{js,jsx,mjs,cjs,ts,tsx,css}"
+      run: node scripts/check-comments.mjs {staged_files}
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: npx --no-install commitlint --edit {1}
