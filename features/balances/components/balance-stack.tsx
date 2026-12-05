@@ -130,12 +130,12 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
               aria-label={isHidden ? "Show balances" : "Hide balances"}
               aria-pressed={isHidden}
               onClick={toggle}
-              className="press grid size-8 cursor-pointer place-items-center rounded-pill text-hero-muted transition-[color,scale] hover:text-hero-fg"
+              className="press grid size-9 cursor-pointer place-items-center rounded-pill bg-hero-tile text-hero-fg transition-[scale,background-color] hover:bg-hero-fg/20"
             >
               {isHidden ? (
-                <EyeOffIcon className="size-glyph-sm" />
+                <EyeOffIcon aria-hidden className="size-icon-sm" />
               ) : (
-                <EyeIcon className="size-glyph-sm" />
+                <EyeIcon aria-hidden className="size-icon-sm" />
               )}
             </button>
           </div>
