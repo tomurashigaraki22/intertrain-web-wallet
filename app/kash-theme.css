@@ -19,6 +19,7 @@
   --kash-hero-muted: #adb6bd;
   --kash-hero-tile: rgb(255 255 255 / 0.1);
   --kash-hero-glow: rgb(255 238 140 / 0.16);
+  --kash-ripple: rgb(34 160 90 / 0.32);
   --kash-glass: rgb(255 255 255 / 0.92);
   --kash-glass-edge: rgb(255 255 255 / 0.8);
   --kash-glass-ring: rgb(17 21 24 / 0.08);
@@ -50,6 +51,7 @@
   --kash-hero-muted: #adb6bd;
   --kash-hero-tile: rgb(255 255 255 / 0.09);
   --kash-hero-glow: rgb(255 238 140 / 0.14);
+  --kash-ripple: rgb(64 200 120 / 0.34);
   --kash-glass: rgb(20 25 28 / 0.92);
   --kash-glass-edge: rgb(255 255 255 / 0.08);
   --kash-glass-ring: rgb(255 255 255 / 0.12);
@@ -179,6 +181,21 @@
   background-color: var(--kash-hero);
   color: var(--kash-hero-muted);
   opacity: 1;
+}
+
+/* the green tap ripple (owner's pick) is drawn on a layer over the tapped control, so no control changes shape */
+.tap-ripple {
+  position: fixed;
+  z-index: 2147483647;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.tap-ripple-wave {
+  position: absolute;
+  border-radius: 9999px;
+  background-color: var(--kash-ripple);
+  transform: scale(0);
 }
 
 /* taps act at once and flash nothing; our press feedback is the scale on .press */
