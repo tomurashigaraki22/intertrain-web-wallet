@@ -1,20 +1,56 @@
 1:"$Sreact.fragment"
-2:I[9766,[],""]
-3:I[8924,[],""]
-4:I[1959,[],"ClientPageRoot"]
-5:I[3264,["974","static/chunks/app/page-d1d9b81d69ddfcce.js"],"default"]
-8:I[4431,[],"OutletBoundary"]
-a:I[5278,[],"AsyncMetadataOutlet"]
-c:I[4431,[],"ViewportBoundary"]
-e:I[4431,[],"MetadataBoundary"]
-f:"$Sreact.suspense"
-11:I[7150,[],""]
-:HL["/_next/static/css/fb2c7ff4ed680f01.css","style"]
-0:{"P":null,"b":"ikjGiDNzAHid3pFR4pnMw","p":"","c":["",""],"i":false,"f":[[["",{"children":["__PAGE__",{}]},"$undefined","$undefined",true],["",["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/fb2c7ff4ed680f01.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":[["$","head",null,{"children":[["$","link",null,{"rel":"preconnect","href":"https://fonts.googleapis.com"}],["$","link",null,{"rel":"preconnect","href":"https://fonts.gstatic.com","crossOrigin":""}],["$","link",null,{"href":"https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap","rel":"stylesheet"}]]}],["$","body",null,{"children":["$","$L2",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L3",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]]}],{"children":["__PAGE__",["$","$1","c",{"children":[["$","$L4",null,{"Component":"$5","searchParams":{},"params":{},"promises":["$@6","$@7"]}],null,["$","$L8",null,{"children":["$L9",["$","$La",null,{"promise":"$@b"}]]}]]}],{},null,false]},null,false],["$","$1","h",{"children":[null,[["$","$Lc",null,{"children":"$Ld"}],null],["$","$Le",null,{"children":["$","div",null,{"hidden":true,"children":["$","$f",null,{"fallback":null,"children":"$L10"}]}]}]]}],false]],"m":"$undefined","G":["$11",[]],"s":false,"S":true}
-6:{}
-7:"$0:f:0:1:2:children:1:props:children:0:props:params"
-d:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#090806"}]]
-9:null
-12:I[622,[],"IconMark"]
-b:{"metadata":[["$","title","0",{"children":"Intertrain Wallet"}],["$","meta","1",{"name":"description","content":"Get and hold Kᴱˢᴾ on Intertrain. A self-custody wallet: your keys never leave your device."}],["$","link","2",{"rel":"icon","href":"/favicon.png"}],["$","$L12","3",{}]],"error":null,"digest":"$undefined"}
-10:"$b:metadata"
+2:"/_next/static/chunks/1ms9-ikl2st-x.js"
+3:"/_next/static/chunks/3sgk6gvg828od.js"
+4:"/_next/static/chunks/2_1fcrgv_crlz.js"
+5:"/_next/static/chunks/1feeayidt883w.js"
+6:"/_next/static/chunks/3z6eiy1f8426_.js"
+7:"/_next/static/chunks/3wl3a108zso90.js"
+8:"/_next/static/chunks/1lnjicxy9868e.js"
+9:I[81064,["$2","$3","$4","$5","$6","$7","$8"],"ThemeProvider"]
+a:I[70591,["$2","$3","$4","$5","$6","$7","$8"],"Providers"]
+b:I[39756,["$2","$3","$4","$5","$6","$7","$8"],"default"]
+c:I[37457,["$2","$3","$4","$5","$6","$7","$8"],"default"]
+d:I[51533,["$2","$3","$4","$5","$6","$7","$8"],"Splash"]
+f:"/_next/static/chunks/3sfujugzsutr9.js"
+10:"/_next/static/chunks/366n_gccuwvg_.js"
+11:"/_next/static/chunks/0yay-ysjvenzk.js"
+12:"/_next/static/chunks/1_ossumqp79bv.js"
+13:"/_next/static/chunks/00w7m7msg8uaw.js"
+14:"/_next/static/chunks/0o-zm07ocn6du.js"
+15:"/_next/static/chunks/2xe8-_fyaly_v.js"
+16:"/_next/static/chunks/1wpl4kzl0gsle.js"
+17:"/_next/static/chunks/1-69yc_b05oo0.js"
+18:"/_next/static/chunks/0-mamccqdjrtw.js"
+19:"/_next/static/chunks/2pqkuymascmfs.js"
+1a:"/_next/static/chunks/0-18w1khe9omc.js"
+1b:"/_next/static/chunks/01t64tolkcyin.js"
+1c:"/_next/static/chunks/2jdixl0jjey8x.js"
+1d:I[69895,["$2","$3","$4","$5","$6","$7","$8","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18","$19","$1a","$1b","$1c"],"VaultGate"]
+1e:I[43353,["$2","$3","$4","$5","$6","$7","$8","$f","$10","$11","$12","$13","$14","$15","$16","$17"],"AppFrame"]
+20:I[32567,["$2","$3","$4","$5","$6","$7","$8","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18","$19","$1a","$1b","$1c"],"Stagger"]
+21:I[32567,["$2","$3","$4","$5","$6","$7","$8","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18","$19","$1a","$1b","$1c"],"StaggerItem"]
+22:I[34748,["$2","$3","$4","$5","$6","$7","$8","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18","$19","$1a","$1b","$1c"],"BalanceStack"]
+23:I[8900,["$2","$3","$4","$5","$6","$7","$8","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18","$19","$1a","$1b","$1c"],"BackupReminder"]
+24:I[7099,["$2","$3","$4","$5","$6","$7","$8","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18","$19","$1a","$1b","$1c"],"BillsGrid"]
+25:I[72289,["$2","$3","$4","$5","$6","$7","$8","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18","$19","$1a","$1b","$1c"],"CardPromo"]
+26:I[42636,["$2","$3","$4","$5","$6","$7","$8","$f","$10","$11","$12","$13","$14","$15","$16","$17","$18","$19","$1a","$1b","$1c"],"ActivitySection"]
+2b:"ViewportBoundary"
+2c:I[97367,["$2","$3","$4","$5","$6","$7","$8"],"$2b"]
+2e:"MetadataBoundary"
+2f:I[97367,["$2","$3","$4","$5","$6","$7","$8"],"$2e"]
+30:"$Sreact.suspense"
+32:I[68027,["$2","$3","$4","$5","$6","$7","$8"],"default",1]
+:HL["/_next/static/chunks/22ynpuvyivtry.css","style"]
+:HC["/",""]
+1f:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$L20",null,{"className":"flex flex-col gap-8 pt-2 pb-stack-lg","children":[["$","$L21",null,{"children":["$","$L22",null,{}]}],["$","$L23",null,{}],["$","$L21",null,{"children":["$","$L24",null,{}]}],["$","$L21",null,{"children":["$","$L25",null,{}]}],["$","$L21",null,{"children":["$","$L26",null,{"isPreview":true}]}]]}],[["$","script","script-0",{"src":"/_next/static/chunks/0-mamccqdjrtw.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/2pqkuymascmfs.js","async":true,"nonce":"$undefined"}],"$L27","$L28","$L29"],"$L2a"]}],"p":false,"v":null}}]]
+e:[["children",{"s":"(app)","h":512,"d":{"r":["$","$1","c",{"children":[[["$","script","script-0",{"src":"/_next/static/chunks/3sfujugzsutr9.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/366n_gccuwvg_.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/0yay-ysjvenzk.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/1_ossumqp79bv.js","async":true,"nonce":"$undefined"}],["$","script","script-4",{"src":"/_next/static/chunks/00w7m7msg8uaw.js","async":true,"nonce":"$undefined"}],["$","script","script-5",{"src":"/_next/static/chunks/0o-zm07ocn6du.js","async":true,"nonce":"$undefined"}],["$","script","script-6",{"src":"/_next/static/chunks/2xe8-_fyaly_v.js","async":true,"nonce":"$undefined"}],["$","script","script-7",{"src":"/_next/static/chunks/1wpl4kzl0gsle.js","async":true,"nonce":"$undefined"}],["$","script","script-8",{"src":"/_next/static/chunks/1-69yc_b05oo0.js","async":true,"nonce":"$undefined"}]],["$","$L1d",null,{"children":["$","$L1e",null,{"children":["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:children:props:children:props:children:props:children:0:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:children:props:children:props:children:props:children:0:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:children:props:children:props:children:props:children:0:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:children:props:children:props:children:props:children:0:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}],"p":false,"v":null},"c":"$Q1f"}]]
+0:{"P":null,"c":["",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/22ynpuvyivtry.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/1ms9-ikl2st-x.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/3sgk6gvg828od.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/2_1fcrgv_crlz.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/1feeayidt883w.js","async":true,"nonce":"$undefined"}],["$","script","script-4",{"src":"/_next/static/chunks/3z6eiy1f8426_.js","async":true,"nonce":"$undefined"}],["$","script","script-5",{"src":"/_next/static/chunks/3wl3a108zso90.js","async":true,"nonce":"$undefined"}],["$","script","script-6",{"src":"/_next/static/chunks/1lnjicxy9868e.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","suppressHydrationWarning":true,"children":["$","body",null,{"children":["$","$L9",null,{"children":["$","$La",null,{"children":[["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","$Ld",null,{}]]}]}]}]}]]}],"p":false,"v":null},"c":"$Qe"},"h":{"r":["$","$1","h",{"children":[null,["$","$L2c",null,{"children":"$L2d"}],["$","$L2f",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$30",null,{"name":"Next.Metadata","children":"$L31"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$32",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/22ynpuvyivtry.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"DcwfRy7JjHZzZ9opjMHEy"}
+33:I[97367,["$2","$3","$4","$5","$6","$7","$8"],"OutletBoundary"]
+27:["$","script","script-2",{"src":"/_next/static/chunks/0-18w1khe9omc.js","async":true,"nonce":"$undefined"}]
+28:["$","script","script-3",{"src":"/_next/static/chunks/01t64tolkcyin.js","async":true,"nonce":"$undefined"}]
+29:["$","script","script-4",{"src":"/_next/static/chunks/2jdixl0jjey8x.js","async":true,"nonce":"$undefined"}]
+2a:["$","$L33",null,{"children":["$","$30",null,{"name":"Next.MetadataOutlet","children":"$@34"}]}]
+2d:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"}],["$","meta","2",{"name":"theme-color","content":"#ffffff","media":"(prefers-color-scheme: light)"}],["$","meta","3",{"name":"theme-color","content":"#0c0c0f","media":"(prefers-color-scheme: dark)"}]]
+35:I[27201,["$2","$3","$4","$5","$6","$7","$8"],"IconMark"]
+31:[["$","title","0",{"children":"Kash Wallet"}],["$","meta","1",{"name":"description","content":"Dollars you can spend. Hold Kash, pay bills, send money and use the Kash Card. Your keys never leave your phone."}],["$","meta","2",{"name":"application-name","content":"Kash Wallet"}],["$","link","3",{"rel":"manifest","href":"/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","4",{"name":"format-detection","content":"telephone=no, address=no, email=no"}],["$","meta","5",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","6",{"name":"apple-mobile-web-app-title","content":"Kash"}],["$","meta","7",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","8",{"rel":"icon","href":"/icon.svg?icon.3mjeu0ipknk7k.svg","sizes":"any","type":"image/svg+xml"}],["$","link","9",{"rel":"apple-touch-icon","href":"/apple-icon.png?apple-icon.0wa8gn-aalrnj.png","sizes":"180x180","type":"image/png"}],["$","$L35","10",{}]]
+34:null

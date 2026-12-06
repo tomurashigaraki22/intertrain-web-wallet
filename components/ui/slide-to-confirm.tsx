@@ -13,11 +13,13 @@ const PAD = 4;
 // After Kokonut UI's slide-to-confirm, rebuilt with our tokens, icons and motion.
 export function SlideToConfirm({
   label,
+  doneLabel = "Confirmed",
   onConfirm,
   disabled,
   className,
 }: {
   label: string;
+  doneLabel?: string;
   onConfirm: () => void;
   disabled?: boolean;
   className?: string;
@@ -27,8 +29,10 @@ export function SlideToConfirm({
   const [max, setMax] = useState(0);
   const [isDone, setIsDone] = useState(false);
   const x = useMotionValue(0);
-  const fill = useTransform(x, (value) => value + THUMB + PAD);
-  const hint = useTransform(x, [0, Math.max(max * 0.6, 1)], [1, 0]);
+  const fill = useTransform(x, (value) => value + THUMB);
+  // the dark-on-fill copy of the label shows only where the fill has reached, so each letter turns as it passes
+  const reveal = useTransform(x, (value) => `inset(0 ${Math.max(max - value + PAD, 0)}px 0 0)`);
+  const text = isDone ? doneLabel : label;
 
   useEffect(() => {
     const measure = () => setMax((track.current?.clientWidth ?? 0) - THUMB - PAD * 2);
@@ -48,26 +52,36 @@ export function SlideToConfirm({
     <div
       ref={track}
       className={cn(
-        "relative flex h-control-xl w-full items-center overflow-hidden rounded-pill bg-brand-bg-subtle p-1 ring-1 ring-brand-border ring-inset select-none",
+        "relative flex h-control-xl w-full items-center overflow-hidden rounded-pill bg-surface-default p-1 ring-1 ring-line-subtle ring-inset select-none",
         disabled && "opacity-disabled",
         className
       )}
     >
       <motion.span
         aria-hidden
-        className="absolute inset-y-1 left-1 rounded-pill bg-brand-solid/25"
+        className="absolute inset-y-1 left-1 rounded-pill bg-brand-solid"
         style={{ width: fill }}
       />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 grid place-items-center pl-12 type-label text-fg-secondary"
+      >
+        {text}
+      </span>
       <motion.span
         aria-hidden
-        style={{ opacity: hint }}
-        className="pointer-events-none absolute inset-0 grid place-items-center pl-12 type-label text-brand-text"
+        style={{ clipPath: reveal }}
+        className="pointer-events-none absolute inset-0 grid place-items-center pl-12 type-label text-brand-on-solid"
       >
-        {isDone ? "" : label}
+        {text}
       </motion.span>
+      <span aria-live="polite" className="sr-only">
+        {isDone ? doneLabel : ""}
+      </span>
       <motion.button
         type="button"
         aria-label={label}
+        data-ripple="off"
         disabled={disabled}
         drag={disabled || isDone ? false : "x"}
         dragConstraints={{ left: 0, right: max }}
@@ -84,7 +98,7 @@ export function SlideToConfirm({
             confirm();
           }
         }}
-        className="relative z-1 grid size-12 shrink-0 cursor-grab place-items-center rounded-pill bg-brand-solid text-brand-on-solid shadow-raised edge-solid active:cursor-grabbing disabled:cursor-default"
+        className="relative z-1 grid size-12 shrink-0 cursor-grab place-items-center rounded-pill bg-hero text-hero-fg shadow-raised active:cursor-grabbing disabled:cursor-default"
       >
         {isDone ? (
           <CheckIcon aria-hidden className="size-icon-sm" />

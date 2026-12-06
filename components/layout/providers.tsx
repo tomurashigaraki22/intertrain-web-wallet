@@ -4,12 +4,14 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { makeQueryClient } from "@/api/query-client";
 import { Toaster } from "@/components/ui/toast";
+import { TapRipple } from "./tap-ripple";
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(makeQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
       {children}
+      <TapRipple />
       {/* below the status bar and notch on phones, so a toast never sits under the clock */}
       <Toaster
         position="top-center"
