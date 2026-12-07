@@ -21,7 +21,7 @@ export function OfferCard({ offer, isBest }: { offer: Offer; isBest: boolean }) 
   const isBuy = offer.side === "buy";
   return (
     <article
-      aria-label={`${merchant.name}, ${formatMoney("NGN", offer.rate)} per dollar`}
+      aria-label={`${merchant.name}, ${formatMoney("NGN", offer.rate)} per Kash`}
       className={cn(
         "flex flex-col gap-4 rounded-dialog bg-surface-default p-4",
         isBest && "ring-1 ring-brand-border ring-inset"

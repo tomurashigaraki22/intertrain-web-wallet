@@ -8,7 +8,7 @@ import { ThemeProvider } from "@/components/layout/theme-provider";
 export const metadata: Metadata = {
   title: "Kash Wallet",
   description:
-    "Dollars you can spend. Hold Kash, pay bills, send money and use the Kash Card. Your keys never leave your phone.",
+    "Kash, the currency of the new economy. Top up with naira or Espees, pay bills, send money at home or abroad, and spend anywhere with the Kash Card.",
   applicationName: "Kash Wallet",
   // opened from the home screen it runs full screen; the layout already pads for the notch
   appleWebApp: { capable: true, title: "Kash", statusBarStyle: "black-translucent" },

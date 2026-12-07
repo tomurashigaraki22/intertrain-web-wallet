@@ -28,7 +28,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Kash Wallet",
     short_name: "Kash",
     description:
-      "Dollars you can spend. Hold Kash, pay bills, send money and use the Kash Card. Your keys never leave your phone.",
+      "Kash, the currency of the new economy. Top up with naira or Espees, pay bills, send money at home or abroad, and spend anywhere with the Kash Card.",
     lang: "en-NG",
     dir: "ltr",
     start_url: "/",
