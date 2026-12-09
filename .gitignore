@@ -6,3 +6,6 @@ contracts/build
 .claude/settings.local.json
 *.tsbuildinfo
 next-env.d.ts
+
+# local copy of a server build, not part of the app
+/dashboard-server/

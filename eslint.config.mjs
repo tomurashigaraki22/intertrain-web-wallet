@@ -31,6 +31,7 @@ export default defineConfig([
   globalIgnores([
     ".next/**",
     "out/**",
+    "dashboard-server/**",
     "android/**",
     "coverage/**",
     "node_modules/**",
