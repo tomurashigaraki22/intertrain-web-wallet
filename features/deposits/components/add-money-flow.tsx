@@ -1,82 +1,172 @@
 "use client";
 
-import {
-  ArrowRightIcon,
-  BankIcon,
-  CheckIcon,
-  ClockIcon,
-  ConnectWalletIcon,
-  CopyIcon,
-  InfoIcon,
-  ShareIcon,
-  WalletIcon,
-} from "@worldstreet/icons";
-import { motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { ArrowRightIcon, BankIcon, CardIcon, ConnectWalletIcon } from "@worldstreet/icons";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FlowScreen } from "@/components/patterns/flow-screen";
 import { AmountPad } from "@/components/ui/amount-pad";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatKash, formatMoney } from "@/lib/money";
+import { formatKash, formatMoney, nairaForDollars } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import type {
-  DepositAccount,
-  DepositNetwork,
-  DepositToken,
-  OnrampQuote,
-  PendingDeposit,
+import {
+  type CardDeposit,
+  type CardDetails,
+  type CardStep,
+  type DepositPocket,
 } from "../api/schema";
-import { useDepositAccount, useOnrampQuote, useReportBankTransfer } from "../hooks/use-deposits";
-import { AddressCard } from "./address-card";
-import { copyText, shareText } from "./copy";
-import { NetworkList, TokenTabs } from "./network-picker";
+import {
+  useCardCharge,
+  useCardDeposit,
+  useCardQuote,
+  useDollarRate,
+  useOnrampQuote,
+} from "../hooks/use-deposits";
+import { useSavedCards } from "../hooks/use-saved-cards";
+import { openSavedCard, type CardOnFile } from "../lib/saved-cards";
+import { CardOtpStep, CardPinStep } from "./card-auth";
+import { CardForm, type CardChoice } from "./card-form";
+import { CardStatus } from "./card-status";
+import { KashAddressCard } from "./kash-address-card";
 
-type Step = "method" | "amount" | "account" | "pending" | "network" | "address";
+type Step = "method" | "amount" | "card" | "pin" | "otp" | "status" | "network";
 
-const MIN_KOBO = 100_000n;
-const MAX_KOBO = 500_000_000n;
-const PRESETS = [5_000, 10_000, 20_000, 50_000, 100_000, 200_000].map((naira) => ({
-  label: `₦${naira.toLocaleString("en-NG")}`,
-  value: String(naira),
+// people pick dollars; the card is charged the naira at the Kash price plus the card fee
+const PRESETS = [5, 10, 100, 500, 1_000, 5_000].map((dollars) => ({
+  label: dollars >= 1_000 ? `$${dollars / 1_000}k` : `$${dollars}`,
+  value: String(dollars),
 }));
+const MIN_DOLLARS = 5n;
+// 1 Kash is 1 US dollar, in its 6 decimal base units
+const KASH_PER_DOLLAR = 1_000_000n;
 
-// naira by bank transfer (Onswitch) or stablecoins from another wallet; nothing here asks for approval
-export function AddMoneyFlow({ onExit, onDone }: { onExit: () => void; onDone: () => void }) {
-  const [step, setStep] = useState<Step>("method");
+// a debit card into Spend or Kash, or Kash from another wallet; bank transfer waits for Phoenix
+export function AddMoneyFlow({
+  returnedDepositId,
+  onExit,
+  onDone,
+}: {
+  returnedDepositId?: string;
+  onExit: () => void;
+  onDone: () => void;
+}) {
+  const [step, setStep] = useState<Step>(returnedDepositId ? "status" : "method");
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [locked, setLocked] = useState<OnrampQuote | null>(null);
-  const [pending, setPending] = useState<PendingDeposit | null>(null);
-  const [token, setToken] = useState<DepositToken>("USDT");
-  const [network, setNetwork] = useState<DepositNetwork | null>(null);
-  const kobo = value ? BigInt(value) * 100n : 0n;
-  const quote = useOnrampQuote(step === "amount" ? kobo : 0n);
-  const account = useDepositAccount(step === "account");
-  const report = useReportBankTransfer();
+  const [pocket, setPocket] = useState<DepositPocket>("kash");
+  const [depositId, setDepositId] = useState<string | null>(returnedDepositId ?? null);
+  const [deposit, setDeposit] = useState<CardDeposit | undefined>();
+  const [otpMessage, setOtpMessage] = useState("");
+  const [failure, setFailure] = useState<string | null>(null);
+  const dollars = value ? BigInt(value) : 0n;
+  const onAmount = step === "amount" || step === "card";
+  const rate = useDollarRate(onAmount);
+  // Kash gets a 1% cushion on the price so the exact Kash chosen still lands if the rate moves before the buy
+  const price = rate.data && pocket === "kash" ? (rate.data * 101n + 99n) / 100n : rate.data;
+  const kobo = price && dollars >= MIN_DOLLARS ? nairaForDollars(dollars, price) : 0n;
+  const kashQuote = useOnrampQuote(onAmount && pocket === "kash" ? kobo : 0n);
+  const cardQuote = useCardQuote(onAmount ? kobo : 0n);
+  const isQuoteReady =
+    cardQuote.data?.kobo === kobo && (pocket === "spend" || kashQuote.data?.kobo === kobo);
+  const isQuoteFetching =
+    rate.isFetching || cardQuote.isFetching || (pocket === "kash" && kashQuote.isFetching);
+  const quoteError = rate.error ?? cardQuote.error ?? (pocket === "kash" ? kashQuote.error : null);
+  const charge = useCardCharge();
+  const amount = formatMoney("NGN", kobo);
+  const savedCards = useSavedCards();
+  // a new card to keep once the payment shows it was charged; never the CVV
+  const toSave = useRef<CardOnFile | null>(null);
+  const tracked = useCardDeposit(step === "status" ? depositId : null, deposit);
+  const charged = tracked.data;
+  const { save: saveCard } = savedCards;
+  useEffect(() => {
+    const card = toSave.current;
+    if (!card || !charged) return;
+    if (charged.state === "failed") toSave.current = null;
+    if (!charged.isCharged && charged.state !== "delivered" && charged.state !== "review") return;
+    toSave.current = null;
+    void saveCard(card).catch(() =>
+      setFailure("The payment went through, but this phone couldn't save the card.")
+    );
+  }, [charged, saveCard]);
+
+  const follow = (next: CardStep) => {
+    setFailure(null);
+    if (next.next === "done") {
+      setDepositId(next.deposit.depositId);
+      setDeposit(next.deposit);
+      setStep("status");
+    } else if (next.next === "pin") {
+      setDepositId(next.depositId);
+      setStep("pin");
+    } else if (next.next === "otp") {
+      setDepositId(next.depositId);
+      setOtpMessage(next.message);
+      setStep("otp");
+    } else {
+      // the bank's 3D Secure page sends the person back to /add-money/?deposit=
+      window.location.assign(next.url);
+    }
+  };
+  const fail = (reason: unknown) =>
+    setFailure(reason instanceof Error ? reason.message : "That didn't go through. Try again.");
+
+  const payWith = async (choice: CardChoice) => {
+    if (!cardQuote.data || !isQuoteReady) return;
+    const quote = cardQuote.data;
+    const kash = pocket === "kash" ? dollars * KASH_PER_DOLLAR : undefined;
+    let card: CardDetails;
+    if (choice.kind === "saved") {
+      card = { ...(await openSavedCard(choice.id)), cvv: choice.cvv };
+      toSave.current = null;
+    } else {
+      card = choice.card;
+      toSave.current = choice.save
+        ? { number: card.number, expiryMonth: card.expiryMonth, expiryYear: card.expiryYear }
+        : null;
+    }
+    await charge.start({ pocket, quote, card, kash }).then(follow, fail);
+  };
+
+  // a card the bank stopped goes straight back to card details, keeping the amount
+  const restart = (stopped?: CardDeposit) => {
+    setDeposit(undefined);
+    setDepositId(null);
+    setFailure(
+      stopped
+        ? `${stopped.brand} •••• ${stopped.last4} is paused for today. Use a different card.`
+        : null
+    );
+    setStep(stopped && kobo > 0n ? "card" : "amount");
+  };
 
   if (step === "method") {
     return (
       <FlowScreen
         onBack={onExit}
         title="Add money"
-        description="It arrives as Kash, ready to send, spend or cash out."
+        description="Into Spend, ready to pay bills and send, or into Kash."
       >
         <div className="flex flex-col gap-3">
           <MethodCard
-            icon={<BankIcon aria-hidden className="size-icon-sm" />}
-            title="Bank transfer"
-            detail="Send naira from any Nigerian bank or app. Lands as Kash in minutes."
+            icon={<CardIcon aria-hidden className="size-icon-sm" />}
+            title="Debit card"
+            detail="Pay with any Nigerian Visa, Mastercard or Verve debit card."
             badge="Recommended"
-            facts={["1 Kash ≈ ₦1,553", "1% fee", "Any amount"]}
+            facts={["Lands in seconds", "Fee shown first"]}
             onPick={() => setStep("amount")}
           />
           <MethodCard
+            icon={<BankIcon aria-hidden className="size-icon-sm" />}
+            title="Bank transfer"
+            detail="Phoenix Bank"
+            facts={["Coming soon"]}
+          />
+          <MethodCard
             icon={<ConnectWalletIcon aria-hidden className="size-icon-sm" />}
-            title="From a crypto wallet"
-            detail="Send USDT or USDC from an exchange or another wallet."
-            facts={["1 USDT = 1 Kash", "No Kash fee"]}
+            title="Kash from another wallet"
+            detail="Send Kash (WSK) on Intertrain to your Kash address."
+            facts={["Lands straight away", "No fee"]}
             onPick={() => setStep("network")}
           />
         </div>
@@ -85,60 +175,84 @@ export function AddMoneyFlow({ onExit, onDone }: { onExit: () => void; onDone: (
   }
 
   if (step === "amount") {
-    const submit = () => {
-      if (kobo < MIN_KOBO) return setError(`Add at least ${formatMoney("NGN", MIN_KOBO)}.`);
-      if (kobo > MAX_KOBO) return setError(`The most at once is ${formatMoney("NGN", MAX_KOBO)}.`);
-      if (!quote.data || quote.data.kobo !== kobo) return;
-      setLocked(quote.data);
-      setStep("account");
+    const next = () => {
+      if (dollars < MIN_DOLLARS) return setError(`Add at least $${MIN_DOLLARS}.`);
+      if (!isQuoteReady) return;
+      setFailure(null);
+      setStep("card");
     };
     return (
       <FlowScreen
         step={1}
         steps={3}
         onBack={() => setStep("method")}
-        title="How much naira?"
+        title="How much?"
         footer={
           <Button
             size="xl"
             className="w-full"
-            isLoading={kobo > 0n && quote.isFetching && quote.data?.kobo !== kobo}
+            isLoading={dollars >= MIN_DOLLARS && isQuoteFetching && !isQuoteReady}
             iconEnd={<ArrowRightIcon aria-hidden />}
-            onClick={submit}
+            onClick={next}
           >
-            Get account details
+            Continue to card details
           </Button>
         }
       >
+        <PocketTabs
+          value={pocket}
+          onChange={(nextPocket) => {
+            setPocket(nextPocket);
+            setError(null);
+          }}
+        />
         <AmountPad
-          symbol="₦"
+          symbol="$"
           value={value}
           decimals={0}
-          maxDigits={9}
-          onChange={(next) => {
-            setValue(next);
+          maxDigits={6}
+          onChange={(nextValue) => {
+            setValue(nextValue);
             setError(null);
           }}
           presets={PRESETS}
           error={error}
           hint={
-            kobo === 0n ? (
-              <span className="text-fg-muted">From any Nigerian bank or app</span>
-            ) : quote.data ? (
+            dollars === 0n ? (
+              <span className="text-fg-muted">Charged to your debit card in naira</span>
+            ) : dollars < MIN_DOLLARS ? (
+              <span className="text-fg-muted">{`Add at least $${MIN_DOLLARS}`}</span>
+            ) : quoteError ? (
+              <span className="text-error-text">{quoteError.message}</span>
+            ) : cardQuote.data && (pocket === "spend" || kashQuote.data) ? (
               <span className="flex flex-col items-center gap-0.5">
                 <span className="text-fg-secondary">
-                  You get{" "}
-                  <span className="font-semibold text-fg tabular-nums">
-                    ≈ {formatKash(quote.data.kash)}
-                  </span>
+                  {pocket === "kash" ? (
+                    <>
+                      You get{" "}
+                      <span className="font-semibold text-fg tabular-nums">
+                        {formatKash(dollars * KASH_PER_DOLLAR)}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-semibold text-fg tabular-nums">
+                        {formatMoney("USD", dollars * 100n)}
+                      </span>{" "}
+                      lands in Spend as {amount}
+                    </>
+                  )}
                 </span>
                 <span className="type-caption text-fg-muted tabular-nums">
-                  Fee {formatMoney("NGN", quote.data.fee)} · 1 Kash = ₦
-                  {(Number(quote.data.rate) / 100).toLocaleString("en-NG")}
+                  You pay {formatMoney("NGN", cardQuote.data.total)} · card fee{" "}
+                  {formatMoney("NGN", cardQuote.data.fee)}
                 </span>
+                {price && (
+                  <span className="type-caption text-fg-muted tabular-nums">
+                    {`$1 = ₦${(Number(price) / 100).toLocaleString("en-NG")}`}
+                  </span>
+                )}
               </span>
-            ) : quote.isError ? (
-              <span className="text-error-text">Rates didn&apos;t load. Keep typing to retry.</span>
             ) : (
               <Skeleton className="mx-auto h-4 w-40" />
             )
@@ -148,103 +262,62 @@ export function AddMoneyFlow({ onExit, onDone }: { onExit: () => void; onDone: (
     );
   }
 
-  if (step === "account" && locked) {
+  if (step === "card") {
     return (
-      <FlowScreen
-        step={2}
-        steps={3}
+      <CardForm
+        amount={amount}
+        total={formatMoney("NGN", cardQuote.data?.total ?? kobo)}
+        pocketLabel={pocket === "kash" ? "Kash" : "Spend"}
+        isPaying={charge.isPending}
+        failure={failure}
         onBack={() => setStep("amount")}
-        title="Send it to this account"
-        description="It's yours alone. Save it to add money any time."
-        footer={
-          <Button
-            size="xl"
-            className="w-full"
-            isLoading={report.isPending}
-            iconStart={<CheckIcon aria-hidden />}
-            onClick={() =>
-              report.mutate(locked, {
-                onSuccess: (sent) => {
-                  setPending(sent);
-                  setStep("pending");
-                },
-              })
-            }
-          >
-            I&apos;ve sent the money
-          </Button>
-        }
-      >
-        <div className="-mt-2 flex flex-col items-center gap-1 text-center">
-          <span className="type-caption text-fg-muted">Transfer exactly</span>
-          <span className="font-sans text-40 font-light tracking-tighter tabular-nums">
-            {formatMoney("NGN", locked.kobo)}
-          </span>
-          <Badge tone="success" variant="subtle" size="sm">
-            You get ≈ {formatKash(locked.kash)}
-          </Badge>
-        </div>
-        {account.isPending ? (
-          <Skeleton className="h-72 rounded-dialog" />
-        ) : account.isError ? (
-          <div className="flex flex-col items-center gap-3 rounded-dialog bg-surface-default px-5 py-10 text-center">
-            <p className="type-body-sm text-fg-muted">Your account details didn&apos;t load.</p>
-            <Button variant="secondary" size="sm" onClick={() => void account.refetch()}>
-              Try again
-            </Button>
-          </div>
-        ) : (
-          <AccountCard account={account.data} kobo={locked.kobo} />
-        )}
-        {report.isError && (
-          <p role="alert" className="text-center type-body-sm text-error-text">
-            {report.error.message}
-          </p>
-        )}
-      </FlowScreen>
+        saved={savedCards.cards}
+        onRemoveSaved={savedCards.remove}
+        onSubmit={(choice) => void payWith(choice).catch(fail)}
+      />
     );
   }
 
-  if (step === "pending" && locked && pending) {
-    return <Pending quote={locked} pending={pending} onDone={onDone} />;
+  if (step === "pin" && depositId) {
+    return (
+      <CardPinStep
+        isBusy={charge.isPending}
+        failure={failure}
+        onBack={() => restart()}
+        onSubmit={(pin) => charge.submitPin(depositId, pin).then(follow, fail)}
+      />
+    );
+  }
+
+  if (step === "otp" && depositId) {
+    return (
+      <CardOtpStep
+        message={otpMessage}
+        isBusy={charge.isPending}
+        failure={failure}
+        onBack={() => restart()}
+        onSubmit={(otp) => charge.submitOtp(depositId, otp).then(follow, fail)}
+      />
+    );
+  }
+
+  if (step === "status" && depositId) {
+    return <CardStatus depositId={depositId} initial={deposit} onRetry={restart} onDone={onDone} />;
   }
 
   if (step === "network") {
     return (
       <FlowScreen
-        step={1}
-        steps={2}
         onBack={() => setStep("method")}
-        title="Which token are you sending?"
-        description="Pick the token and the network your wallet or exchange will use."
-      >
-        <TokenTabs value={token} onChange={setToken} />
-        <NetworkList
-          token={token}
-          onPick={(picked) => {
-            setNetwork(picked);
-            setStep("address");
-          }}
-        />
-      </FlowScreen>
-    );
-  }
-
-  if (step === "address" && network) {
-    return (
-      <FlowScreen
-        step={2}
-        steps={2}
-        onBack={() => setStep("network")}
-        title={`Your ${token} address`}
-        description="Kash lands in your wallet as soon as the network confirms it."
+        title="Your Kash address"
+        description="Send Kash (WSK) here from any Intertrain wallet. It lands in Kash ESP."
         footer={
           <Button size="xl" className="w-full" onClick={onDone}>
             Done
           </Button>
         }
       >
-        <AddressCard token={token} network={network} />
+        <KashAddressCard />
       </FlowScreen>
     );
   }
@@ -265,14 +338,19 @@ function MethodCard({
   detail: string;
   badge?: string;
   facts: string[];
-  onPick: () => void;
+  // no onPick shows the method as not available yet
+  onPick?: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onPick}
+      disabled={!onPick}
       className={cn(
-        "press flex w-full cursor-pointer flex-col gap-4 rounded-dialog bg-surface-default p-5 text-left transition-[background-color,scale] hover:bg-surface-hover",
+        "flex w-full flex-col gap-4 rounded-dialog bg-surface-default p-5 text-left",
+        onPick
+          ? "press cursor-pointer transition-[background-color,scale] hover:bg-surface-hover"
+          : "cursor-not-allowed text-fg-muted",
         badge && "ring-1 ring-brand-border ring-inset"
       )}
     >
@@ -301,186 +379,38 @@ function MethodCard({
   );
 }
 
-function CopyRow({
-  label,
+const POCKET_LABELS: Record<DepositPocket, string> = { kash: "Into Kash ESP", spend: "Into Spend" };
+
+function PocketTabs({
   value,
-  children,
+  onChange,
 }: {
-  label: string;
-  value: string;
-  children: ReactNode;
+  value: DepositPocket;
+  onChange: (pocket: DepositPocket) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-line-subtle py-3.5 last:border-b-0">
-      <div className="flex min-w-0 flex-col gap-1">
-        <span className="type-caption text-fg-muted">{label}</span>
-        {children}
-      </div>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Copy ${label.toLowerCase()}`}
-        onClick={() => copyText(label, value)}
-      >
-        <CopyIcon aria-hidden />
-      </Button>
-    </div>
-  );
-}
-
-// the Finance frame's bank account card: number first and biggest, every line copyable
-function AccountCard({ account, kobo }: { account: DepositAccount; kobo: bigint }) {
-  const details = `${account.bankName}\n${account.accountNumber}\n${account.accountName}`;
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="rounded-dialog bg-surface-default px-4 py-1">
-        <div className="flex items-center justify-between gap-3 border-b border-line-subtle py-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <span className="flex items-center gap-2 type-caption text-fg-muted">
-              Account number
-              <Badge variant="outline" size="xs">
-                🇳🇬 NGN
-              </Badge>
-            </span>
-            <span className="font-sans text-32 font-normal tracking-wide tabular-nums">
-              {account.accountNumber}
-            </span>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Copy account number"
-            onClick={() => copyText("Account number", account.accountNumber)}
-          >
-            <CopyIcon aria-hidden />
-          </Button>
-        </div>
-        <CopyRow label="Account name" value={account.accountName}>
-          <span className="truncate type-body font-medium">{account.accountName}</span>
-        </CopyRow>
-        <div className="flex items-center gap-3 py-3.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-pill bg-brand-bg-subtle text-brand-text">
-            <BankIcon aria-hidden className="size-glyph-sm" />
-          </span>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="type-caption text-fg-muted">Bank</span>
-            <span className="type-body font-medium">{account.bankName}</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex gap-2">
-        <Button
-          variant="secondary"
-          size="lg"
-          className="flex-1"
-          iconStart={<CopyIcon aria-hidden />}
-          onClick={() => copyText("Account details", details)}
-        >
-          Copy details
-        </Button>
-        <Button
-          variant="secondary"
-          size="icon-lg"
-          aria-label="Share account details"
-          onClick={() =>
-            shareText("My Kash account", `Send ${formatMoney("NGN", kobo)} to:\n${details}`)
-          }
-        >
-          <ShareIcon aria-hidden />
-        </Button>
-      </div>
-
-      <p className="flex items-start gap-1.5 px-1 type-caption text-fg-muted">
-        <InfoIcon aria-hidden className="mt-px size-glyph-sm shrink-0" />
-        Send exactly {formatMoney("NGN", kobo)} from an account in your name. A different amount
-        still arrives, at the rate when it lands.
-      </p>
-    </div>
-  );
-}
-
-const STEPS = ["Transfer sent", "Bank confirms it", "Kash lands in your wallet"];
-
-function Pending({
-  quote,
-  pending,
-  onDone,
-}: {
-  quote: OnrampQuote;
-  pending: PendingDeposit;
-  onDone: () => void;
-}) {
-  const reduced = useReducedMotion() ?? false;
-  const by = new Intl.DateTimeFormat("en-NG", { hour: "2-digit", minute: "2-digit" }).format(
-    new Date(pending.expectedBy)
-  );
-  return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-phone flex-col bg-canvas px-6 pt-[max(env(safe-area-inset-top),2.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)] text-fg">
-      <div className="flex flex-col items-center gap-4 pt-6 text-center">
-        <div className="relative grid size-24 place-items-center">
-          {!reduced && (
-            <motion.span
-              aria-hidden
-              className="absolute inset-0 rounded-pill bg-warning-bg-subtle"
-              animate={{ scale: [1, 1.18, 1], opacity: [0.9, 0.4, 0.9] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-            />
+    <div
+      role="radiogroup"
+      aria-label="Where it lands"
+      className="grid grid-cols-2 gap-1 rounded-pill bg-surface-default p-1"
+    >
+      {(["kash", "spend"] as const).map((pocket) => (
+        <button
+          key={pocket}
+          role="radio"
+          type="button"
+          aria-checked={pocket === value}
+          onClick={() => onChange(pocket)}
+          className={cn(
+            "flex h-11 cursor-pointer items-center justify-center rounded-pill type-label transition-[background-color,color]",
+            pocket === value
+              ? "bg-surface-elevated text-fg shadow-raised"
+              : "text-fg-muted hover:text-fg"
           )}
-          <span className="relative grid size-16 place-items-center rounded-pill bg-warning-solid text-warning-on-solid">
-            <ClockIcon aria-hidden className="size-icon-md" />
-          </span>
-        </div>
-        <h1 className="type-heading-2" role="status">
-          We&apos;re watching for your transfer
-        </h1>
-        <p className="max-w-xs type-body-sm text-fg-muted">
-          {formatMoney("NGN", quote.kobo)} becomes ≈ {formatKash(quote.kash)}. Most land by {by}.
-          We&apos;ll tell you when it does.
-        </p>
-      </div>
-
-      <ol className="mt-8 flex flex-col rounded-dialog bg-surface-default px-4 py-2">
-        {STEPS.map((label, index) => (
-          <li key={label} className="flex items-center gap-3 py-3">
-            <span
-              className={cn(
-                "grid size-7 shrink-0 place-items-center rounded-pill",
-                index === 0
-                  ? "bg-success-solid text-success-on-solid"
-                  : index === 1
-                    ? "bg-warning-bg-subtle text-warning-text"
-                    : "bg-surface-hover text-fg-muted"
-              )}
-            >
-              {index === 0 ? (
-                <CheckIcon aria-hidden className="size-glyph-sm" />
-              ) : index === 1 ? (
-                <ClockIcon aria-hidden className="size-glyph-sm" />
-              ) : (
-                <WalletIcon aria-hidden className="size-glyph-sm" />
-              )}
-            </span>
-            <span className={cn("flex-1 type-body", index === 2 && "text-fg-muted")}>{label}</span>
-            {index === 1 && (
-              <Badge status="processing" size="xs" variant="subtle" motion="processing" />
-            )}
-          </li>
-        ))}
-      </ol>
-
-      <p className="mt-3 px-1 type-caption text-fg-muted">
-        Reference <span className="font-mono">{pending.reference}</span>
-      </p>
-
-      <div className="mt-auto flex flex-col gap-2 pt-8">
-        <Button size="xl" className="w-full" onClick={onDone}>
-          Done
-        </Button>
-        <Button variant="secondary" size="lg" className="w-full" asChild>
-          <Link href="/activity/">View activity</Link>
-        </Button>
-      </div>
-    </main>
+        >
+          {POCKET_LABELS[pocket]}
+        </button>
+      ))}
+    </div>
   );
 }

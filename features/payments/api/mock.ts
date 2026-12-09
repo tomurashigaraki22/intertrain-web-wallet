@@ -20,9 +20,19 @@ function feeFor(request: PaymentRequest): bigint {
   if (kind === "transfer")
     return amount.value <= 500_000n ? 1_000n : amount.value <= 5_000_000n ? 2_500n : 5_000n;
   if (kind === "send") return request.party.type === "person" ? 0n : 300_000n;
-  if (kind === "cash_out" || kind === "send_abroad") return amount.value / 200n;
+  if (kind === "send_abroad") return amount.value / 200n;
   if (kind === "card") return 0n;
   return 0n;
+}
+
+// the network keeps a few cents; the live quote names the real figure
+function mockArrival(request: PaymentRequest) {
+  const cents = (request.amount.value - 50_000n) / 10_000n;
+  const token = request.target?.kind === "wallet" ? request.target.token : "";
+  return {
+    receive: `${cents / 100n}.${String(cents % 100n).padStart(2, "0")} ${token}`,
+    minutes: 2,
+  };
 }
 
 export function getQuote(input: PaymentRequest): Promise<Quote> {
@@ -36,6 +46,7 @@ export function getQuote(input: PaymentRequest): Promise<Quote> {
     debitKash,
     rate: NGN_PER_KASH,
     expiresAt: Date.now() + QUOTE_LOCK_MS,
+    ...(request.target?.kind === "wallet" ? { arrives: mockArrival(request) } : {}),
   });
 }
 
@@ -83,10 +94,9 @@ export async function pay(
     counterparty: request.party,
     pocket: request.pocket,
     debitKash: quote.debitKash,
-    creditKash: request.kind === "cash_out" ? request.amount.value : undefined,
     kobo,
     kash: request.amount.unit === "kobo" ? undefined : quote.total,
-    direction: request.kind === "cash_out" ? "internal" : "out",
+    direction: "out",
     status: result.status,
     at: result.at,
     receipt: [...request.rows, ...result.extra],

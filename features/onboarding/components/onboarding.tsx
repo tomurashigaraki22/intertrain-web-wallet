@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ease } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { CardArt, EspeesArt, GlobalArt } from "./step-art";
-import { OceanWaves } from "@/components/patterns/ocean-waves";
+import { Engraving } from "@/components/patterns/engraving";
 
 type Step = { lead: string; accent: string; body: string; visual: ReactNode };
 
@@ -15,7 +15,7 @@ const STEPS: Step[] = [
   {
     lead: "Kash, with",
     accent: "Espees built in",
-    body: "Hold your money as Kash in one simple wallet. Top up with naira or Espees (ESP), and pay wherever ESP is accepted.",
+    body: "Hold your money as Kash in one simple wallet. Top up by bank or with Espees (ESP), and pay wherever ESP is accepted.",
     visual: <EspeesArt />,
   },
   {
@@ -78,7 +78,7 @@ export function Onboarding({
 
   return (
     <main className="dark onboarding-surface fixed inset-x-0 top-0 flex h-dvh flex-col overflow-hidden text-hero-fg">
-      <OceanWaves />
+      <Engraving />
       <div className="relative mx-auto flex size-full max-w-phone flex-col px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
         <header className="flex h-12 items-center gap-4">
           <span className="type-label tabular-nums text-hero-muted">

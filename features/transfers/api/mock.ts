@@ -1,6 +1,5 @@
 import { mockCall } from "@/api/mock-call";
 import { readDevice, writeDevice } from "@/api/mock-device";
-import { BRANDS } from "@/lib/brands";
 import { MISSING_SUFFIX, accountNames, banks, savedRecipients } from "./fixtures";
 import {
   accountLookupSchema,
@@ -13,12 +12,8 @@ import {
 
 const KEY = "kash.mock.recipients.v1";
 
-// recipients saved before Kash moved to Phoenix MFB alone are Phoenix accounts now
 function stored(): Recipient[] {
-  const saved = readDevice<Recipient[]>(KEY) ?? savedRecipients;
-  return saved.map((recipient) =>
-    recipient.bankId in BRANDS ? recipient : { ...recipient, bankId: "phoenix" }
-  );
+  return readDevice<Recipient[]>(KEY) ?? savedRecipients;
 }
 
 export function getBanks(): Promise<Bank[]> {

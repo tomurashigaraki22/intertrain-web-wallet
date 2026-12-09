@@ -7,7 +7,7 @@ const MAX_LINES = 3;
 const CODE_EXTENSIONS = /\.(js|jsx|mjs|cjs|ts|tsx)$/;
 const CHECKED_EXTENSIONS = /\.(js|jsx|mjs|cjs|ts|tsx|css)$/;
 const SKIPPED_PATHS = new RegExp(
-  "^(vendor|worldstreet|components/kokonutui|contracts|server|node_modules|out|\\.next)/|^lib/(utils|motion-tokens|breakpoints)\\.ts$"
+  "^(vendor|worldstreet|components/kokonutui|contracts|server|node_modules|out|android|\\.next)/|^lib/(utils|motion-tokens|breakpoints)\\.ts$"
 );
 const DIRECTIVE =
   /^(eslint-disable|eslint-enable|@ts-expect-error|prettier-ignore|#region|#endregion|\/ <reference)/;

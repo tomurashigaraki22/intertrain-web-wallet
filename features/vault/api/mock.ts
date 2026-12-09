@@ -1,10 +1,18 @@
 import { validateMnemonic } from "@scure/bip39";
+import { forgetDeviceData } from "@/lib/device-data";
 import { wordlist } from "@scure/bip39/wordlists/english";
 import { mockCall } from "@/api/mock-call";
 import { DEVICE_WALLET_KEY, clearDevice, readDevice, writeDevice } from "@/api/mock-device";
 import { MOCK_SCENARIO } from "@/config/env";
-import { RECOVERY_PHRASE, RESTORED_PROFILE, TAKEN_USERNAMES } from "./fixtures";
-import type { Approval, NewWallet, RestoredWallet, UsernameCheck, VaultState } from "./schema";
+import { RECOVERY_PHRASE, RESTORED_USERNAME, TAKEN_USERNAMES } from "./fixtures";
+import type {
+  Approval,
+  FoundWallet,
+  NewWallet,
+  RestoredWallet,
+  UsernameCheck,
+  VaultState,
+} from "./schema";
 
 type DeviceWallet = {
   firstName: string;
@@ -62,7 +70,7 @@ export function getVaultState(): Promise<VaultState> {
 
 export function checkUsername(username: string): Promise<UsernameCheck> {
   const isAvailable = !TAKEN_USERNAMES.includes(username);
-  const suggestions = isAvailable ? [] : [`${username}01`, `${username}.ng`, `the.${username}`];
+  const suggestions = isAvailable ? [] : [`${username}01`, `${username}_ng`, `the_${username}`];
   return mockCall({ isAvailable, suggestions });
 }
 
@@ -96,12 +104,27 @@ export function isValidPhrase(phrase: string) {
   );
 }
 
+// the "empty" scenario stands for a valid phrase that opens a wallet nobody has used
+export function findWallet(phrase: string): Promise<FoundWallet> {
+  if (!isValidPhrase(phrase)) {
+    return Promise.reject(
+      new Error("That recovery phrase isn't valid. Check each word and the order.")
+    );
+  }
+  return mockCall(
+    MOCK_SCENARIO === "empty"
+      ? { username: null, isEmpty: true }
+      : { username: RESTORED_USERNAME, isEmpty: false }
+  );
+}
+
 export async function restoreWallet(input: RestoredWallet): Promise<VaultState> {
   if (!isValidPhrase(input.phrase)) {
     throw new Error("That recovery phrase isn't valid. Check each word and the order.");
   }
   save({
-    ...RESTORED_PROFILE,
+    firstName: input.firstName,
+    username: input.username,
     pinHash: await hashPin(input.pin),
     hasPasskey: input.hasPasskey,
     isBackedUp: true,
@@ -194,6 +217,7 @@ export function confirmBackup(): Promise<VaultState> {
 
 export function forgetWallet(): Promise<VaultState> {
   clearDevice(DEVICE_WALLET_KEY);
+  forgetDeviceData();
   isUnlocked = false;
   return Promise.resolve(state());
 }

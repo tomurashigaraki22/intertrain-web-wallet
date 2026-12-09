@@ -72,14 +72,6 @@ branch, copy these values over the same places.
     22px 22px;
   background-repeat: no-repeat, no-repeat, repeat;
 }
-
-.ocean {
-  height: 55dvh;
-  --kash-wave-1: rgb(13 42 32 / 0.55);
-  --kash-wave-2: rgb(17 57 44 / 0.6);
-  --kash-wave-3: rgb(20 66 50 / 0.7);
-  --kash-wave-4: rgb(11 42 32 / 0.9);
-}
 ```
 
 Dark-mode subtle backgrounds came from WorldStreet unchanged: `warning-bg-subtle` is amber-950,

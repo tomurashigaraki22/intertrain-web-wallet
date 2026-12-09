@@ -12,9 +12,14 @@ export default function ScanToPayPage() {
     (username: string) => router.replace(`/send/username/?to=${encodeURIComponent(username)}`),
     [router]
   );
+  const onPair = useCallback(
+    (code: string) => router.replace(`/business/pair/?code=${encodeURIComponent(code)}`),
+    [router]
+  );
   return (
     <ScanToPay
       onFound={onFound}
+      onPair={onPair}
       onExit={() => goBack()}
       onType={() => router.replace("/send/username/")}
     />

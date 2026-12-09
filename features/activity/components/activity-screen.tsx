@@ -15,10 +15,10 @@ import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHiddenBalances } from "@/hooks/use-hidden-balances";
-import { nairaParts } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useActivity } from "../hooks/use-activity";
 import { ActivityList } from "./activity-list";
+import { nairaShown, type ShownIn } from "./amount";
 import {
   CATEGORIES,
   NO_FILTERS,
@@ -44,7 +44,13 @@ function periodLabel(filters: Filters) {
   return `${from} to ${to}`;
 }
 
-export function ActivityScreen({ holder }: { holder: { name: string; username: string } }) {
+export function ActivityScreen({
+  holder,
+  shownIn = null,
+}: {
+  holder: { name: string; username: string };
+  shownIn?: ShownIn;
+}) {
   const { data, status, error, refetch } = useActivity();
   const { isHidden } = useHiddenBalances();
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
@@ -116,6 +122,7 @@ export function ActivityScreen({ holder }: { holder: { name: string; username: s
             tone="in"
             kobo={totals?.moneyIn ?? null}
             isHidden={isHidden}
+            shownIn={shownIn}
           />
           <Total
             label="Money out"
@@ -123,6 +130,7 @@ export function ActivityScreen({ holder }: { holder: { name: string; username: s
             tone="out"
             kobo={totals?.moneyOut ?? null}
             isHidden={isHidden}
+            shownIn={shownIn}
           />
         </div>
       </section>
@@ -227,7 +235,7 @@ export function ActivityScreen({ holder }: { holder: { name: string; username: s
       )}
       {status === "success" &&
         (shown.length > 0 ? (
-          <ActivityList items={shown} isHidden={isHidden} isGrouped />
+          <ActivityList items={shown} isHidden={isHidden} shownIn={shownIn} isGrouped />
         ) : (
           <div className="flex flex-col items-center gap-3 py-12 text-center">
             <span className="grid size-14 place-items-center rounded-pill bg-surface-default text-fg-muted">
@@ -281,12 +289,14 @@ function Total({
   tone,
   kobo,
   isHidden,
+  shownIn,
 }: {
   label: string;
   icon: React.ReactNode;
   tone: "in" | "out";
   kobo: bigint | null;
   isHidden: boolean;
+  shownIn: ShownIn;
 }) {
   return (
     <div className="flex flex-col gap-2 rounded-card bg-surface-elevated p-3">
@@ -305,7 +315,7 @@ function Total({
         <Skeleton className="h-6 w-24" />
       ) : (
         <span className="type-heading-4 tabular-nums">
-          <Amount parts={nairaParts(kobo)} isHidden={isHidden} />
+          <Amount parts={nairaShown(kobo, shownIn)} isHidden={isHidden} />
         </span>
       )}
     </div>

@@ -14,7 +14,10 @@ import { useDataPlans } from "../hooks/use-bills";
 import { NETWORK_NAME, formatPhone, maskPhone } from "./networks";
 import { PhoneStep, type PhoneChoice } from "./phone-step";
 
-const VALIDITY = ["Daily", "Weekly", "Monthly"] as const;
+const VALIDITY = ["Daily", "Weekly", "Monthly", "Other"] as const;
+
+const lasts = (days: number | null) =>
+  days === null ? null : days === 1 ? "1 day" : `${days} days`;
 
 export type DataOrder = PhoneChoice & { plan: DataPlan };
 
@@ -49,6 +52,10 @@ export function DataFlow({
   }
 
   const shown = plans.data?.filter((plan) => plan.validity === validity) ?? [];
+  // Other appears only when the network has plans longer than a month or with no stated length
+  const tabs = VALIDITY.filter(
+    (option) => option !== "Other" || plans.data?.some((plan) => plan.validity === "Other")
+  );
 
   return (
     <FlowScreen step={2} steps={3} onBack={() => setIsOnPlans(false)} title="Pick a plan">
@@ -67,9 +74,12 @@ export function DataFlow({
       <div
         role="tablist"
         aria-label="How long it lasts"
-        className="grid grid-cols-3 gap-1 rounded-pill bg-surface-default p-1"
+        className={cn(
+          "grid gap-1 rounded-pill bg-surface-default p-1",
+          tabs.length === 4 ? "grid-cols-4" : "grid-cols-3"
+        )}
       >
-        {VALIDITY.map((option) => (
+        {tabs.map((option) => (
           <button
             key={option}
             role="tab"
@@ -103,6 +113,10 @@ export function DataFlow({
             Try again
           </Button>
         </div>
+      ) : shown.length === 0 ? (
+        <p className="py-8 text-center type-body-sm text-fg-muted">
+          No {validity.toLowerCase()} plans on {NETWORK_NAME[choice.network]} right now.
+        </p>
       ) : (
         <ul className="grid grid-cols-2 gap-3">
           {shown.map((plan) => {
@@ -126,12 +140,17 @@ export function DataFlow({
                       Popular
                     </Badge>
                   )}
-                  <span className="font-sans text-24 font-semibold tracking-tight">
+                  <span
+                    className={cn(
+                      "font-sans font-semibold tracking-tight",
+                      plan.size.length > 9 ? "type-body" : "text-24"
+                    )}
+                  >
                     {plan.size}
                   </span>
-                  <span className="type-caption text-fg-muted">
-                    {plan.days === 1 ? "1 day" : `${plan.days} days`}
-                  </span>
+                  {plan.days !== null && (
+                    <span className="type-caption text-fg-muted">{lasts(plan.days)}</span>
+                  )}
                   <span className="mt-auto type-body font-medium tabular-nums">
                     {formatMoneyWhole("NGN", plan.kobo)}
                   </span>
@@ -161,10 +180,13 @@ export function dataRequest(order: DataOrder) {
     amount: { unit: "kobo" as const, value: order.plan.kobo },
     rows: [
       ["Phone number", formatPhone(order.phone)],
-      [
-        "Plan",
-        `${order.plan.size}, ${order.plan.days === 1 ? "1 day" : `${order.plan.days} days`}`,
-      ],
+      ["Plan", [order.plan.size, lasts(order.plan.days)].filter(Boolean).join(", ")],
     ] as [string, string][],
+    target: {
+      kind: "bill" as const,
+      category: "data" as const,
+      ...order.plan.bill,
+      customer: order.phone,
+    },
   };
 }

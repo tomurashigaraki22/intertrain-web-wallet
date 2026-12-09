@@ -13,10 +13,23 @@ import {
 } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { amountToKash, formatKash, kashToMinor } from "@/lib/money";
-import type { Balances, Pocket } from "../api/schema";
+import type { Balances, MoveInput, Pocket } from "../api/schema";
 import { useMoveBalance } from "../hooks/use-balances";
+import { moveCost, moveMax } from "../lib/move-cost";
 
-const NAME: Record<Pocket, string> = { kash: "Kash ESP", spendable: "Spend" };
+type From = MoveInput["from"];
+const NAME: Record<From, string> = { kash: "Kash ESP", spendable: "Spend", oldSpend: "Old Spend" };
+
+// with Spend on the server, money only moves in: from Kash, or from the old on-chain Spend pocket
+function sourcesOf(balances: Balances): From[] {
+  if (balances.spendToKash === undefined || balances.spendToKash) return ["kash", "spendable"];
+  return (balances.oldSpend ?? 0n) > 0n ? ["kash", "oldSpend"] : ["kash"];
+}
+
+function amountIn(balances: Balances, pocket: From): bigint {
+  if (pocket === "kash") return balances.kash;
+  return pocket === "oldSpend" ? (balances.oldSpend ?? 0n) : balances.spendable;
+}
 
 type MoveSheetProps = {
   isOpen: boolean;
@@ -26,17 +39,25 @@ type MoveSheetProps = {
 };
 
 export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveSheetProps) {
-  const [from, setFrom] = useState<Pocket>(initialFrom);
+  const sources = sourcesOf(balances);
+  const [from, setFrom] = useState<From>(
+    sources.includes(initialFrom) ? initialFrom : (sources[sources.length - 1] ?? "kash")
+  );
   const [value, setValue] = useState<number | null>(null);
   const [isMissingAmount, setIsMissingAmount] = useState(false);
   const move = useMoveBalance();
-  const to: Pocket = from === "kash" ? "spendable" : "kash";
-  const available = from === "kash" ? balances.kash : balances.spendable;
-  const destination = to === "kash" ? balances.kash : balances.spendable;
+  const to: Pocket = from === "spendable" ? "kash" : "spendable";
+  const other = sources.find((pocket) => pocket !== from);
+  const available = amountIn(balances, from);
+  const destination = amountIn(balances, to);
   const amount = value ? amountToKash(value) : 0n;
-  const isTooMuch = amount > available;
+  const max = moveMax(balances, from, available);
+  const cost = moveCost(balances, from, amount);
+  const isTooMuch = cost.send > available;
   const error = isTooMuch
-    ? `That's more than your ${NAME[from]} balance. Enter ${formatKash(available)} or less.`
+    ? cost.fee > 0n
+      ? `With the fee, that's more than your ${NAME[from]} balance. Enter ${formatKash(max)} or less.`
+      : `That's more than your ${NAME[from]} balance. Enter ${formatKash(available)} or less.`
     : isMissingAmount
       ? "Enter how much to move."
       : move.isError
@@ -78,23 +99,26 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
         <SheetHeader className="p-0 text-left">
           <SheetTitle className="type-heading-3">Move money</SheetTitle>
           <SheetDescription className="type-body-sm text-fg-muted">
-            Between your Kash ESP and Spend balances. Free and instant.
+            Between your Kash ESP and Spend balances. The full amount lands; any fee comes from the
+            balance you move from.
           </SheetDescription>
         </SheetHeader>
 
         <div className="relative mt-6 flex flex-col gap-1.5">
           <PocketRow label="From" pocket={from} amount={available} />
-          <button
-            type="button"
-            aria-label="Swap direction"
-            onClick={() => {
-              setFrom(to);
-              move.reset();
-            }}
-            className="press absolute top-1/2 left-1/2 z-1 grid size-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-pill bg-surface-elevated text-fg shadow-raised transition-[scale]"
-          >
-            <ArrowsDownUpIcon aria-hidden className="size-glyph-sm" />
-          </button>
+          {other && (
+            <button
+              type="button"
+              aria-label="Swap direction"
+              onClick={() => {
+                setFrom(other);
+                move.reset();
+              }}
+              className="press absolute top-1/2 left-1/2 z-1 grid size-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-pill bg-surface-elevated text-fg shadow-raised transition-[scale]"
+            >
+              <ArrowsDownUpIcon aria-hidden className="size-glyph-sm" />
+            </button>
+          )}
           <PocketRow label="To" pocket={to} amount={destination} />
         </div>
 
@@ -126,7 +150,7 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
               <button
                 type="button"
                 onClick={() => {
-                  setValue(Number(kashToMinor(available, 100n)) / 100);
+                  setValue(Number(kashToMinor(max, 100n)) / 100);
                   setIsMissingAmount(false);
                 }}
                 className="press absolute top-1/2 right-2 h-8 -translate-y-1/2 cursor-pointer rounded-pill bg-surface-elevated px-3 type-label-sm text-fg transition-[scale,background-color] hover:bg-surface-default"
@@ -141,9 +165,11 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
             className={error ? "type-body-sm text-error-text" : "type-body-sm text-fg-muted"}
           >
             {error ??
-              (amount > 0n
-                ? `${NAME[to]} will be ${formatKash(destination + amount)}`
-                : `You have ${formatKash(available)} in ${NAME[from]}.`)}
+              (amount === 0n
+                ? `You have ${formatKash(available)} in ${NAME[from]}.`
+                : cost.fee > 0n
+                  ? `${NAME[to]} will be ${formatKash(destination + amount)}. Fee ${formatKash(cost.fee)} from ${NAME[from]}.`
+                  : `${NAME[to]} will be ${formatKash(destination + amount)}`)}
           </p>
           <Button
             type="submit"
@@ -159,7 +185,7 @@ export function MoveSheet({ isOpen, onOpenChange, balances, initialFrom }: MoveS
   );
 }
 
-function PocketRow({ label, pocket, amount }: { label: string; pocket: Pocket; amount: bigint }) {
+function PocketRow({ label, pocket, amount }: { label: string; pocket: From; amount: bigint }) {
   return (
     <div className="flex items-center justify-between rounded-card bg-surface-default px-4 py-3.5">
       <div className="flex flex-col">

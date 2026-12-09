@@ -22,6 +22,7 @@ const plan = (
   days,
   kobo: BigInt(naira * 100),
   isPopular,
+  bill: { billerCode: `BIL-${network}-data`, itemCode: `${network}-${id}` },
 });
 
 const shapes: [string, string, DataPlan["validity"], number, number, boolean?][] = [

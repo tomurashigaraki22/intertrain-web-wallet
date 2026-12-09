@@ -23,7 +23,7 @@ export function useRecipients() {
 export function useResolveAccount(accountNumber: string, bankId: Recipient["bankId"] | null) {
   return useQuery({
     queryKey: ["transfers", "resolve", bankId, accountNumber],
-    queryFn: () => transfersApi.resolveAccount({ accountNumber, bankId: bankId ?? "phoenix" }),
+    queryFn: () => transfersApi.resolveAccount({ accountNumber, bankId: bankId ?? "" }),
     enabled: bankId !== null && ACCOUNT_NUMBER.test(accountNumber),
     retry: false,
     staleTime: 60_000,

@@ -4,12 +4,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useGoBack } from "@/hooks/use-go-back";
 import { Suspense, useState } from "react";
 import { useBalances } from "@/features/balances";
+import { kashToMinor } from "@/lib/money";
 import { PaymentFlow } from "@/features/payments";
 import { UsernameFlow, usernameRequest, type UsernameOrder } from "@/features/send";
 
 // ?to=username comes from Send again, a scanned code or a shared link
 function cleanUsername(to: string | null) {
-  return to && /^[a-z0-9._]{3,20}$/i.test(to) ? to.toLowerCase() : null;
+  return to && /^[a-z0-9._-]{3,20}$/i.test(to) ? to.toLowerCase() : null;
 }
 
 export default function SendToUsernamePage() {
@@ -35,6 +36,9 @@ function SendToUsername() {
           key={to ?? "search"}
           initialUsername={to ? { username: to, firstName: `@${to}` } : null}
           availableKash={balances.data?.kash ?? null}
+          availableSpendKobo={
+            balances.data ? kashToMinor(balances.data.spendable, balances.data.rates.NGN) : null
+          }
           onExit={() => goBack()}
           onReview={setOrder}
         />

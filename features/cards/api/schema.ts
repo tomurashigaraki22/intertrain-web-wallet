@@ -1,66 +1,48 @@
+import type { CardTap } from "@/lib/card-tap";
 import { z } from "zod";
 
-const cardKinds = ["virtual", "physical"] as const;
-export type CardKind = (typeof cardKinds)[number];
+const wsk = z.string().regex(/^\d+(\.\d{1,6})?$/);
 
-const settingsSchema = z.object({
-  online: z.boolean(),
-  contactless: z.boolean(),
-  atm: z.boolean(),
+const cardSchema = z.object({
+  id: z.string(),
+  displayNumber: z.string(),
+  state: z.enum(["active", "frozen", "retired"]).or(z.string()),
+  linkedAt: z.string(),
+  lastUsedAt: z.string().nullable(),
 });
-type CardSettings = z.infer<typeof settingsSchema>;
-export type CardSetting = keyof CardSettings;
 
-// what screens see; the number, expiry and CVV only come back after an approval
-export const cardSchema = z.object({
-  id: z.string().min(1),
-  kind: z.enum(cardKinds),
-  nameOnCard: z.string().min(2).max(26),
-  last4: z.string().regex(/^\d{4}$/),
-  // Kash base units
-  balance: z.bigint().nonnegative(),
-  status: z.enum(["active", "frozen", "ordered"]),
-  monthlyLimit: z.bigint().positive(),
-  spentThisMonth: z.bigint().nonnegative(),
-  settings: settingsSchema,
-  createdAt: z.iso.datetime(),
+const cardPaymentSchema = z.object({
+  id: z.string(),
+  status: z.string(),
+  declineCode: z.string().nullable(),
+  amount: wsk,
+  purpose: z.string(),
+  merchant: z.string().nullable(),
+  card: z.string().nullable(),
+  at: z.string(),
 });
-export type Card = z.infer<typeof cardSchema>;
 
-export const cardSecretsSchema = z.object({
-  number: z.string().regex(/^\d{16}$/),
-  expiry: z.string().regex(/^\d{2}\/\d{2}$/),
-  cvv: z.string().regex(/^\d{3}$/),
-});
-export type CardSecrets = z.infer<typeof cardSecretsSchema>;
+export const cardAccountSchema = z.discriminatedUnion("enabled", [
+  z.object({ enabled: z.literal(false) }),
+  z.object({
+    enabled: z.literal(true),
+    address: z.string(),
+    cardholderId: z.string(),
+    pinSet: z.boolean(),
+    available: wsk,
+    spentToday: wsk,
+    limits: z.object({ perPayment: wsk.nullable(), daily: wsk.nullable() }),
+    fundingAddress: z.string().nullable(),
+    cards: z.array(cardSchema),
+    payments: z.array(cardPaymentSchema),
+  }),
+]);
 
-export const cardTransactionSchema = z.object({
-  id: z.string().min(1),
-  merchant: z.string().min(1),
-  detail: z.string(),
-  kind: z.enum(["purchase", "top_up", "refund"]),
-  amount: z.bigint().positive(),
-  status: z.enum(["completed", "pending", "failed"]),
-  at: z.iso.datetime(),
-});
-export type CardTransaction = z.infer<typeof cardTransactionSchema>;
+export type CardAccount = z.infer<typeof cardAccountSchema>;
+export type LiveCardAccount = Extract<CardAccount, { enabled: true }>;
+export type KashCard = z.infer<typeof cardSchema>;
 
-export const addressSchema = z.object({
-  line: z.string().trim().min(5, "Enter the street and house number."),
-  city: z.string().trim().min(2, "Enter the city."),
-  state: z.string().trim().min(2, "Pick the state."),
-  phone: z.string().regex(/^0\d{10}$/, "Enter an 11-digit phone number for the courier."),
-});
-export type Address = z.infer<typeof addressSchema>;
-
-export const newCardSchema = z.object({
-  kind: z.enum(cardKinds),
-  nameOnCard: z
-    .string()
-    .trim()
-    .min(2, "Enter the name to print on the card.")
-    .max(26, "Keep it to 26 letters, as it has to fit the card.")
-    .regex(/^[A-Za-z .'-]+$/, "Use letters only."),
-  address: addressSchema.nullable(),
-});
-export type NewCard = z.infer<typeof newCardSchema>;
+export type CardAction =
+  | { type: "link"; tap: CardTap; pin: string }
+  | { type: "freeze" | "unfreeze" | "retire"; cardId: string }
+  | { type: "withdraw"; amount: string; pin: string };

@@ -14,10 +14,14 @@ const rates: Balances["rates"] = {
   CAD: 138n,
 };
 
+// about 1% under the market rate, like the live Spend rate
+const moveInRate = 152_970n;
+
 export const balances = (): Balances => ({
   kash: 831_240_000n,
   spendable: 52_500_000n,
   rates,
+  moveInRate,
   updatedAt: now(),
 });
 
@@ -25,5 +29,6 @@ export const emptyBalances = (): Balances => ({
   kash: 0n,
   spendable: 0n,
   rates,
+  moveInRate,
   updatedAt: now(),
 });

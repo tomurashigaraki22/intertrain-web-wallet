@@ -1,11 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useGoBack } from "@/hooks/use-go-back";
 import { useState } from "react";
 import { useBalances } from "@/features/balances";
 import { PaymentFlow } from "@/features/payments";
 import { WalletFlow, walletRequest, type WalletOrder } from "@/features/send";
+import { useGoBack } from "@/hooks/use-go-back";
 
 export default function SendToWalletPage() {
   const router = useRouter();
@@ -13,6 +13,7 @@ export default function SendToWalletPage() {
   const balances = useBalances();
   const [order, setOrder] = useState<WalletOrder | null>(null);
 
+  // the details steps stay mounted, so Back from review keeps what was typed
   return (
     <>
       <div hidden={order !== null}>

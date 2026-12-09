@@ -1,6 +1,17 @@
 import { z } from "zod";
+import { billCodeSchema } from "../schema";
 
-export const discos = ["ikedc", "ekedc", "aedc", "ibedc", "phed", "kedco", "jed"] as const;
+export const discos = [
+  "ikedc",
+  "ekedc",
+  "aedc",
+  "ibedc",
+  "phed",
+  "kedco",
+  "eedc",
+  "kaedco",
+  "bedc",
+] as const;
 export const cableProviders = ["dstv", "gotv", "startimes"] as const;
 export const internetProviders = ["smile", "spectranet", "ipnx"] as const;
 
@@ -25,6 +36,7 @@ export const meterCustomerSchema = z.object({
   address: z.string().min(1),
   // what a postpaid customer owes, in kobo
   owedKobo: z.bigint().nonnegative(),
+  bill: billCodeSchema,
 });
 export type MeterCustomer = z.infer<typeof meterCustomerSchema>;
 
@@ -45,9 +57,11 @@ export const cablePackageSchema = z.object({
   id: z.string().min(1),
   provider: z.enum(cableProviders),
   name: z.string().min(1),
-  channels: z.number().int().positive(),
+  channels: z.number().int().positive().nullable(),
+  days: z.number().int().positive().nullable(),
   kobo: z.bigint().positive(),
   isPopular: z.boolean(),
+  bill: billCodeSchema,
 });
 export type CablePackage = z.infer<typeof cablePackageSchema>;
 

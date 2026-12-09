@@ -5,11 +5,11 @@ import { getRecipients, resolveAccount, saveRecipient } from "./mock";
 describe("bank transfers", () => {
   beforeEach(() => clearDevice("kash.mock.recipients.v1"));
 
-  it("moves a recipient saved with a dropped bank onto Phoenix MFB", async () => {
+  it("keeps each saved recipient on their own bank", async () => {
     writeDevice("kash.mock.recipients.v1", [
-      { id: "r-old", name: "Tunde Bakare", accountNumber: "0123456789", bankId: "gtbank" },
+      { id: "r-old", name: "Tunde Bakare", accountNumber: "0123456789", bankId: "058" },
     ]);
-    expect((await getRecipients())[0]?.bankId).toBe("phoenix");
+    expect((await getRecipients())[0]?.bankId).toBe("058");
   });
 
   it("resolves a saved recipient to the saved name", async () => {

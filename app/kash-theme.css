@@ -129,49 +129,16 @@
   background-repeat: no-repeat, no-repeat, repeat;
 }
 
-/* the swells under it (components/patterns/ocean-waves.tsx): charcoal inks, deepest at the front */
-.ocean {
-  height: 55dvh;
-  --kash-wave-1: rgb(22 28 33 / 0.55);
-  --kash-wave-2: rgb(54 69 79 / 0.6);
-  --kash-wave-3: rgb(54 69 79 / 0.7);
-  --kash-wave-4: rgb(38 48 56 / 0.9);
-}
-
-/* swell rolls one way at a steady pace, and lifts and settles like water, never in step */
-.ocean-drift {
-  /* two tiles wide; sliding by one tile brings it back to the start */
-  width: 200%;
-  animation: ocean-drift linear infinite;
-  will-change: transform;
-}
-
-.ocean-swell {
-  animation: ocean-swell ease-in-out infinite;
-  will-change: transform;
-}
-
-@keyframes ocean-drift {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes ocean-swell {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, var(--swell), 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ocean-drift,
-  .ocean-swell {
-    animation: none;
-  }
+/* the engraving under it (components/patterns/engraving.tsx): the hero's guilloche, fading up into the canvas */
+.engraving {
+  height: 60dvh;
+  background-image: url("/textures/guilloche.svg"), url("/textures/guilloche.svg");
+  background-size: cover;
+  background-position:
+    center bottom,
+    30% 70%;
+  mask-image: linear-gradient(to top, black 35%, transparent);
+  -webkit-mask-image: linear-gradient(to top, black 35%, transparent);
 }
 
 /* a primary action that cannot run yet keeps its weight in charcoal ink, with quiet text */
@@ -203,8 +170,8 @@ button,
   .h-dvh {
     height: 100vh;
   }
-  .ocean {
-    height: 55vh;
+  .engraving {
+    height: 60vh;
   }
 }
 

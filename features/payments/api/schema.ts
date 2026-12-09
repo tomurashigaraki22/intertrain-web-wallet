@@ -17,7 +17,6 @@ const paymentKinds = [
   "internet",
   "transfer",
   "send",
-  "cash_out",
   "send_abroad",
   "card",
 ] as const;
@@ -33,11 +32,37 @@ export const paymentRequestSchema = z.object({
   amount: z.object({ unit: z.enum(["kobo", "kash"]), value: z.bigint().positive() }),
   // extra rows for review and the receipt, such as the phone number or meter
   rows: z.array(z.tuple([z.string(), z.string()])),
+  // what the live service pays: the biller and plan, or the bank account
+  target: z
+    .discriminatedUnion("kind", [
+      z.object({
+        kind: z.literal("bill"),
+        category: z.enum(["airtime", "data", "electricity", "cable"]),
+        billerCode: z.string().min(1),
+        itemCode: z.string().min(1),
+        customer: z.string().min(6),
+      }),
+      z.object({
+        kind: z.literal("bank_transfer"),
+        bankCode: z.string().min(1),
+        accountNumber: z.string().regex(/^\d{10}$/),
+      }),
+      z.object({ kind: z.literal("person"), username: z.string().min(1) }),
+      z.object({
+        kind: z.literal("wallet"),
+        chainId: z.number().int().positive(),
+        token: z.string().min(2),
+        address: z.string().min(20),
+      }),
+    ])
+    .optional(),
 });
 
 export type PaymentRequest = z.infer<typeof paymentRequestSchema>;
 
 export type Quote = {
+  // the live service's quote, paid once
+  quoteId?: string;
   fee: bigint;
   total: bigint;
   // what leaves the pocket in Kash base units
@@ -45,6 +70,10 @@ export type Quote = {
   // kobo per 1 Kash, the rate the quote is locked at
   rate: bigint;
   expiresAt: number;
+  // the wallet a username points to, shown so the sender sees where the Kash goes
+  toAddress?: string;
+  // a crypto wallet send: what lands and how long it usually takes
+  arrives?: { receive: string; minutes: number };
 };
 
 export type PaymentResult = {

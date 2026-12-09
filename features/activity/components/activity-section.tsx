@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useHiddenBalances } from "@/hooks/use-hidden-balances";
 import { useActivity } from "../hooks/use-activity";
 import { ActivityList } from "./activity-list";
+import type { ShownIn } from "./amount";
 
 const PREVIEW_COUNT = 3;
 
@@ -50,7 +51,13 @@ function ActivityError({ message, onRetry }: { message: string; onRetry: () => v
   );
 }
 
-export function ActivitySection({ isPreview = false }: { isPreview?: boolean }) {
+export function ActivitySection({
+  isPreview = false,
+  shownIn = null,
+}: {
+  isPreview?: boolean;
+  shownIn?: ShownIn;
+}) {
   const { data, status, error, refetch } = useActivity();
   const { isHidden } = useHiddenBalances();
   const items = data && isPreview ? data.slice(0, PREVIEW_COUNT) : data;
@@ -73,7 +80,12 @@ export function ActivitySection({ isPreview = false }: { isPreview?: boolean }) 
       )}
       {status === "success" &&
         (items && items.length > 0 ? (
-          <ActivityList items={items} isHidden={isHidden} isGrouped={!isPreview} />
+          <ActivityList
+            items={items}
+            isHidden={isHidden}
+            isGrouped={!isPreview}
+            shownIn={shownIn}
+          />
         ) : (
           <ActivityEmpty />
         ))}

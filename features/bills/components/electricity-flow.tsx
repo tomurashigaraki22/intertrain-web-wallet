@@ -296,6 +296,12 @@ export function electricityRequest(order: ElectricityOrder) {
       ["Meter number", order.meterNumber],
       ["Meter type", order.meterType === "prepaid" ? "Prepaid" : "Postpaid"],
       ["Address", order.customer.address],
-    ] as [string, string][],
+    ].filter(([, value]) => value !== "") as [string, string][],
+    target: {
+      kind: "bill" as const,
+      category: "electricity" as const,
+      ...order.customer.bill,
+      customer: order.meterNumber,
+    },
   };
 }

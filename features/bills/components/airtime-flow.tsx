@@ -7,6 +7,8 @@ import { AmountPad } from "@/components/ui/amount-pad";
 import { Button } from "@/components/ui/button";
 import { PartyMark } from "@/components/ui/party-mark";
 import { formatMoney } from "@/lib/money";
+import type { BillCode } from "../api/schema";
+import { useAirtimeBill } from "../hooks/use-bills";
 import { NETWORK_NAME, formatPhone, maskPhone } from "./networks";
 import { PhoneStep, type PhoneChoice } from "./phone-step";
 
@@ -22,6 +24,7 @@ export type AirtimeOrder = {
   network: PhoneChoice["network"];
   name: string | null;
   kobo: bigint;
+  bill: BillCode;
 };
 
 // who and how much; the page hands the order to the payment flow
@@ -38,6 +41,8 @@ export function AirtimeFlow({
   const [isOnAmount, setIsOnAmount] = useState(false);
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isWaiting, setIsWaiting] = useState(false);
+  const bill = useAirtimeBill(isOnAmount && choice ? choice.network : null);
 
   if (!isOnAmount || !choice) {
     return (
@@ -56,13 +61,19 @@ export function AirtimeFlow({
   }
 
   const kobo = value ? BigInt(Math.round(Number(value) * 100)) : 0n;
-  const submit = () => {
+  const submit = async () => {
     if (kobo < MIN_KOBO) return setError(`The smallest top-up is ${formatMoney("NGN", MIN_KOBO)}.`);
     if (kobo > MAX_KOBO) return setError(`The most at once is ${formatMoney("NGN", MAX_KOBO)}.`);
     if (availableKobo !== null && kobo > availableKobo) {
       return setError(`That's more than your Spend balance.`);
     }
-    onReview({ ...choice, kobo });
+    // the network lookup starts on this screen, so an early tap waits for it rather than refusing
+    setIsWaiting(true);
+    const ready = bill.data ? bill : await bill.refetch({ cancelRefetch: false });
+    setIsWaiting(false);
+    if (!ready.data)
+      return setError(ready.error?.message ?? "We couldn't reach the network. Try again.");
+    onReview({ ...choice, kobo, bill: ready.data });
   };
 
   return (
@@ -76,7 +87,8 @@ export function AirtimeFlow({
           size="xl"
           className="w-full"
           iconEnd={<ArrowRightIcon aria-hidden />}
-          onClick={submit}
+          isLoading={isWaiting}
+          onClick={() => void submit()}
         >
           Review
         </Button>
@@ -103,7 +115,7 @@ export function AirtimeFlow({
           setError(null);
         }}
         presets={PRESETS}
-        error={error}
+        error={error ?? (bill.isError ? bill.error.message : null)}
         hint={
           availableKobo === null ? null : (
             <span className="text-fg-muted">
@@ -131,5 +143,11 @@ export function airtimeRequest(order: AirtimeOrder) {
       ["Phone number", formatPhone(order.phone)],
       ["Network", NETWORK_NAME[order.network]],
     ] as [string, string][],
+    target: {
+      kind: "bill" as const,
+      category: "airtime" as const,
+      ...order.bill,
+      customer: order.phone,
+    },
   };
 }

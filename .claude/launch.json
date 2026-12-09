@@ -1,0 +1,26 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "wallet",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3400
+    },
+    {
+      "name": "mobile-web",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/owner/Desktop/intertrain-wallet-mobile && npx expo start --web --port 8081"
+      ],
+      "port": 8081
+    },
+    {
+      "name": "wallet-3401",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "dev", "--port", "3401"],
+      "port": 3401
+    }
+  ]
+}

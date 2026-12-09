@@ -12,11 +12,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
-import type { DepositNetwork, DepositToken } from "../api/schema";
-import { AddressCard } from "./address-card";
+import { KashAddressCard } from "./kash-address-card";
 import { copyText, shareText } from "./copy";
-import { networksCarrying, TokenTabs } from "./network-picker";
-import { QrCode } from "./qr-code";
+import { QrCode } from "@/components/ui/qr-code";
 
 type Tab = "username" | "crypto";
 
@@ -44,7 +42,7 @@ export function ReceiveScreen({ receiver, onBack }: { receiver: Receiver; onBack
           {(
             [
               ["username", "Kash username", AtSignIcon],
-              ["crypto", "Crypto address", WalletIcon],
+              ["crypto", "Kash address", WalletIcon],
             ] as const
           ).map(([id, label, Icon]) => (
             <button
@@ -108,46 +106,5 @@ function UsernameCode({ receiver }: { receiver: Receiver }) {
 }
 
 function CryptoAddress() {
-  const [token, setToken] = useState<DepositToken>("USDT");
-  const [network, setNetwork] = useState<DepositNetwork["id"]>("tron");
-  const options = networksCarrying(token);
-  const chosen = options.find((option) => option.id === network) ?? options[0];
-
-  return (
-    <div className="flex flex-col gap-4">
-      <TokenTabs
-        value={token}
-        onChange={(next) => {
-          setToken(next);
-          if (!networksCarrying(next).some((option) => option.id === network)) {
-            setNetwork(networksCarrying(next)[0]?.id ?? "base");
-          }
-        }}
-      />
-      <div
-        role="radiogroup"
-        aria-label="Network"
-        className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1"
-      >
-        {options.map((option) => (
-          <button
-            key={option.id}
-            role="radio"
-            type="button"
-            aria-checked={option.id === chosen?.id}
-            onClick={() => setNetwork(option.id)}
-            className={cn(
-              "press h-9 shrink-0 cursor-pointer rounded-pill px-4 type-label-sm transition-[background-color,color,scale]",
-              option.id === chosen?.id
-                ? "bg-brand-bg-subtle text-brand-text ring-1 ring-brand-border ring-inset"
-                : "bg-surface-default text-fg hover:bg-surface-hover"
-            )}
-          >
-            {option.name}
-          </button>
-        ))}
-      </div>
-      {chosen && <AddressCard key={`${token}-${chosen.id}`} token={token} network={chosen} />}
-    </div>
-  );
+  return <KashAddressCard />;
 }

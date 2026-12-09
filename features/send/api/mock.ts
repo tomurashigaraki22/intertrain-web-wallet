@@ -1,7 +1,6 @@
 import { mockCall } from "@/api/mock-call";
-import { NETWORKS, type Network, type Token } from "./chains";
-import { PRICES, SWAP_SPREAD, people, recents } from "./fixtures";
-import type { Person, Recent, WalletQuote } from "./schema";
+import { people, recents, walletNetworks, walletPrices } from "./fixtures";
+import type { Person, Recent, Tag, WalletNetworks, WalletPrice } from "./schema";
 
 export function getRecents(): Promise<Recent[]> {
   return mockCall(recents, []);
@@ -20,13 +19,31 @@ export function findPeople(query: string): Promise<Person[]> {
   return mockCall(found.slice(0, 8), []);
 }
 
-export function getWalletQuote(
-  token: Token["symbol"],
-  network: Network["id"]
-): Promise<WalletQuote> {
-  const spread = token === "USDT" || token === "USDC" ? 0 : SWAP_SPREAD;
-  const perKash = (1 - spread) / PRICES[token];
-  const chain = NETWORKS.find((option) => option.id === network);
-  if (!chain) return Promise.reject(new Error("Kash can't send on that network yet."));
-  return mockCall({ perKash, networkCost: chain.typicalCost, minutes: chain.minutes });
+const tags: Tag[] = [];
+
+export function getTags(): Promise<Tag[]> {
+  return mockCall([...tags], []);
+}
+
+export function addTag(input: Tag): Promise<Tag> {
+  const tag = { tag: input.tag.trim().toLowerCase().replace(/^@/, ""), label: input.label.trim() };
+  if (tags.some((t) => t.tag === tag.tag)) return Promise.reject(new Error("That tag is taken."));
+  tags.push(tag);
+  return mockCall(tag);
+}
+
+export function removeTag(tag: string): Promise<void> {
+  const at = tags.findIndex((t) => t.tag === tag);
+  if (at >= 0) tags.splice(at, 1);
+  return mockCall(undefined);
+}
+
+export function getWalletNetworks(): Promise<WalletNetworks> {
+  return mockCall(walletNetworks, { ...walletNetworks, networks: [] });
+}
+
+export function getWalletPrice(chainId: number, token: string): Promise<WalletPrice> {
+  const price = walletPrices[token];
+  if (!price) return Promise.reject(new Error("We couldn't price this send right now."));
+  return mockCall(chainId === 42161 ? { perKash: 1, networkCost: 0, minutes: 1 } : price);
 }

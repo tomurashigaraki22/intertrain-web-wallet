@@ -25,6 +25,13 @@ describe("activity amounts", () => {
     expect(amountParts(base)).toMatchObject({ whole: "₦77,550", fraction: ".00" });
   });
 
+  it("shows naira payments in the currency Spend is shown in, and Kash moves still in Kash", () => {
+    const usd = { currency: "USD" as const, minorPerKash: 100n, koboPerKash: 155_100n };
+    expect(amountParts(base, usd)).toMatchObject({ whole: "$50", fraction: ".00" });
+    expect(amountParts({ ...base, kash: 50_000_000n }, usd)).toMatchObject({ whole: "50" });
+    expect(amountParts(base, { ...usd, currency: "NGN" })).toMatchObject({ whole: "₦77,550" });
+  });
+
   it("leaves canceled and failed items out of the totals", () => {
     const items = [
       base,

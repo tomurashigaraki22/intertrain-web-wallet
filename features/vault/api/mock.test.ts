@@ -51,10 +51,18 @@ describe("the mocked vault", () => {
     expect(isValidPhrase(RECOVERY_PHRASE.join(" "))).toBe(true);
     expect(isValidPhrase("one two three")).toBe(false);
     await expect(
-      restoreWallet({ phrase: "one two three", pin, hasPasskey: false })
+      restoreWallet({
+        phrase: "one two three",
+        firstName: "Ada",
+        username: "adaobi",
+        pin,
+        hasPasskey: false,
+      })
     ).rejects.toThrow("isn't valid");
     const state = await restoreWallet({
       phrase: RECOVERY_PHRASE.join(" "),
+      firstName: "Ada",
+      username: "adaobi",
       pin,
       hasPasskey: false,
     });

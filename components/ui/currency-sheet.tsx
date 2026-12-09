@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon } from "@worldstreet/icons";
+import { Badge } from "@/components/ui/badge";
 import {
   Sheet,
   SheetContent,
@@ -18,6 +19,8 @@ type CurrencySheetProps = {
   onChange: (code: CurrencyCode) => void;
   // a subset to choose from, with its own heading
   codes?: CurrencyCode[];
+  // shown greyed with Coming soon, not choosable
+  soon?: CurrencyCode[];
   title?: string;
   description?: string;
 };
@@ -28,6 +31,7 @@ export function CurrencySheet({
   value,
   onChange,
   codes,
+  soon = [],
   title = "Display currency",
   description = "Your balance stays in Kash. This only changes the currency its value is shown in.",
 }: CurrencySheetProps) {
@@ -74,6 +78,28 @@ export function CurrencySheet({
               </li>
             );
           })}
+          {CURRENCIES.filter((currency) => soon.includes(currency.code)).map((currency) => (
+            <li key={currency.code}>
+              <div
+                aria-disabled
+                className="flex w-full items-center gap-3 rounded-card px-3 py-3 opacity-disabled"
+              >
+                <span
+                  aria-hidden
+                  className="grid size-10 shrink-0 place-items-center rounded-pill bg-surface-hover text-20"
+                >
+                  {currency.flag}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="type-body font-medium">{currency.name}</span>
+                  <span className="type-caption text-fg-muted">{currency.code}</span>
+                </span>
+                <Badge tone="neutral" variant="subtle" size="xs">
+                  Coming soon
+                </Badge>
+              </div>
+            </li>
+          ))}
         </ul>
       </SheetContent>
     </Sheet>

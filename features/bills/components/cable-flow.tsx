@@ -225,9 +225,13 @@ function PackageStep({
                         </Badge>
                       )}
                     </span>
-                    <span className="type-caption text-fg-muted">
-                      {plan.channels}+ channels · 1 month
-                    </span>
+                    {(plan.channels !== null || plan.days !== null) && (
+                      <span className="type-caption text-fg-muted">
+                        {[plan.channels && `${plan.channels}+ channels`, lengthOf(plan.days)]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    )}
                   </span>
                   <span className="shrink-0 type-body font-medium tabular-nums">
                     {formatMoneyWhole("NGN", plan.kobo)}
@@ -248,6 +252,12 @@ function PackageStep({
   );
 }
 
+function lengthOf(days: number | null) {
+  if (days === null) return null;
+  if (days >= 28 && days <= 31) return "1 month";
+  return days === 1 ? "1 day" : `${days} days`;
+}
+
 export function cableRequest(order: CableOrder) {
   return {
     kind: "cable" as const,
@@ -259,7 +269,13 @@ export function cableRequest(order: CableOrder) {
     rows: [
       ["Customer", order.customer.name],
       ["Smartcard", order.smartcard],
-      ["Package", `${order.plan.name}, 1 month`],
+      ["Package", [order.plan.name, lengthOf(order.plan.days)].filter(Boolean).join(", ")],
     ] as [string, string][],
+    target: {
+      kind: "bill" as const,
+      category: "cable" as const,
+      ...order.plan.bill,
+      customer: order.smartcard,
+    },
   };
 }

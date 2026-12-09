@@ -4,14 +4,16 @@ import {
   ArrowRightIcon,
   AtSignIcon,
   BankIcon,
-  ConnectWalletIcon,
+  GiftIcon,
   InternationalTransferIcon,
   ScanQrCodeIcon,
+  WalletIcon,
   SearchIcon,
   ZapIcon,
   type WorldStreetIcon,
 } from "@worldstreet/icons";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -23,6 +25,7 @@ type Way = {
   icon: WorldStreetIcon;
   href: string;
   badge?: string;
+  soon?: boolean;
 };
 
 const WAYS: Way[] = [
@@ -35,18 +38,45 @@ const WAYS: Way[] = [
   },
   { title: "Bank account", detail: "Any bank in Nigeria", icon: BankIcon, href: "/pay/transfer/" },
   {
-    title: "Crypto wallet",
-    detail: "They pick the token",
-    icon: ConnectWalletIcon,
-    href: "/send/wallet/",
+    title: "Give an Offering",
+    detail: "Scan or type your church's tag",
+    icon: GiftIcon,
+    href: "/send/offering/",
+    badge: "Free",
   },
   {
     title: "Abroad",
     detail: "Kenya, Ghana, the UK",
     icon: InternationalTransferIcon,
     href: "/pay/send-abroad/",
+    soon: true,
+  },
+  {
+    title: "Crypto wallet",
+    detail: "Any network, the token they want",
+    icon: WalletIcon,
+    href: "/send/wallet/",
   },
 ];
+
+function WayLink({ way, children }: { way: Way; children: ReactNode }) {
+  const shape = "relative flex h-full flex-col gap-6 rounded-dialog bg-surface-default p-4";
+  if (way.soon) {
+    return (
+      <div aria-disabled className={`${shape} cursor-not-allowed opacity-50`}>
+        {children}
+      </div>
+    );
+  }
+  return (
+    <Link
+      href={way.href}
+      className={`press group ${shape} transition-[background-color,scale] hover:bg-surface-hover`}
+    >
+      {children}
+    </Link>
+  );
+}
 
 function Recents() {
   const { data, status, refetch } = useRecents();
@@ -135,25 +165,28 @@ export function SendHub() {
             const Icon = way.icon;
             return (
               <li key={way.title}>
-                <Link
-                  href={way.href}
-                  className="press group relative flex h-full flex-col gap-6 rounded-dialog bg-surface-default p-4 transition-[background-color,scale] hover:bg-surface-hover"
-                >
+                <WayLink way={way}>
                   <span className="flex items-start justify-between">
                     <span className="grid size-11 place-items-center rounded-pill bg-surface-elevated text-fg shadow-raised">
                       <Icon aria-hidden className="size-icon-sm" />
                     </span>
-                    {way.badge && (
-                      <Badge tone="success" variant="subtle" size="xs">
-                        {way.badge}
+                    {way.soon ? (
+                      <Badge tone="neutral" variant="subtle" size="xs">
+                        Coming soon
                       </Badge>
+                    ) : (
+                      way.badge && (
+                        <Badge tone="success" variant="subtle" size="xs">
+                          {way.badge}
+                        </Badge>
+                      )
                     )}
                   </span>
                   <span className="flex flex-col gap-0.5">
                     <span className="type-body font-medium">{way.title}</span>
                     <span className="type-caption text-fg-muted">{way.detail}</span>
                   </span>
-                </Link>
+                </WayLink>
               </li>
             );
           })}

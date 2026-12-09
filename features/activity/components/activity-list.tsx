@@ -6,7 +6,7 @@ import { PartyMark } from "@/components/ui/party-mark";
 import type { TransactionStatus } from "@/lib/transaction-states";
 import { cn } from "@/lib/utils";
 import type { Activity } from "../api/schema";
-import { amountParts, amountUnit, didMove } from "./amount";
+import { amountParts, amountUnit, didMove, type ShownIn } from "./amount";
 
 const STATUS: Record<Activity["status"], TransactionStatus | null> = {
   success: null,
@@ -37,10 +37,12 @@ function ActivityRow({
   item,
   isHidden,
   showDay,
+  shownIn,
 }: {
   item: Activity;
   isHidden: boolean;
   showDay: boolean;
+  shownIn: ShownIn;
 }) {
   const status = STATUS[item.status];
   const sign = item.direction === "in" ? "+" : item.direction === "out" ? "−" : "";
@@ -86,7 +88,7 @@ function ActivityRow({
             </span>
             {!isHidden && <span aria-hidden>{sign}</span>}
             <Amount
-              parts={amountParts(item)}
+              parts={amountParts(item, shownIn)}
               unit={amountUnit(item)}
               isHidden={isHidden}
               fractionClassName="text-inherit"
@@ -114,16 +116,18 @@ export function ActivityList({
   items,
   isHidden = false,
   isGrouped = false,
+  shownIn = null,
 }: {
   items: Activity[];
   isHidden?: boolean;
   isGrouped?: boolean;
+  shownIn?: ShownIn;
 }) {
   if (!isGrouped) {
     return (
       <ul className="flex flex-col rounded-card bg-surface-default px-4 py-1">
         {items.map((item) => (
-          <ActivityRow key={item.id} item={item} isHidden={isHidden} showDay />
+          <ActivityRow key={item.id} item={item} isHidden={isHidden} shownIn={shownIn} showDay />
         ))}
       </ul>
     );
@@ -135,7 +139,13 @@ export function ActivityList({
           <h3 className="px-1 type-label text-fg-muted">{group.label}</h3>
           <ul className="flex flex-col rounded-card bg-surface-default px-4 py-1">
             {group.items.map((item) => (
-              <ActivityRow key={item.id} item={item} isHidden={isHidden} showDay={false} />
+              <ActivityRow
+                key={item.id}
+                item={item}
+                isHidden={isHidden}
+                shownIn={shownIn}
+                showDay={false}
+              />
             ))}
           </ul>
         </section>

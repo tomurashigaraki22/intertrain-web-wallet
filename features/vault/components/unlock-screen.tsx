@@ -5,12 +5,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { GroupLogo } from "@/components/ui/group-logo";
 import { KashMark } from "@/components/ui/kash-mark";
 import { PinPad } from "@/components/ui/pin-pad";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { ease } from "@/lib/motion-tokens";
 import { useUnlockWithPasskey, useUnlockWithPin, useVault } from "../hooks/use-vault";
-import { OceanWaves } from "@/components/patterns/ocean-waves";
+import { Engraving } from "@/components/patterns/engraving";
 
 type Method = "choose" | "pin";
 
@@ -60,11 +61,12 @@ export function UnlockScreen({
 
   return (
     <main className="dark onboarding-surface fixed inset-x-0 top-0 h-dvh overflow-y-auto text-fg">
-      <OceanWaves />
+      <Engraving />
       <div className="relative mx-auto flex min-h-full w-full max-w-phone flex-col px-6 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
         <header className="flex h-12 items-center gap-2 text-fg-secondary tiny:hidden">
           <KashMark className="size-6" />
           <span className="type-label">Kash</span>
+          <GroupLogo className="ml-auto h-6" />
         </header>
 
         <div className="flex flex-col items-center gap-4 pt-6 text-center short:gap-2 short:pt-2">

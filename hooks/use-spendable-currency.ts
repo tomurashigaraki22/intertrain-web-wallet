@@ -3,16 +3,19 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { isCurrencyCode, type CurrencyCode } from "@/lib/currency";
 
-// the markets where Spend is held in local money
-export const SPENDABLE_CURRENCIES: CurrencyCode[] = ["NGN", "KES", "GHS", "ZAR"];
+// what Spend can be shown in: dollars by default, or local money
+export const SPENDABLE_CURRENCIES: CurrencyCode[] = ["USD", "NGN", "KES", "GHS", "ZAR"];
 
-const KEY = "kash.spendable-currency";
+// a new key: phones that saved naira back when it was the only choice start in dollars once
+const KEY = "kash.spend-shown-in";
+const OLD_KEY = "kash.spendable-currency";
 const EVENT = "kash:spendable-currency";
-const FALLBACK: CurrencyCode = "NGN";
+const FALLBACK: CurrencyCode = "USD";
 let memory: CurrencyCode = FALLBACK;
 
 function read(): CurrencyCode {
   try {
+    localStorage.removeItem(OLD_KEY);
     const stored = localStorage.getItem(KEY);
     return isCurrencyCode(stored) && SPENDABLE_CURRENCIES.includes(stored) ? stored : FALLBACK;
   } catch {

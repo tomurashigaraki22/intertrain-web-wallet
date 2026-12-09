@@ -67,6 +67,8 @@ type AppShellProps = Omit<React.ComponentProps<"div">, "title"> & {
   actions?: React.ReactNode;
   aside?: React.ReactNode;
   logo?: React.ReactNode;
+  // sits at the foot of the wide rail, such as the group's logo
+  railFooter?: React.ReactNode;
   dock?: React.ReactNode;
 };
 
@@ -81,6 +83,7 @@ function AppShell({
   actions,
   aside,
   logo,
+  railFooter,
   dock,
   children,
   className,
@@ -121,6 +124,7 @@ function AppShell({
             labelClassName="sr-only type-body xl:not-sr-only"
           />
         ))}
+        {railFooter && <div className="mt-auto hidden px-3 xl:block">{railFooter}</div>}
       </nav>
 
       <div className="flex min-w-0 flex-1 flex-col md:max-w-phone">

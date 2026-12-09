@@ -3,6 +3,8 @@
 import {
   AlertCircleIcon,
   ArrowRightIcon,
+  BankIcon,
+  ChevronRightIcon,
   CircleCheckIcon,
   SearchIcon,
   UserPlusIcon,
@@ -13,7 +15,16 @@ import { AmountPad } from "@/components/ui/amount-pad";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PartyMark } from "@/components/ui/party-mark";
+import { SearchInput } from "@/components/ui/search-input";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { brandIdOf } from "@/lib/brands";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Bank, Recipient } from "../api/schema";
@@ -31,6 +42,28 @@ type Payee = { name: string; accountNumber: string; bank: Bank; shouldSave: bool
 type Step = "recipient" | "account" | "amount";
 
 export type TransferOrder = Payee & { kobo: bigint; note: string };
+
+function bankParty(id: string) {
+  const brand = brandIdOf(id);
+  return brand ? { type: "brand" as const, id: brand } : { type: "self" as const };
+}
+
+// banks without a logo of their own get a plain bank mark, not the generic transfer arrows
+function BankMark({ id, className }: { id: string; className: string }) {
+  const brand = brandIdOf(id);
+  if (brand) return <PartyMark party={{ type: "brand", id: brand }} className={className} />;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid shrink-0 place-items-center rounded-pill bg-hero text-hero-fg",
+        className
+      )}
+    >
+      <BankIcon className="size-1/2" />
+    </span>
+  );
+}
 
 const mask = (accountNumber: string) => `${accountNumber.slice(0, 3)}****${accountNumber.slice(7)}`;
 
@@ -107,7 +140,7 @@ function RecipientStep({
       steps={3}
       onBack={onBack}
       title="Send to a bank"
-      description="To any Phoenix MFB account, from your Spend balance."
+      description="To any Nigerian bank account, from your Spend balance."
     >
       <Button
         variant="secondary"
@@ -179,10 +212,7 @@ function RecipientStep({
                     }
                     className="press flex w-full cursor-pointer items-center gap-3 rounded-card px-2 py-2.5 text-left transition-[background-color,scale] hover:bg-surface-hover disabled:cursor-default"
                   >
-                    <PartyMark
-                      party={{ type: "brand", id: recipient.bankId }}
-                      className="size-11"
-                    />
+                    <BankMark id={recipient.bankId} className="size-11" />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate type-body font-medium">{recipient.name}</span>
                       <span className="truncate type-caption text-fg-muted tabular-nums">
@@ -202,8 +232,9 @@ function RecipientStep({
 }
 
 function AccountStep({ onBack, onNext }: { onBack: () => void; onNext: (payee: Payee) => void }) {
-  // one bank for now, so there is nothing to pick
-  const bank = useBanks().data?.[0] ?? null;
+  const banks = useBanks();
+  const [bank, setBank] = useState<Bank | null>(null);
+  const [isPicking, setIsPicking] = useState(false);
   const [accountNumber, setAccountNumber] = useState("");
   const [shouldSave, setShouldSave] = useState(true);
   const [hasTried, setHasTried] = useState(false);
@@ -213,7 +244,7 @@ function AccountStep({ onBack, onNext }: { onBack: () => void; onNext: (payee: P
   const error = !hasTried
     ? null
     : !bank
-      ? "We couldn't reach the bank. Try again in a moment."
+      ? "Choose the bank first."
       : !isComplete
         ? "Account numbers have 10 digits."
         : resolved.isError
@@ -247,13 +278,33 @@ function AccountStep({ onBack, onNext }: { onBack: () => void; onNext: (payee: P
       }
     >
       <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-3 rounded-card bg-surface-default px-4 py-3">
-          <PartyMark party={{ type: "brand", id: "phoenix" }} className="size-10" />
+        <button
+          type="button"
+          onClick={() => setIsPicking(true)}
+          className="press flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-card bg-surface-default px-4 py-3 text-left transition-[background-color,scale] hover:bg-surface-hover"
+        >
+          {bank && <BankMark id={bank.id} className="size-10" />}
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="type-body font-medium">Phoenix Microfinance Bank</span>
-            <span className="type-caption text-fg-muted">Kash sends to Phoenix MFB accounts</span>
+            <span className="type-caption text-fg-muted">Bank</span>
+            <span className={cn("truncate type-body font-medium", !bank && "text-fg-muted")}>
+              {bank?.name ??
+                (banks.isError ? "Banks didn't load. Tap to try again." : "Choose a bank")}
+            </span>
           </span>
-        </div>
+          <ChevronRightIcon aria-hidden className="size-glyph-sm text-fg-muted" />
+        </button>
+        <BankSheet
+          isOpen={isPicking}
+          onOpenChange={setIsPicking}
+          banks={banks.data ?? null}
+          isError={banks.isError}
+          onRetry={() => void banks.refetch()}
+          onPick={(picked) => {
+            setBank(picked);
+            setIsPicking(false);
+            setHasTried(false);
+          }}
+        />
 
         <label className="flex flex-col gap-2">
           <span className="type-label text-fg-secondary">Account number</span>
@@ -393,7 +444,7 @@ function AmountStep({
         onClick={onBack}
         className="press mx-auto -mt-4 flex max-w-full cursor-pointer items-center gap-2 rounded-pill bg-surface-default py-1.5 pr-3.5 pl-1.5 transition-[background-color,scale] hover:bg-surface-hover"
       >
-        <PartyMark party={{ type: "brand", id: payee.bank.id }} className="size-7" />
+        <BankMark id={payee.bank.id} className="size-7" />
         <span className="truncate type-label-sm">
           {payee.name} · {payee.bank.name}
         </span>
@@ -431,7 +482,12 @@ export function transferRequest(order: TransferOrder) {
     pocket: "spendable" as const,
     title: order.name,
     detail: `${order.bank.name} · ${mask(order.accountNumber)}`,
-    party: { type: "brand" as const, id: order.bank.id },
+    party: bankParty(order.bank.id),
+    target: {
+      kind: "bank_transfer" as const,
+      bankCode: order.bank.id,
+      accountNumber: order.accountNumber,
+    },
     amount: { unit: "kobo" as const, value: order.kobo },
     rows: [
       ["Account name", order.name],
@@ -440,4 +496,77 @@ export function transferRequest(order: TransferOrder) {
       ...(order.note ? [["Note", order.note] as [string, string]] : []),
     ] as [string, string][],
   };
+}
+
+function BankSheet({
+  isOpen,
+  onOpenChange,
+  banks,
+  isError,
+  onRetry,
+  onPick,
+}: {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  banks: Bank[] | null;
+  isError: boolean;
+  onRetry: () => void;
+  onPick: (bank: Bank) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const shown = (banks ?? []).filter((bank) => bank.name.toLowerCase().includes(needle));
+  return (
+    <Sheet open={isOpen} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="bottom"
+        className="max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-dialog px-6 pt-6 pb-[max(env(safe-area-inset-bottom),1.5rem)]"
+      >
+        <SheetHeader className="p-0 text-left">
+          <SheetTitle className="type-heading-3">Choose a bank</SheetTitle>
+          <SheetDescription className="type-body-sm text-fg-muted">
+            Any Nigerian bank or app.
+          </SheetDescription>
+        </SheetHeader>
+        <div className="mt-4 flex flex-col gap-3">
+          <SearchInput
+            placeholder="Search banks"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          {isError ? (
+            <div className="flex flex-col items-center gap-3 py-8 text-center">
+              <p className="type-body-sm text-fg-muted">The bank list didn&apos;t load.</p>
+              <Button variant="secondary" size="sm" onClick={onRetry}>
+                Try again
+              </Button>
+            </div>
+          ) : !banks ? (
+            <div className="flex flex-col gap-2">
+              {[0, 1, 2, 3].map((row) => (
+                <Skeleton key={row} className="h-12 rounded-card" />
+              ))}
+            </div>
+          ) : shown.length === 0 ? (
+            <p className="py-8 text-center type-body-sm text-fg-muted">No bank matches that.</p>
+          ) : (
+            <ul className="flex flex-col">
+              {shown.map((bank) => (
+                <li key={bank.id}>
+                  <button
+                    type="button"
+                    onClick={() => onPick(bank)}
+                    className="press flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-card px-2 py-2 text-left transition-[background-color,scale] hover:bg-surface-hover"
+                  >
+                    <BankMark id={bank.id} className="size-9" />
+                    <span className="truncate type-body">{bank.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
 }

@@ -17,9 +17,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Stagger, StaggerItem } from "@/components/ui/stagger";
 import type { CurrencyCode } from "@/lib/currency";
 import { formatMoney } from "@/lib/money";
+import { hasInternet } from "../api";
 
 type Service = {
   title: string;
@@ -27,6 +29,7 @@ type Service = {
   icon: WorldStreetIcon;
   href: string;
   badge?: ReactNode;
+  soon?: boolean;
 };
 
 const GROUPS: { title: string; services: Service[] }[] = [
@@ -44,6 +47,7 @@ const GROUPS: { title: string; services: Service[] }[] = [
         detail: "Ghana, Kenya, South Africa and the UK",
         icon: InternationalTransferIcon,
         href: "/pay/send-abroad/",
+        soon: true,
       },
     ],
   },
@@ -79,12 +83,16 @@ const GROUPS: { title: string; services: Service[] }[] = [
         icon: CableTvIcon,
         href: "/pay/cable/",
       },
-      {
-        title: "Internet",
-        detail: "Spectranet, Smile and ipNX",
-        icon: InternetIcon,
-        href: "/pay/internet/",
-      },
+      ...(hasInternet
+        ? [
+            {
+              title: "Internet",
+              detail: "Spectranet, Smile and ipNX",
+              icon: InternetIcon,
+              href: "/pay/internet/",
+            },
+          ]
+        : []),
     ],
   },
   {
@@ -95,6 +103,7 @@ const GROUPS: { title: string; services: Service[] }[] = [
         detail: "Buy and sell Kash with naira, escrow protected",
         icon: P2pTradingIcon,
         href: "/p2p/",
+        soon: true,
       },
     ],
   },
@@ -104,7 +113,7 @@ const GROUPS: { title: string; services: Service[] }[] = [
 export function PayServices({
   spendable,
 }: {
-  spendable: { minor: bigint; currency: CurrencyCode } | null;
+  spendable: { minor: bigint; oldMinor?: bigint; currency: CurrencyCode } | null;
 }) {
   return (
     <Stagger className="flex flex-col gap-7 px-gutter pt-2 pb-stack-lg md:px-0">
@@ -121,6 +130,15 @@ export function PayServices({
               <span className="font-sans text-24 font-semibold tracking-tight tabular-nums">
                 {formatMoney(spendable.currency, spendable.minor)}
               </span>
+            )}
+            {spendable && (spendable.oldMinor ?? 0n) > 0n && (
+              <Link
+                href="/"
+                className="type-caption text-hero-muted underline-offset-2 hover:underline"
+              >
+                + {formatMoney(spendable.currency, spendable.oldMinor ?? 0n)} in old Spend. Move it
+                in from Home
+              </Link>
             )}
           </div>
           <Button
@@ -165,7 +183,13 @@ function ServiceRow({ service }: { service: Service }) {
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-2 type-body font-medium">
           {service.title}
-          {service.badge}
+          {service.soon ? (
+            <Badge tone="neutral" variant="subtle" size="xs">
+              Coming soon
+            </Badge>
+          ) : (
+            service.badge
+          )}
         </span>
         <span className="truncate type-caption text-fg-muted">{service.detail}</span>
       </span>
@@ -175,6 +199,13 @@ function ServiceRow({ service }: { service: Service }) {
   const className =
     "press flex w-full cursor-pointer items-center gap-3 rounded-card px-2.5 py-3 text-left transition-[background-color,scale] hover:bg-surface-hover";
 
+  if (service.soon) {
+    return (
+      <div aria-disabled className={`${className} cursor-not-allowed opacity-50`}>
+        {body}
+      </div>
+    );
+  }
   return (
     <Link href={service.href} className={className}>
       {body}

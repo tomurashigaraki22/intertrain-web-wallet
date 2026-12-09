@@ -15,15 +15,17 @@ import { formatAmount } from "./format";
 import { Processing } from "./processing";
 import { Receipt } from "./receipt";
 
+const shortAddress = (address: string) => `${address.slice(0, 10)}…${address.slice(-6)}`;
+
 const POCKET = { kash: "Kash ESP", spendable: "Spend" } as const;
-const RATE_LOCKED = new Set<PaymentRequest["kind"]>(["cash_out", "send_abroad", "send"]);
+const RATE_LOCKED = new Set<PaymentRequest["kind"]>(["send_abroad", "send"]);
 
 // Kash to a Kash user doesn't convert, so there is no rate to lock
 function isRateLocked(request: PaymentRequest) {
   return RATE_LOCKED.has(request.kind) && request.party.type !== "person";
 }
 // crypto that leaves the wallet can't be pulled back, so these take a deliberate slide first
-const SLIDE_TO = new Set<PaymentRequest["kind"]>(["send", "cash_out"]);
+const SLIDE_TO = new Set<PaymentRequest["kind"]>(["send"]);
 
 type FlowProps = {
   request: PaymentRequest;
@@ -99,6 +101,7 @@ export function PaymentFlow({ request, onBack, onDone, onPaid, verb = "Pay" }: F
           quote={quote.data}
           isLoading={quote.isPending}
           isError={quote.isError}
+          quoteError={quote.error?.message ?? null}
           verb={verb}
           unit={request.amount.unit}
           failure={failure}
@@ -124,6 +127,13 @@ export function PaymentFlow({ request, onBack, onDone, onPaid, verb = "Pay" }: F
         {request.rows.map(([label, value]) => (
           <Row key={label} label={label} value={value} />
         ))}
+        {quote.data?.toAddress && <Row label="Wallet" value={shortAddress(quote.data.toAddress)} />}
+        {quote.data?.arrives && (
+          <>
+            <Row label="They get" isStrong value={`≈ ${quote.data.arrives.receive}`} />
+            <Row label="Usually arrives" value={`In about ${quote.data.arrives.minutes} min`} />
+          </>
+        )}
         <Row
           label="Fee"
           value={
@@ -168,12 +178,12 @@ function Row({
 }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-line-subtle py-3.5 last:border-b-0">
-      <dt className="type-body-sm text-fg-muted">{label}</dt>
+      <dt className="shrink-0 type-body-sm text-fg-muted">{label}</dt>
       <dd
         className={
           isStrong
-            ? "text-right type-body font-semibold tabular-nums"
-            : "text-right type-body-sm font-medium tabular-nums"
+            ? "min-w-0 text-right type-body font-semibold tabular-nums wrap-anywhere"
+            : "min-w-0 text-right type-body-sm font-medium tabular-nums wrap-anywhere"
         }
       >
         {value}
@@ -208,6 +218,7 @@ function ReviewFooter({
   quote,
   isLoading,
   isError,
+  quoteError,
   verb,
   unit,
   failure,
@@ -218,6 +229,7 @@ function ReviewFooter({
   quote: Quote | undefined;
   isLoading: boolean;
   isError: boolean;
+  quoteError: string | null;
   verb: string;
   unit: PaymentRequest["amount"]["unit"];
   failure: string | null;
@@ -231,7 +243,7 @@ function ReviewFooter({
     return (
       <>
         <p role="alert" className="text-center type-body-sm text-error-text">
-          We couldn&apos;t get a price. Check your connection.
+          {quoteError ?? "We couldn't get a price. Check your connection."}
         </p>
         <Button
           size="xl"

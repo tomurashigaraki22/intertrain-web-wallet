@@ -12,44 +12,52 @@ export type NameDetails = { firstName: string; username: string };
 function clean(value: string) {
   return value
     .toLowerCase()
-    .replace(/[^a-z0-9._]/g, "")
+    .replace(/[^a-z0-9_]/g, "")
     .slice(0, 20);
 }
 
 export function NameStep({
   initial,
+  knownUsername = null,
   onBack,
   onNext,
   step,
   steps,
 }: {
   initial: NameDetails;
+  // a restored wallet's username from the registry: shown, not changed
+  knownUsername?: string | null;
   onBack: () => void;
   onNext: (details: NameDetails) => void;
   step: number;
   steps: number;
 }) {
   const [firstName, setFirstName] = useState(initial.firstName);
-  const [username, setUsername] = useState(initial.username);
+  const [typed, setTyped] = useState(initial.username);
+  const username = knownUsername ?? typed;
   const [hasTried, setHasTried] = useState(false);
-  const check = useUsernameCheck(username);
-  const isReady =
-    firstName.trim().length > 0 &&
-    check.isWellFormed &&
-    check.isSettled &&
-    check.data?.isAvailable === true;
+  const check = useUsernameCheck(knownUsername ? "" : username);
+  const isUsernameReady =
+    knownUsername !== null ||
+    (check.isWellFormed && check.isSettled && check.data?.isAvailable === true);
+  const isReady = firstName.trim().length > 0 && isUsernameReady;
 
-  const status = !username
-    ? { tone: "muted", text: "3 to 20 letters or numbers. Dots and underscores are fine." }
-    : !check.isWellFormed
-      ? { tone: "error", text: "Use 3 to 20 letters or numbers, starting and ending with one." }
-      : !check.isSettled || check.isFetching
-        ? { tone: "muted", text: "Checking…" }
-        : check.isError
-          ? { tone: "error", text: "We couldn't check that name. Try again in a moment." }
-          : check.data?.isAvailable
-            ? { tone: "ok", text: `@${username} is yours if you want it.` }
-            : { tone: "error", text: `@${username} is taken.` };
+  const status = knownUsername
+    ? { tone: "ok", text: `@${knownUsername} is still yours.` }
+    : !username
+      ? { tone: "muted", text: "3 to 20 letters, numbers or underscores." }
+      : !check.isWellFormed
+        ? {
+            tone: "error",
+            text: "Start with a letter, then 2 to 19 letters, numbers or underscores.",
+          }
+        : !check.isSettled || check.isFetching
+          ? { tone: "muted", text: "Checking…" }
+          : check.isError
+            ? { tone: "error", text: "We couldn't check that name. Try again in a moment." }
+            : check.data?.isAvailable
+              ? { tone: "ok", text: `@${username} is yours if you want it.` }
+              : { tone: "error", text: `@${username} is taken.` };
 
   const nameError = hasTried && !firstName.trim() ? "Enter your first name." : null;
 
@@ -58,8 +66,12 @@ export function NameStep({
       step={step}
       steps={steps}
       onBack={onBack}
-      title="What should we call you?"
-      description="Your username is how people send you money. You can't change it later."
+      title={knownUsername ? "Welcome back" : "What should we call you?"}
+      description={
+        knownUsername
+          ? "We found your username. Add your first name so people know it's you."
+          : "Your username is how people send you money. You can't change it later."
+      }
       footer={
         <Button
           size="xl"
@@ -105,7 +117,8 @@ export function NameStep({
               autoCapitalize="none"
               spellCheck={false}
               value={username}
-              onChange={(event) => setUsername(clean(event.target.value))}
+              readOnly={knownUsername !== null}
+              onChange={(event) => setTyped(clean(event.target.value))}
               aria-invalid={hasTried && status.tone === "error" ? true : undefined}
               aria-describedby="username-status"
               className="h-control-lg pl-9"
@@ -132,7 +145,7 @@ export function NameStep({
                   key={suggestion}
                   variant="secondary"
                   size="sm"
-                  onClick={() => setUsername(suggestion)}
+                  onClick={() => setTyped(suggestion)}
                 >
                   @{suggestion}
                 </Button>

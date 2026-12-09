@@ -46,6 +46,7 @@ export async function verifyMeter(input: MeterLookup): Promise<MeterCustomer> {
     name: pick(customerNames, meterNumber),
     address: pick(streets, meterNumber),
     owedKobo: meterType === "postpaid" ? 1_245_000n : 0n,
+    bill: { billerCode: `BIL-${disco}`, itemCode: `${disco}-${meterType}` },
   });
 }
 

@@ -27,6 +27,7 @@ import { GlassAction } from "@/components/ui/glass-action";
 import { useDisplayCurrency } from "@/hooks/use-display-currency";
 import { SPENDABLE_CURRENCIES, useSpendableCurrency } from "@/hooks/use-spendable-currency";
 import { KASH_VALUE_CURRENCIES } from "@/lib/currency";
+import { priced } from "../lib/priced";
 import { formatKash, formatMoneyWhole, kashParts, kashToMinor, moneyParts } from "@/lib/money";
 import { duration, ease } from "@/lib/motion-tokens";
 import type { Balances, Pocket } from "../api/schema";
@@ -72,18 +73,22 @@ function usePocketCurrency(pocket: Pocket) {
 
 function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
   const { isHidden, toggle } = useHiddenBalances();
-  const { currency, setCurrency } = usePocketCurrency(pocket);
+  const { currency: chosen, setCurrency } = usePocketCurrency(pocket);
+  const { currency, rate } = priced(balances, chosen);
   const [isPickingCurrency, setIsPickingCurrency] = useState(false);
   const reduced = useReducedMotion() ?? false;
   const amount = pocket === "kash" ? balances.kash : balances.spendable;
   const figure =
-    pocket === "kash"
-      ? kashParts(amount)
-      : moneyParts(currency, kashToMinor(amount, balances.rates[currency]));
+    pocket === "kash" ? kashParts(amount) : moneyParts(currency, kashToMinor(amount, rate));
+  const old = balances.oldSpend ?? 0n;
   const reference =
     pocket === "kash"
-      ? `≈ ${formatMoneyWhole(currency, kashToMinor(amount, balances.rates[currency]))}`
-      : `≈ ${formatKash(amount)}`;
+      ? currency === "USD"
+        ? `≈ ${formatMoneyWhole("USD", kashToMinor(amount, balances.rates.USD))}`
+        : `≈ ${formatMoneyWhole(currency, kashToMinor(amount, rate))} · ${formatMoneyWhole("USD", kashToMinor(amount, balances.rates.USD))}`
+      : old > 0n
+        ? `+ ${formatMoneyWhole(currency, kashToMinor(old, rate))} in old Spend. Tap Move to bring it in`
+        : `≈ ${formatKash(amount)}`;
 
   return (
     <section
@@ -169,8 +174,8 @@ function Hero({ pocket, balances }: { pocket: Pocket; balances: Balances }) {
         {...(pocket === "spendable"
           ? {
               codes: SPENDABLE_CURRENCIES,
-              title: "Spend currency",
-              description: "Spend holds your local money. Pick the currency you spend in.",
+              title: "Show Spend in",
+              description: "Dollars by default. Switch to naira or another local currency.",
             }
           : {
               codes: KASH_VALUE_CURRENCIES,
@@ -192,7 +197,8 @@ function BackTab({
   onSwap: () => void;
 }) {
   const { isHidden } = useHiddenBalances();
-  const { currency } = usePocketCurrency(pocket);
+  const { currency: chosen } = usePocketCurrency(pocket);
+  const { currency, rate } = priced(balances, chosen);
   const amount = pocket === "kash" ? balances.kash : balances.spendable;
 
   return (
@@ -208,9 +214,7 @@ function BackTab({
       <span className="flex items-center gap-1 type-body text-fg">
         <Amount
           parts={
-            pocket === "kash"
-              ? kashParts(amount)
-              : moneyParts(currency, kashToMinor(amount, balances.rates[currency]))
+            pocket === "kash" ? kashParts(amount) : moneyParts(currency, kashToMinor(amount, rate))
           }
           isHidden={isHidden}
         />

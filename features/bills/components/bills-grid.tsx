@@ -2,6 +2,7 @@
 
 import {
   AirtimeIcon,
+  BankTransferIcon,
   CableTvIcon,
   ElectricityIcon,
   InternationalTransferIcon,
@@ -12,17 +13,20 @@ import {
   type WorldStreetIcon,
 } from "@worldstreet/icons";
 import Link from "next/link";
+import { hasInternet } from "../api";
 
-type Service = { label: string; icon: WorldStreetIcon; href: string };
+type Service = { label: string; icon: WorldStreetIcon; href: string; soon?: boolean };
 
 const SERVICES: Service[] = [
   { label: "Airtime", icon: AirtimeIcon, href: "/pay/airtime/" },
   { label: "Data", icon: MobileDataIcon, href: "/pay/data/" },
   { label: "Electricity", icon: ElectricityIcon, href: "/pay/electricity/" },
   { label: "Cable TV", icon: CableTvIcon, href: "/pay/cable/" },
-  { label: "Internet", icon: InternetIcon, href: "/pay/internet/" },
-  { label: "Send abroad", icon: InternationalTransferIcon, href: "/pay/send-abroad/" },
-  { label: "P2P market", icon: P2pTradingIcon, href: "/p2p/" },
+  hasInternet
+    ? { label: "Internet", icon: InternetIcon, href: "/pay/internet/" }
+    : { label: "Transfer", icon: BankTransferIcon, href: "/pay/transfer/" },
+  { label: "Send abroad", icon: InternationalTransferIcon, href: "/pay/send-abroad/", soon: true },
+  { label: "P2P market", icon: P2pTradingIcon, href: "/p2p/", soon: true },
   { label: "More", icon: MoreIcon, href: "/pay/" },
 ];
 
@@ -37,9 +41,17 @@ function ServiceTile({ service }: { service: Service }) {
         <Icon aria-hidden className="size-icon-md" />
       </span>
       <span className="type-caption text-center text-fg">{service.label}</span>
+      {service.soon && <span className="type-caption text-fg-muted">Coming soon</span>}
     </>
   );
 
+  if (service.soon) {
+    return (
+      <div aria-disabled className={`${tile} cursor-not-allowed opacity-50`}>
+        {body}
+      </div>
+    );
+  }
   return (
     <Link href={service.href} className={tile}>
       {body}

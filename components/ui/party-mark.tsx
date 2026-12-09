@@ -12,7 +12,20 @@ export function PartyMark({ party, className }: { party: Party; className?: stri
     return <UserAvatar seed={party.username} className={cn("size-11", className)} />;
   }
   if (party.type === "brand") {
-    const brand: { logo: string; tile?: string } = BRANDS[party.id];
+    const brand: { logo: string; tile?: string } | { initials: string } = BRANDS[party.id];
+    if ("initials" in brand) {
+      return (
+        <span
+          aria-hidden
+          className={cn(
+            "grid size-11 shrink-0 place-items-center rounded-pill bg-surface-default type-label-sm font-semibold text-fg-secondary ring-1 ring-line-subtle ring-inset",
+            className
+          )}
+        >
+          {brand.initials}
+        </span>
+      );
+    }
     return (
       <span
         aria-hidden

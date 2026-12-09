@@ -5,7 +5,7 @@ import { cableCustomerSchema, internetCustomerSchema, meterCustomerSchema } from
 describe("utility lookups match the contract", () => {
   it("returns valid customers", async () => {
     const meter = await verifyMeter({
-      disco: "jed",
+      disco: "eedc",
       meterType: "postpaid",
       meterNumber: "12345678901",
     });

@@ -31,6 +31,7 @@ export default defineConfig([
   globalIgnores([
     ".next/**",
     "out/**",
+    "android/**",
     "coverage/**",
     "node_modules/**",
     "vendor/**",

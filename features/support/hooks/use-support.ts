@@ -25,6 +25,8 @@ export function useConversation(firstName: string) {
       queryKey: chatKey,
       queryFn: () => supportApi.getConversation({ firstName, language: readSupportLanguage() }),
       enabled: firstName !== "",
+      // a person on the desk answers in their own time, so an open chat checks for replies
+      refetchInterval: 15_000,
     })
   );
 }

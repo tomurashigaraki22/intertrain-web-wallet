@@ -4,6 +4,7 @@ import {
   CardIcon,
   HomeIcon,
   PayIcon,
+  ScanToPayIcon,
   SendIcon,
   UserIcon,
   type WorldStreetIcon,
@@ -19,6 +20,7 @@ type DockItem = { href: string; label: string; icon: WorldStreetIcon };
 const DOCK_ITEMS: DockItem[] = [
   { href: "/", label: "Home", icon: HomeIcon },
   { href: "/pay/", label: "Pay", icon: PayIcon },
+  { href: "/send/scan/", label: "Scan", icon: ScanToPayIcon },
   { href: "/cards/", label: "Cards", icon: CardIcon },
   { href: "/me/", label: "Me", icon: UserIcon },
 ];

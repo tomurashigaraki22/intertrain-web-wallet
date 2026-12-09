@@ -1,6 +1,7 @@
 "use client";
 
 import { AtSignIcon, CameraOffIcon, XIcon } from "@worldstreet/icons";
+import jsQR from "jsqr";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -11,39 +12,63 @@ type Status = "starting" | "scanning" | "denied" | "unsupported" | "wrong-code";
 
 const MAX_MISSES = 120;
 
-// Chrome on Android has a built-in QR reader; Safari doesn't yet
 function detectorClass() {
   return (window as unknown as { BarcodeDetector?: DetectorClass }).BarcodeDetector ?? null;
 }
 
-// codes from "My code" read kash:@username
+// Safari has no BarcodeDetector, so read the frame ourselves
+function frameReader(): Detector {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  return {
+    detect: async (source) => {
+      const { videoWidth: width, videoHeight: height } = source;
+      if (!context || !width || !height) return [];
+      canvas.width = width;
+      canvas.height = height;
+      context.drawImage(source, 0, 0, width, height);
+      const code = jsQR(context.getImageData(0, 0, width, height).data, width, height);
+      return code ? [{ rawValue: code.data }] : [];
+    },
+  };
+}
+
+// codes from "My codes" read kash:@username or kash:@tag
 export function usernameFromCode(raw: string) {
-  const match = /^kash:@?([a-z0-9._]{3,20})$/i.exec(raw.trim());
+  const match = /^kash:@?([a-z0-9._-]{3,20})$/i.exec(raw.trim());
   return match?.[1]?.toLowerCase() ?? null;
+}
+
+// a business owner's QR pairs this phone as their till
+export function pairCodeFromCode(raw: string) {
+  const match = /\/business\/pair\/\?code=([A-Za-z0-9]{6,20})$/.exec(raw.trim());
+  return match?.[1] ?? null;
 }
 
 export function ScanToPay({
   onFound,
+  onPair,
   onExit,
   onType,
 }: {
   onFound: (username: string) => void;
+  onPair: (code: string) => void;
   onExit: () => void;
   onType: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState<Status>(() =>
-    detectorClass() && "mediaDevices" in navigator ? "starting" : "unsupported"
+    "mediaDevices" in navigator ? "starting" : "unsupported"
   );
 
   useEffect(() => {
+    if (!("mediaDevices" in navigator)) return;
     const Detector = detectorClass();
-    if (!Detector || !("mediaDevices" in navigator)) return;
     let stream: MediaStream | null = null;
     let frame = 0;
     let misses = 0;
     let isStopped = false;
-    const detector = new Detector({ formats: ["qr_code"] });
+    const detector = Detector ? new Detector({ formats: ["qr_code"] }) : frameReader();
 
     const look = async () => {
       if (isStopped || !video.current) return;
@@ -51,10 +76,12 @@ export function ScanToPay({
         const [code] = await detector.detect(video.current);
         if (code) {
           const username = usernameFromCode(code.rawValue);
-          if (username) {
+          const pairCode = pairCodeFromCode(code.rawValue);
+          if (username || pairCode) {
             isStopped = true;
             navigator.vibrate?.(12);
-            onFound(username);
+            if (username) onFound(username);
+            else if (pairCode) onPair(pairCode);
             return;
           }
           setStatus("wrong-code");
@@ -91,7 +118,7 @@ export function ScanToPay({
       cancelAnimationFrame(frame);
       stream?.getTracks().forEach((track) => track.stop());
     };
-  }, [onFound]);
+  }, [onFound, onPair]);
 
   const isLive = status === "scanning" || status === "wrong-code" || status === "starting";
 

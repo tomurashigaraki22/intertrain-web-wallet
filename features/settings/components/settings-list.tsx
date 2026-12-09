@@ -18,6 +18,7 @@ import {
   ScaleIcon,
   ScamAlertIcon,
   ShieldCheckIcon,
+  StoreIcon,
   UserIcon,
   type WorldStreetIcon,
 } from "@worldstreet/icons";
@@ -122,6 +123,12 @@ export function SettingsList({
           detail="People and banks you pay often"
           leading={<Icon icon={BankTransferIcon} />}
           href="/pay/transfer/"
+        />
+        <ListRow
+          title="Business"
+          detail="Take card taps at your shop or church"
+          leading={<Icon icon={StoreIcon} />}
+          href="/business/"
         />
         <ListRow
           title="Statements and receipts"

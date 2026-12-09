@@ -28,6 +28,8 @@ export const useCreateWallet = () =>
   useVaultMutation((input: NewWallet) => vaultApi.createWallet(input));
 export const useRestoreWallet = () =>
   useVaultMutation((input: RestoredWallet) => vaultApi.restoreWallet(input));
+export const useFindWallet = () =>
+  useMutation({ mutationFn: (phrase: string) => vaultApi.findWallet(phrase) });
 export const useUnlockWithPin = () =>
   useVaultMutation((pin: string) => vaultApi.unlockWithPin(pin));
 export const useUnlockWithPasskey = () => useVaultMutation(() => vaultApi.unlockWithPasskey());

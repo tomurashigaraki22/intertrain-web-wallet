@@ -16,4 +16,5 @@ export const RECOVERY_PHRASE = [
 
 export const TAKEN_USERNAMES = ["ada", "kash", "admin", "tunde", "chioma", "support", "intertrain"];
 
-export const RESTORED_PROFILE = { firstName: "Ada", username: "adaobi" };
+// the username the mocked registry has for any restored phrase
+export const RESTORED_USERNAME = "adaobi";

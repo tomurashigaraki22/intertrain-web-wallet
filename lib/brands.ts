@@ -1,5 +1,6 @@
 // official marks, from each company's site or brand library; MTN's sits on its own yellow.
-// Phoenix MFB is the one bank Kash pays out to.
+type BrandMark = { logo: string; tile?: string } | { initials: string };
+
 export const BRANDS = {
   phoenix: { logo: "/brand/providers/phoenix.svg" },
   mtn: { logo: "/brand/providers/mtn.svg", tile: "#FFCB05" },
@@ -18,8 +19,15 @@ export const BRANDS = {
   ibedc: { logo: "/brand/providers/ibedc.png" },
   phed: { logo: "/brand/providers/phed.png" },
   kedco: { logo: "/brand/providers/kedco.png" },
-  jed: { logo: "/brand/providers/jed.png" },
   ipnx: { logo: "/brand/providers/ipnx.svg" },
-} as const satisfies Record<string, { logo: string; tile?: string }>;
+  // no official mark on file yet, so these show their initials
+  eedc: { initials: "EE" },
+  kaedco: { initials: "KA" },
+  bedc: { initials: "BE" },
+} as const satisfies Record<string, BrandMark>;
 
 export type BrandId = keyof typeof BRANDS;
+
+export function brandIdOf(id: string): BrandId | null {
+  return id in BRANDS ? (id as BrandId) : null;
+}

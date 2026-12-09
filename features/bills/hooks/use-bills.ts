@@ -16,3 +16,12 @@ export function useDataPlans(network: Network | null) {
     enabled: network !== null,
   });
 }
+
+export function useAirtimeBill(network: Network | null) {
+  return useQuery({
+    queryKey: ["bills", "airtime-bill", network],
+    queryFn: () => billsApi.getAirtimeBill(network ?? "mtn"),
+    enabled: network !== null,
+    staleTime: 10 * 60_000,
+  });
+}

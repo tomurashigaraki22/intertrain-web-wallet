@@ -14,21 +14,15 @@ import type { TransactionStatus } from "@/lib/transaction-states";
 import { cn } from "@/lib/utils";
 import type { Activity } from "../api/schema";
 import { useActivityItem } from "../hooks/use-activity";
-import { amountParts, amountUnit, didMove } from "./amount";
+import { amountParts, amountUnit, didMove, type ShownIn } from "./amount";
 import { ReportSheet } from "./report-sheet";
+import { timelineSteps } from "./timeline";
 
 const STATUS: Record<Activity["status"], TransactionStatus> = {
   success: "completed",
   pending: "pending",
   failed: "failed",
   canceled: "canceled",
-};
-
-const STEP_END: Record<Activity["status"], string> = {
-  success: "Completed",
-  pending: "Completed",
-  failed: "Failed",
-  canceled: "Canceled",
 };
 
 const when = new Intl.DateTimeFormat("en-NG", {
@@ -51,7 +45,15 @@ function copy(label: string, value: string) {
     .catch(() => toast.error("Couldn't copy. Press and hold to select it instead."));
 }
 
-export function ActivityDetail({ id, onBack }: { id: string | null; onBack: () => void }) {
+export function ActivityDetail({
+  id,
+  onBack,
+  shownIn = null,
+}: {
+  id: string | null;
+  onBack: () => void;
+  shownIn?: ShownIn;
+}) {
   const item = useActivityItem(id);
 
   if (item.isPending) {
@@ -89,18 +91,27 @@ export function ActivityDetail({ id, onBack }: { id: string | null; onBack: () =
       </FlowScreen>
     );
   }
-  return <Detail item={item.data} onBack={onBack} />;
+  return <Detail item={item.data} onBack={onBack} shownIn={shownIn} />;
 }
 
-function Detail({ item, onBack }: { item: Activity; onBack: () => void }) {
+function Detail({
+  item,
+  onBack,
+  shownIn,
+}: {
+  item: Activity;
+  onBack: () => void;
+  shownIn: ShownIn;
+}) {
   const [isReporting, setIsReporting] = useState(false);
   const reference = referenceFor(item);
   const sign = item.direction === "in" ? "+" : item.direction === "out" ? "−" : "";
-  const parts = amountParts(item);
+  const parts = amountParts(item, shownIn);
   const unit = amountUnit(item);
   const amount = `${parts.whole}${parts.fraction}${unit ? ` ${unit}` : ""}`;
   const rows: [string, string][] = [
-    ...(item.kash !== undefined && !item.receipt?.some(([label]) => label === "Naira")
+    ...((item.kash !== undefined || (shownIn && shownIn.currency !== "NGN")) &&
+    !item.receipt?.some(([label]) => label === "Naira")
       ? [["In naira", formatMoney("NGN", item.kobo)] as [string, string]]
       : []),
     ...(item.receipt ?? []),
@@ -230,46 +241,8 @@ function Detail({ item, onBack }: { item: Activity; onBack: () => void }) {
   );
 }
 
-// three steps every payment goes through; the last one says how it ended
 function Timeline({ item }: { item: Activity }) {
-  const at = new Date(item.at);
-  const isP2p = item.kind === "p2p";
-  const steps = [
-    { label: "Started", detail: when.format(at), state: "done" as const },
-    {
-      label: isP2p ? "In escrow" : "Processing",
-      detail: isP2p
-        ? item.status === "pending"
-          ? "Waiting for the buyer to pay you"
-          : "Kash held safely while the trade ran"
-        : item.status === "pending"
-          ? "Waiting for the provider"
-          : "Sent to the provider",
-      state: item.status === "pending" ? ("current" as const) : ("done" as const),
-    },
-    {
-      label: STEP_END[item.status],
-      detail:
-        item.status === "failed"
-          ? "Nothing left your balance"
-          : item.status === "canceled"
-            ? isP2p
-              ? "Your Kash came back from escrow"
-              : "Nothing left your balance"
-            : item.status === "pending"
-              ? isP2p
-                ? "You release the Kash once the naira lands"
-                : "Most finish within 10 minutes"
-              : isP2p
-                ? "Kash released, trade done"
-                : "Delivered",
-      state: !didMove(item)
-        ? ("failed" as const)
-        : item.status === "pending"
-          ? ("next" as const)
-          : ("done" as const),
-    },
-  ];
+  const steps = timelineSteps(item, when.format(new Date(item.at)));
 
   return (
     <ol aria-label="Progress" className="flex flex-col rounded-dialog bg-surface-default px-4 py-4">
@@ -302,7 +275,7 @@ function Timeline({ item }: { item: Activity }) {
             >
               {step.label}
             </span>
-            <span className="type-caption text-fg-muted">{step.detail}</span>
+            {step.detail && <span className="type-caption text-fg-muted">{step.detail}</span>}
           </span>
         </li>
       ))}

@@ -7,7 +7,7 @@ import { ArtDefs, Drift, GroundShadow, Guilloche, Tick } from "./art-parts";
 // fills the room the text and buttons leave, keeping its shape, so short phones never scroll
 const frame = "absolute inset-0 m-auto size-full max-w-104 select-none";
 
-// Kash Wallet with Espees built in: a Kash balance, topped up with naira or with Espees
+// Kash Wallet with Espees built in: a Kash balance in dollars, topped up by bank or with Espees
 export function EspeesArt() {
   const id = useId().replace(/:/g, "");
   return (
@@ -37,7 +37,7 @@ export function EspeesArt() {
             </tspan>
           </text>
           <text x="116" y="104" fill="#ADB6BD" fontSize="6.5">
-            ≈ ₦2,125,000
+            ≈ $1,250.00
           </text>
           <rect x="116" y="112" width="34" height="10" rx="5" fill="#FFEE8C" />
           <rect x="154" y="112" width="26" height="10" rx="5" fill="#F6F7F8" fillOpacity="0.16" />
@@ -72,13 +72,13 @@ export function EspeesArt() {
             <rect x="106" y="190" width="108" height="30" rx="10" fill="#FFFFFF" />
             <circle cx="120" cy="205" r="8" fill="#FFF8D6" />
             <text x="120" y="208" textAnchor="middle" fill="#6B5C00" fontSize="8" fontWeight="700">
-              ₦
+              $
             </text>
             <text x="133" y="202" fill="#111518" fontSize="7" fontWeight="600">
-              Added with naira
+              Bank top-up
             </text>
             <text x="133" y="212" fill="#5F6569" fontSize="6">
-              ₦50,000.00
+              From your bank
             </text>
             <text x="208" y="208" textAnchor="end" fill="#15803D" fontSize="7" fontWeight="600">
               +29.41
@@ -109,11 +109,11 @@ export function EspeesArt() {
       <Drift delay={1.2} distance={6}>
         <rect x="4" y="168" width="96" height="34" rx="17" fill={`url(#${id}-ink)`} />
         <circle cx="22" cy="185" r="10" fill="#FFF8D6" />
-        <text x="18.5" y="189" fill="#6B5C00" fontSize="11" fontWeight="700">
-          ₦
+        <text x="22" y="189" textAnchor="middle" fill="#6B5C00" fontSize="11" fontWeight="700">
+          $
         </text>
         <text x="38" y="188.5" fill="#F6F7F8" fontSize="8" fontWeight="600">
-          Naira or Espees
+          Bank or Espees
         </text>
       </Drift>
 

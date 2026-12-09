@@ -17,7 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { amountToKash, formatKash } from "@/lib/money";
+import { amountToKash, formatKash, formatMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import type { Person } from "../api/schema";
 import { useRecents } from "../hooks/use-recents";
 import { usePeopleSearch } from "../hooks/use-send";
@@ -28,7 +29,20 @@ const PRESETS = [5, 10, 20, 50, 100, 200].map((amount) => ({
 }));
 const MIN_KASH = amountToKash(0.5);
 
-export type UsernameOrder = { person: Person; kash: bigint; note: string };
+// Kash goes on chain to their wallet; Spend is naira, moved on our ledger to their Spend
+export type UsernameOrder = {
+  person: Person;
+  kash: bigint;
+  note: string;
+  from?: "kash" | "spend";
+  kobo?: bigint;
+};
+
+const NAIRA_PRESETS = [
+  { label: "₦1,000", value: "1000" },
+  { label: "₦5,000", value: "5000" },
+  { label: "₦10,000", value: "10000" },
+];
 
 // a recent tap or a ?to= link only knows the username and first name
 type Picked = Pick<Person, "username" | "firstName"> & { lastName?: string };
@@ -182,11 +196,13 @@ function SearchStep({ onExit, onPick }: { onExit: () => void; onPick: (person: P
 export function UsernameFlow({
   initialUsername,
   availableKash,
+  availableSpendKobo = null,
   onExit,
   onReview,
 }: {
   initialUsername: Picked | null;
   availableKash: bigint | null;
+  availableSpendKobo?: bigint | null;
   onExit: () => void;
   onReview: (order: UsernameOrder) => void;
 }) {
@@ -195,11 +211,30 @@ export function UsernameFlow({
   const [note, setNote] = useState("");
   const [isNoteOpen, setIsNoteOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [from, setFrom] = useState<"kash" | "spend">("kash");
 
   if (!person) return <SearchStep onExit={onExit} onPick={setPerson} />;
 
   const kash = value ? amountToKash(Number(value)) : 0n;
+  const kobo = value ? BigInt(Math.round(Number(value) * 100)) : 0n;
   const submit = () => {
+    if (from === "spend") {
+      if (kobo < 100n) return setError("Send at least ₦1.");
+      if (availableSpendKobo !== null && kobo > availableSpendKobo) {
+        return setError("That's more than you have in Spend.");
+      }
+      return onReview({
+        person: {
+          username: person.username,
+          firstName: person.firstName,
+          lastName: person.lastName ?? "",
+        },
+        kash: 0n,
+        kobo,
+        from,
+        note: note.trim(),
+      });
+    }
     if (kash < MIN_KASH) return setError(`Send at least ${formatKash(MIN_KASH)}.`);
     if (availableKash !== null && kash > availableKash) {
       return setError("That's more than you have in Kash ESP.");
@@ -247,18 +282,61 @@ export function UsernameFlow({
         </Badge>
       </div>
 
+      <div
+        role="radiogroup"
+        aria-label="Pay from"
+        className="grid grid-cols-2 gap-1 rounded-pill bg-surface-default p-1"
+      >
+        {(
+          [
+            ["kash", "Kash ESP"],
+            ["spend", "Spend"],
+          ] as const
+        ).map(([pocket, label]) => (
+          <button
+            key={pocket}
+            type="button"
+            role="radio"
+            aria-checked={from === pocket}
+            onClick={() => {
+              setFrom(pocket);
+              setValue("");
+              setError(null);
+            }}
+            className={cn(
+              "h-11 cursor-pointer rounded-pill type-label transition-[background-color,color]",
+              from === pocket
+                ? "bg-surface-elevated text-fg shadow-raised"
+                : "text-fg-muted hover:text-fg"
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       <AmountPad
-        unit="Kash"
+        symbol={from === "spend" ? "₦" : ""}
+        unit={from === "spend" ? undefined : "Kash"}
         value={value}
         onChange={(next) => {
           setValue(next);
           setError(null);
         }}
-        maxDigits={7}
-        presets={PRESETS}
+        maxDigits={from === "spend" ? 9 : 7}
+        presets={from === "spend" ? NAIRA_PRESETS : PRESETS}
         error={error}
         hint={
-          availableKash === null ? null : (
+          from === "spend" ? (
+            availableSpendKobo === null ? null : (
+              <span className="text-fg-muted">
+                Spend{" "}
+                <span className="font-medium text-fg tabular-nums">
+                  {formatMoney("NGN", availableSpendKobo)}
+                </span>
+              </span>
+            )
+          ) : availableKash === null ? null : (
             <span className="text-fg-muted">
               Kash ESP{" "}
               <span className="font-medium text-fg tabular-nums">{formatKash(availableKash)}</span>
@@ -304,13 +382,17 @@ export function usernameRequest(order: UsernameOrder) {
     ["Arrives", "Instantly"],
   ];
   if (order.note) rows.push(["Note", order.note]);
+  const isSpend = order.from === "spend";
   return {
     kind: "send" as const,
-    pocket: "kash" as const,
+    pocket: isSpend ? ("spendable" as const) : ("kash" as const),
     title: name,
     detail: isNameKnown ? handle : "",
     party: { type: "person" as const, username: order.person.username },
-    amount: { unit: "kash" as const, value: order.kash },
+    amount: isSpend
+      ? { unit: "kobo" as const, value: order.kobo ?? 0n }
+      : { unit: "kash" as const, value: order.kash },
     rows,
+    target: { kind: "person" as const, username: order.person.username },
   };
 }

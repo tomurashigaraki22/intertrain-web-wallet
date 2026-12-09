@@ -8,6 +8,16 @@ export function kashToMinor(kashBase: bigint, minorPerKash: bigint): bigint {
   return (kashBase * minorPerKash) / KASH_UNIT;
 }
 
+// rounds up so kashToMinor gives back exactly the same minor units at any rate under one unit per base unit
+export function minorToKash(minor: bigint, minorPerKash: bigint): bigint {
+  return (minor * KASH_UNIT + minorPerKash - 1n) / minorPerKash;
+}
+
+// card top ups are chosen in dollars and charged in whole naira, rounded up so the dollars are covered
+export function nairaForDollars(dollars: bigint, koboPerDollar: bigint): bigint {
+  return ((dollars * koboPerDollar + 99n) / 100n) * 100n;
+}
+
 function group(whole: bigint): string {
   return whole.toLocaleString("en-NG");
 }
@@ -35,10 +45,6 @@ export function formatMoneyWhole(code: CurrencyCode, minor: bigint): string {
   return `${currencyOf(code).symbol}${group(minor / 100n)}`;
 }
 
-export function nairaParts(kobo: bigint): MoneyParts {
-  return moneyParts("NGN", kobo);
-}
-
 // a typed Kash amount has up to two decimals; Kash itself keeps six
 export function amountToKash(dollars: number): bigint {
   return BigInt(Math.round(dollars * 100)) * 10n ** BigInt(KASH_DECIMALS - 2);
@@ -47,6 +53,11 @@ export function amountToKash(dollars: number): bigint {
 export function formatKash(kashBase: bigint): string {
   const cents = kashBase / 10n ** BigInt(KASH_DECIMALS - 2);
   return `${group(cents / 100n)}.${String(cents % 100n).padStart(2, "0")} Kash`;
+}
+
+// rounds down, so a limit never shows more room than there is
+export function formatKashWhole(kashBase: bigint): string {
+  return `${group(kashBase / 10n ** BigInt(KASH_DECIMALS))} Kash`;
 }
 
 // Kash is a quantity, not a currency sign: the big balance shows "821.24", split for styling

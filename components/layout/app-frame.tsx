@@ -1,12 +1,13 @@
 "use client";
 
-import { CardIcon, HomeIcon, PayIcon, SendIcon, UserIcon } from "@worldstreet/icons";
+import { CardIcon, HomeIcon, PayIcon, ScanToPayIcon, SendIcon, UserIcon } from "@worldstreet/icons";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { HomeActions, HomeGreeting } from "@/features/account";
 import { useUnreadCount } from "@/features/notifications";
 import { useGoBack } from "@/hooks/use-go-back";
 import { AppShell, type AppNavItem } from "@/components/patterns/app-shell-01/app-shell";
+import { GroupLogo } from "@/components/ui/group-logo";
 import { KashMark } from "@/components/ui/kash-mark";
 import { Dock } from "./dock";
 
@@ -14,6 +15,7 @@ const TABS = [
   { id: "/", label: "Home", icon: HomeIcon },
   { id: "/pay/", label: "Pay", icon: PayIcon },
   { id: "/send/", label: "Send", icon: SendIcon },
+  { id: "/send/scan/", label: "Scan", icon: ScanToPayIcon },
   { id: "/cards/", label: "Cards", icon: CardIcon },
   { id: "/me/", label: "Me", icon: UserIcon },
 ] satisfies AppNavItem[];
@@ -49,6 +51,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
       <AppShell
         brand="Kash"
         logo={<KashMark className="size-control-sm shrink-0 text-fg" />}
+        railFooter={<GroupLogo className="h-6 text-fg-muted" />}
         title={isHome ? <HomeGreeting /> : (TITLES[path] ?? "")}
         items={TABS}
         value={path}

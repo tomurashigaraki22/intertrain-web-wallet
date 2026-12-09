@@ -1,25 +1,16 @@
-import type { DepositAccount, DepositNetwork } from "./schema";
+import type { DepositAccount } from "./schema";
 
 export const account: Omit<DepositAccount, "accountName"> = {
   accountNumber: "9024417735",
   bankName: "Wema Bank",
 };
 
-// kobo per 1 Kash when buying; a little above the cash-out rate
+// kobo per 1 Kash: the market rate, and the buy rate with the ₦100 markup that is shown as the fee
+export const MARKET_RATE = 145_300n;
 export const BUY_RATE = 155_300n;
-export const FEE_RATE_BPS = 100n;
-export const MIN_FEE = 10_000n;
-export const MAX_FEE = 200_000n;
 
-const EVM = "0x7A3f9C2e41B8d06E5a1fC93D7b28E4A6f0c3B915";
+// 1.5% on top of the amount, paid by the person (owner decision, 2026-12-06)
+export const CARD_FEE_BPS = 150n;
 
-export const ADDRESSES: Record<
-  DepositNetwork["id"],
-  { address: string; minimum: number; confirmations: number }
-> = {
-  base: { address: EVM, minimum: 1, confirmations: 10 },
-  arbitrum: { address: EVM, minimum: 1, confirmations: 10 },
-  polygon: { address: EVM, minimum: 1, confirmations: 64 },
-  ethereum: { address: EVM, minimum: 10, confirmations: 12 },
-  tron: { address: "TQ7v9pXkL3mWbR2sN8yH4cE6dF1gJ5aU9t", minimum: 5, confirmations: 20 },
-};
+// Flutterwave's test OTP; in the mock a Visa goes to 3D Secure and CVV 000 is declined
+export const MOCK_CARD_OTP = "12345";

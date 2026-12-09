@@ -1,7 +1,14 @@
 import type { Bank, Recipient } from "./schema";
 
 // Kash pays out to one bank for now: Phoenix Microfinance Bank (phoenixmfb.ng)
-export const banks: Bank[] = [{ id: "phoenix", name: "Phoenix MFB" }];
+export const banks: Bank[] = [
+  { id: "044", name: "Access Bank" },
+  { id: "058", name: "GTBank" },
+  { id: "50515", name: "Moniepoint MFB" },
+  { id: "999992", name: "OPay" },
+  { id: "phoenix", name: "Phoenix MFB" },
+  { id: "033", name: "United Bank for Africa" },
+];
 
 export const savedRecipients: Recipient[] = [
   { id: "r-1", name: "Tunde Bakare", accountNumber: "0123456789", bankId: "phoenix" },

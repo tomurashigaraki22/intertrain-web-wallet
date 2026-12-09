@@ -2,6 +2,7 @@ import { mockCall } from "@/api/mock-call";
 import { ledgerCredited, ledgerSpent } from "@/api/mock-ledger";
 import { MOCK_SCENARIO } from "@/config/env";
 import { formatKash } from "@/lib/money";
+import { moveCost } from "../lib/move-cost";
 import { balances, emptyBalances } from "./fixtures";
 import { moveSchema, type Balances, type MoveInput } from "./schema";
 
@@ -31,15 +32,17 @@ export function getBalances(): Promise<Balances> {
 export function moveBalance(input: MoveInput): Promise<Balances> {
   const { from, amount } = moveSchema.parse(input);
   const now = current();
-  const available = from === "kash" ? now.kash : now.spendable;
-  if (amount > available) {
+  const shown = withLedger(now);
+  const available = from === "kash" ? shown.kash : shown.spendable;
+  const { send } = moveCost(now, from, amount);
+  if (send > available) {
     return Promise.reject(new Error(`You only have ${formatKash(available)} to move.`));
   }
   state = {
     ...now,
-    kash: from === "kash" ? now.kash - amount : now.kash + amount,
+    kash: from === "kash" ? now.kash - send : now.kash + amount,
     spendable: from === "kash" ? now.spendable + amount : now.spendable - amount,
     updatedAt: new Date().toISOString(),
   };
-  return mockCall(state);
+  return mockCall(withLedger(state));
 }

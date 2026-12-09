@@ -16,19 +16,28 @@ function normalise(text: string) {
 }
 
 export function PhraseStep({
+  initial,
+  isChecking,
+  failure,
   onBack,
   onNext,
   step,
   steps,
 }: {
+  initial: string;
+  isChecking: boolean;
+  // why the last lookup failed; shown until the words change
+  failure: string | null;
   onBack: () => void;
   onNext: (phrase: string) => void;
   step: number;
   steps: number;
 }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initial);
   const [error, setError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState<string | null>(null);
   const words = normalise(text);
+  const shownError = error ?? (submitted === words.join(" ") ? failure : null);
 
   const submit = () => {
     if (words.length !== 12 && words.length !== 24) {
@@ -39,6 +48,7 @@ export function PhraseStep({
       setError("That phrase isn't valid. Check each word is spelled right and in order.");
       return;
     }
+    setSubmitted(words.join(" "));
     onNext(words.join(" "));
   };
 
@@ -50,8 +60,14 @@ export function PhraseStep({
       title="Enter your recovery phrase"
       description="The 12 or 24 words you saved when you backed up. Coming from Intertrain? Your old phrase works here too."
       footer={
-        <Button size="xl" className="w-full" iconStart={<KeyIcon aria-hidden />} onClick={submit}>
-          Restore wallet
+        <Button
+          size="xl"
+          className="w-full"
+          isLoading={isChecking}
+          iconStart={<KeyIcon aria-hidden />}
+          onClick={submit}
+        >
+          {isChecking ? "Finding your wallet…" : "Restore wallet"}
         </Button>
       }
     >
@@ -74,7 +90,7 @@ export function PhraseStep({
               setText(event.target.value);
               setError(null);
             }}
-            aria-invalid={error ? true : undefined}
+            aria-invalid={shownError ? true : undefined}
             aria-describedby="phrase-hint"
             className="w-full resize-none rounded-control bg-surface-hover px-4 py-3 font-mono type-body text-fg placeholder:text-fg-muted aria-invalid:rounded-b-none aria-invalid:border-b-2 aria-invalid:border-error-default aria-invalid:bg-error-bg-subtle"
           />
@@ -82,9 +98,9 @@ export function PhraseStep({
         <p
           id="phrase-hint"
           aria-live="polite"
-          className={error ? "type-body-sm text-error-text" : "type-body-sm text-fg-muted"}
+          className={shownError ? "type-body-sm text-error-text" : "type-body-sm text-fg-muted"}
         >
-          {error ??
+          {shownError ??
             "Type the words with a space between each. Nobody at Kash will ever ask for them."}
         </p>
         <Button

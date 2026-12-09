@@ -9,6 +9,7 @@ import {
   SearchIcon,
   ShieldAlertIcon,
   ShieldCheckIcon,
+  SparklesIcon,
   UserIcon,
   WalletIcon,
   type WorldStreetIcon,
@@ -168,6 +169,20 @@ export function HelpScreen({ onBack }: { onBack: () => void }) {
           </Link>
         </Button>
       </section>
+
+      <Link
+        href="/help/vivid/"
+        className="press flex items-center gap-3 rounded-dialog bg-surface-default px-4 py-4 transition-[background-color,scale] hover:bg-surface-hover"
+      >
+        <span className="grid size-10 place-items-center rounded-pill bg-brand-solid text-brand-on-solid">
+          <SparklesIcon aria-hidden className="size-icon-sm" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="type-body font-medium">Ask Vivid</span>
+          <span className="type-caption text-fg-muted">Instant answers about Kash</span>
+        </span>
+        <ChevronRightIcon aria-hidden className="size-glyph-sm text-fg-muted" />
+      </Link>
 
       <section aria-labelledby="contact" className="flex flex-col gap-2">
         <h2 id="contact" className="px-1 type-label text-fg-secondary">

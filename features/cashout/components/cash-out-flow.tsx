@@ -8,21 +8,14 @@ import { amountToKash, formatKash, formatMoney, kashToMinor } from "@/lib/money"
 import { useState, type ReactNode } from "react";
 import { CurrencySheet } from "@/components/ui/currency-sheet";
 import { KashMark } from "@/components/ui/kash-mark";
-import { SPENDABLE_CURRENCIES } from "@/hooks/use-spendable-currency";
 import { currencyOf, type CurrencyCode } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 
 const MIN_KASH = amountToKash(1);
 
-export type CashOutOrder = { kash: bigint; minor: bigint; rate: bigint; currency: CurrencyCode };
-
-// how people say the money in a sentence
-const SPOKEN: Partial<Record<CurrencyCode, string>> = {
-  NGN: "naira",
-  KES: "Kenyan shillings",
-  GHS: "cedis",
-  ZAR: "rand",
-};
+// Spend is a naira ledger paid out through Nigerian banks; other countries wait for their own rails
+const CURRENCY: CurrencyCode = "NGN";
+const SOON: CurrencyCode[] = ["GHS", "KES", "ZAR"];
 
 function Pocket({
   label,
@@ -64,37 +57,36 @@ function Pocket({
   );
 }
 
-// Kash ESP into Spend, in the person's local money: the off-ramp; the page runs review and approval
+// Kash ESP into Spend in naira; the page moves it
 export function CashOutFlow({
   availableKash,
-  currency,
-  onCurrencyChange,
   rate,
+  isMoving,
+  moveError,
   onExit,
-  onReview,
+  onCashOut,
 }: {
   availableKash: bigint | null;
-  currency: CurrencyCode;
-  onCurrencyChange: (currency: CurrencyCode) => void;
-  // minor units of the Spend currency per 1 Kash
+  // kobo per 1 Kash
   rate: bigint | null;
+  isMoving: boolean;
+  moveError: string | null;
   onExit: () => void;
-  onReview: (order: CashOutOrder) => void;
+  onCashOut: (kash: bigint) => void;
 }) {
   const [value, setValue] = useState("");
   const [isPicking, setIsPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const kash = value ? amountToKash(Number(value)) : 0n;
   const minor = rate ? kashToMinor(kash, rate) : 0n;
-  const { name, flag } = currencyOf(currency);
+  const { name, flag } = currencyOf(CURRENCY);
 
   const presets = [10, 25, 50, 100].map((amount) => ({
     label: `${amount} Kash`,
     value: String(amount),
   }));
   if (availableKash !== null && availableKash > 0n) {
-    // the 0.5% fee comes on top, so Max leaves room for it
-    const cents = (availableKash * 200n) / 201n / 10_000n;
+    const cents = availableKash / 10_000n;
     presets.push({
       label: "Max",
       value: `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`,
@@ -107,25 +99,23 @@ export function CashOutFlow({
     if (availableKash !== null && kash > availableKash) {
       return setError("That's more than you have in Kash ESP.");
     }
-    onReview({ kash, minor, rate, currency });
+    onCashOut(kash);
   };
 
   return (
     <FlowScreen
-      step={1}
-      steps={2}
       onBack={onExit}
       title="Cash out to Spend"
-      description={`Turn Kash into ${SPOKEN[currency] ?? name} for transfers, airtime and bills.`}
+      description="Turn Kash into naira for bank transfers, airtime and bills."
       footer={
         <Button
           size="xl"
           className="w-full"
-          isLoading={rate === null}
+          isLoading={rate === null || isMoving}
           iconEnd={<ArrowRightIcon aria-hidden />}
           onClick={submit}
         >
-          Review
+          Cash out
         </Button>
       }
     >
@@ -141,7 +131,7 @@ export function CashOutFlow({
         <button
           type="button"
           onClick={() => setIsPicking(true)}
-          aria-label={`To Spend in ${name}. Change currency`}
+          aria-label={`To Spend in ${name}. Other countries`}
           className="press cursor-pointer rounded-dialog text-left transition-[scale]"
         >
           <Pocket
@@ -155,11 +145,12 @@ export function CashOutFlow({
         <CurrencySheet
           isOpen={isPicking}
           onOpenChange={setIsPicking}
-          value={currency}
-          onChange={onCurrencyChange}
-          codes={SPENDABLE_CURRENCIES}
+          value={CURRENCY}
+          onChange={() => undefined}
+          codes={[CURRENCY]}
+          soon={SOON}
           title="Cash out to"
-          description="Spend holds your local money. Pick the currency you spend in."
+          description="Cash out lands in Spend in naira, for any Nigerian bank. More countries are coming."
         />
       </div>
 
@@ -172,7 +163,7 @@ export function CashOutFlow({
           setError(null);
         }}
         presets={presets}
-        error={error}
+        error={error ?? moveError}
         hint={
           rate === null ? null : (
             <span className="flex flex-col items-center gap-0.5">
@@ -180,11 +171,11 @@ export function CashOutFlow({
                 <CashOutIcon aria-hidden className="size-glyph-sm" />
                 Spend gets{" "}
                 <span className="font-semibold text-fg tabular-nums">
-                  {formatMoney(currency, minor)}
+                  {formatMoney(CURRENCY, minor)}
                 </span>
               </span>
               <span className="type-caption text-fg-muted tabular-nums">
-                1 Kash = {formatMoney(currency, rate)}
+                1 Kash = {formatMoney(CURRENCY, rate)}
               </span>
             </span>
           )
@@ -192,20 +183,4 @@ export function CashOutFlow({
       />
     </FlowScreen>
   );
-}
-
-export function cashOutRequest(order: CashOutOrder) {
-  return {
-    kind: "cash_out" as const,
-    pocket: "kash" as const,
-    title: "Spend",
-    detail: "From Kash ESP",
-    party: { type: "self" as const },
-    amount: { unit: "kash" as const, value: order.kash },
-    rows: [
-      ["Spend gets", formatMoney(order.currency, order.minor)],
-      ["Rate", `1 Kash = ${formatMoney(order.currency, order.rate)}`],
-      ["Arrives", "In a few minutes"],
-    ] as [string, string][],
-  };
 }

@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   amountToKash,
   formatKash,
+  formatKashWhole,
   formatMoney,
   formatMoneyWhole,
   kashToMinor,
+  minorToKash,
   moneyParts,
-  nairaParts,
+  nairaForDollars,
 } from "./money";
 
 describe("money", () => {
@@ -24,7 +26,7 @@ describe("money", () => {
   });
 
   it("splits money so the cents can be shown smaller", () => {
-    expect(nairaParts(128_443_204n)).toEqual({
+    expect(moneyParts("NGN", 128_443_204n)).toEqual({
       symbol: "₦",
       sign: "",
       whole: "₦1,284,432",
@@ -40,10 +42,28 @@ describe("money", () => {
   it("formats Kash to two decimals", () => {
     expect(formatKash(831_240_000n)).toBe("831.24 Kash");
     expect(formatKash(0n)).toBe("0.00 Kash");
+    expect(formatKashWhole(4_974_700_000n)).toBe("4,974 Kash");
   });
 
   it("turns a typed dollar amount into exact Kash units", () => {
     expect(amountToKash(12.5)).toBe(12_500_000n);
     expect(amountToKash(0.1 + 0.2)).toBe(300_000n);
+  });
+});
+
+describe("minorToKash", () => {
+  it("gives back exactly the same naira through kashToMinor", () => {
+    for (const rate of [154_520n, 144_814n, 100n, 999_999n])
+      for (const kobo of [0n, 1n, 150_000n, 2_999_999n, 123_456_789n])
+        expect(kashToMinor(minorToKash(kobo, rate), rate)).toBe(kobo);
+  });
+});
+
+describe("nairaForDollars", () => {
+  it("charges whole naira, rounded up so the dollars are always covered", () => {
+    expect(nairaForDollars(5n, 155_300n)).toBe(776_500n);
+    expect(nairaForDollars(5n, 156_793n)).toBe(784_000n);
+    expect(nairaForDollars(5_000n, 156_793n)).toBe(783_965_000n);
+    expect(nairaForDollars(0n, 156_793n)).toBe(0n);
   });
 });
