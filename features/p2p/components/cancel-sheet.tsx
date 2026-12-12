@@ -53,8 +53,8 @@ export function CancelSheet({
           <SheetTitle className="type-heading-3">Cancel this order?</SheetTitle>
           <SheetDescription className="type-body-sm text-fg-muted">
             {side === "buy"
-              ? "The merchant's Kash goes back to them. Canceling often can limit your access to P2P."
-              : "Your Kash comes straight back to Kash ESP."}
+              ? "The seller's Espees go back to them. Canceling often can limit your access to P2P."
+              : "Nothing has been locked yet, so nothing needs to come back."}
           </SheetDescription>
         </SheetHeader>
 

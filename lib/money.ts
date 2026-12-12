@@ -71,3 +71,21 @@ export function kashParts(kashBase: bigint): MoneyParts {
     fraction: `.${String(cents % 100n).padStart(2, "0")}`,
   };
 }
+
+// Espees trade in hundredths; P2P rates are kobo per 1 Espee
+export function nairaForEspees(cents: bigint, koboPerEspee: bigint): bigint {
+  return (cents * koboPerEspee + 99n) / 100n;
+}
+
+export function espeesForNaira(kobo: bigint, koboPerEspee: bigint): bigint {
+  return (kobo * 100n) / koboPerEspee;
+}
+
+export function amountToEspees(espees: number): bigint {
+  return BigInt(Math.round(espees * 100));
+}
+
+export function formatEspees(cents: bigint): string {
+  const text = `${group(cents / 100n)}.${String(cents % 100n).padStart(2, "0")}`;
+  return `${text} ${cents === 100n ? "Espee" : "Espees"}`;
+}

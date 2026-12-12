@@ -1,14 +1,42 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Approval } from "@/hooks/use-approve";
 import { p2pApi } from "../api";
-import type { Order, OrderInput, Rating, Side } from "../api/schema";
+import type { BankInput, Order, OrderInput, P2pProfile, Rating, Side } from "../api/schema";
 
-const ACTIVE = new Set<Order["status"]>(["awaiting-payment", "paid", "payment-sent"]);
+const ACTIVE = new Set<Order["status"]>([
+  "awaiting-escrow",
+  "awaiting-payment",
+  "paid",
+  "payment-sent",
+]);
 
-export function usePayoutAccount() {
-  return useQuery({ queryKey: ["p2p", "payout"], queryFn: () => p2pApi.getPayoutAccount() });
+export function useP2pProfile() {
+  return useQuery({ queryKey: ["p2p", "profile"], queryFn: () => p2pApi.getProfile() });
+}
+
+export function useBanks(enabled: boolean) {
+  return useQuery({ queryKey: ["p2p", "banks"], queryFn: () => p2pApi.getBanks(), enabled });
+}
+
+export function useSaveEspeesWallet() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (wallet: string) => p2pApi.saveEspeesWallet(wallet),
+    onSuccess: (profile) => queryClient.setQueryData(["p2p", "profile"], profile),
+  });
+}
+
+export function useSaveBank() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: BankInput) => p2pApi.saveBank(input),
+    onSuccess: (bank) =>
+      queryClient.setQueryData<P2pProfile>(["p2p", "profile"], (profile) => ({
+        espeesWallet: profile?.espeesWallet ?? null,
+        bank,
+      })),
+  });
 }
 
 export function useOffers(side: Side) {
@@ -24,14 +52,23 @@ export function useOrders() {
   });
 }
 
-// an open order polls, so the merchant's moves show up without a refresh
+// an open order polls, so the other side's moves show up without a refresh; while a seller's
+// Espees are being locked it asks Espees about the payment instead
 export function useOrder(id: string | null) {
   return useQuery({
     queryKey: ["p2p", "order", id],
-    queryFn: () => p2pApi.getOrder(id ?? ""),
+    queryFn: async () => {
+      const order = await p2pApi.getOrder(id ?? "");
+      return order.status === "awaiting-escrow" && order.side === "sell"
+        ? p2pApi.checkDeposit(order.id)
+        : order;
+    },
     enabled: id !== null,
-    refetchInterval: (query) =>
-      query.state.data && ACTIVE.has(query.state.data.status) ? 1_500 : false,
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      if (status === "awaiting-escrow") return 4_000;
+      return status && ACTIVE.has(status) ? 1_500 : false;
+    },
   });
 }
 
@@ -42,21 +79,16 @@ function useOrderMutation<T>(run: (input: T) => Promise<Order>) {
     onSuccess: (order) => {
       queryClient.setQueryData(["p2p", "order", order.id], order);
       void queryClient.invalidateQueries({ queryKey: ["p2p", "orders"] });
-      void queryClient.invalidateQueries({ queryKey: ["balances"] });
-      void queryClient.invalidateQueries({ queryKey: ["activity"] });
     },
   });
 }
 
 export const useCreateOrder = () =>
-  useOrderMutation(({ input, approval }: { input: OrderInput; approval: Approval | null }) =>
-    p2pApi.createOrder(input, approval)
-  );
+  useOrderMutation((input: OrderInput) => p2pApi.createOrder(input));
+export const useCheckDeposit = () => useOrderMutation((id: string) => p2pApi.checkDeposit(id));
+export const useNewPayLink = () => useOrderMutation((id: string) => p2pApi.newPayLink(id));
 export const useMarkPaid = () => useOrderMutation((id: string) => p2pApi.markPaid(id));
-export const useRelease = () =>
-  useOrderMutation(({ id, approval }: { id: string; approval: Approval | null }) =>
-    p2pApi.release(id, approval)
-  );
+export const useRelease = () => useOrderMutation((id: string) => p2pApi.release(id));
 export const useCancelOrder = () =>
   useOrderMutation(({ id, reason }: { id: string; reason: string }) =>
     p2pApi.cancelOrder(id, reason)

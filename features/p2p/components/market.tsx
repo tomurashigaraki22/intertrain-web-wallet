@@ -6,12 +6,11 @@ import { FlowScreen } from "@/components/patterns/flow-screen";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PartyMark } from "@/components/ui/party-mark";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stagger, StaggerItem } from "@/components/ui/stagger";
-import { amountToKash, formatMoney } from "@/lib/money";
+import { amountToEspees, formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { maxKashFor, type Offer, type Side } from "../api/schema";
+import { maxEspeesFor, type Offer, type Side } from "../api/schema";
 import { useOffers, useOrders } from "../hooks/use-p2p";
 import { isActive } from "./format";
 import { OfferCard } from "./offer-card";
@@ -21,15 +20,17 @@ type Tab = Side | "orders";
 type Sort = "price" | "speed";
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "buy", label: "Buy Kash" },
-  { id: "sell", label: "Sell Kash" },
+  { id: "buy", label: "Buy Espees" },
+  { id: "sell", label: "Sell Espees" },
   { id: "orders", label: "My orders" },
 ];
 
 // for buying the lowest rate wins, for selling the highest
 function sortOffers(offers: Offer[], side: Side, sort: Sort) {
   return [...offers].sort((a, b) => {
-    if (sort === "speed") return a.merchant.releaseMinutes - b.merchant.releaseMinutes;
+    // traders with no timing yet go last
+    if (sort === "speed")
+      return (a.merchant.releaseMinutes ?? Infinity) - (b.merchant.releaseMinutes ?? Infinity);
     const diff = side === "buy" ? a.rate - b.rate : b.rate - a.rate;
     return diff === 0n ? 0 : diff < 0n ? -1 : 1;
   });
@@ -52,10 +53,10 @@ export function P2pMarket({
   const orders = useOrders();
   const activeCount = orders.data?.filter(isActive).length ?? 0;
 
-  const wanted = Number(amount) > 0 ? amountToKash(Number(amount)) : null;
+  const wanted = Number(amount) > 0 ? amountToEspees(Number(amount)) : null;
   const shown = sortOffers(
     (current.data ?? []).filter(
-      (offer) => !wanted || (wanted >= offer.minKash && wanted <= maxKashFor(offer))
+      (offer) => !wanted || (wanted >= offer.minEspees && wanted <= maxEspeesFor(offer))
     ),
     side,
     sort
@@ -74,7 +75,7 @@ export function P2pMarket({
     <FlowScreen
       onBack={onBack}
       title="P2P market"
-      description="Buy and sell Kash with naira from verified merchants. Every trade is held in escrow."
+      description="Buy and sell Espees for naira with other people. Kash holds the Espees in escrow until the naira arrives."
     >
       <div
         role="tablist"
@@ -135,7 +136,8 @@ export function P2pMarket({
             </div>
             <p className="col-span-2 flex items-center gap-2 border-t border-hero-fg/15 pt-3 type-caption text-hero-muted">
               <ShieldCheckIcon aria-hidden className="size-glyph-sm text-brand-solid" />
-              Kash stays in escrow until both sides confirm. Never pay outside the order.
+              Espees stay in escrow until the seller confirms the naira. Never pay outside the
+              order.
             </p>
           </section>
 
@@ -151,14 +153,14 @@ export function P2pMarket({
                   value={amount}
                   onChange={(event) => setAmount(event.target.value.replace(/[^\d.]/g, ""))}
                   className="h-control-lg pr-16 tabular-nums"
-                  aria-label="Amount in Kash"
+                  aria-label="Amount in Espees"
                   aria-describedby="amount-hint"
                 />
                 <span
                   aria-hidden
                   className="pointer-events-none absolute inset-y-0 right-control-x flex items-center type-body font-medium text-fg-muted"
                 >
-                  Kash
+                  Espees
                 </span>
               </span>
               <span id="amount-hint" className="type-caption text-fg-muted">
@@ -166,8 +168,8 @@ export function P2pMarket({
               </span>
             </label>
             <p className="flex items-center gap-2.5 rounded-card bg-surface-default px-3 py-2.5 type-caption text-fg-secondary">
-              <PartyMark party={{ type: "brand", id: "phoenix" }} className="size-7" />
-              Every trade is paid by bank transfer through Phoenix MFB, the bank Kash works with.
+              You pay or get paid by bank transfer, straight between your bank and theirs. Espees
+              move through your Espees app.
             </p>
             <div className="flex items-center justify-between">
               <span className="type-caption text-fg-muted">

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  amountToEspees,
   amountToKash,
+  espeesForNaira,
+  formatEspees,
   formatKash,
   formatKashWhole,
   formatMoney,
@@ -9,6 +12,7 @@ import {
   minorToKash,
   moneyParts,
   nairaForDollars,
+  nairaForEspees,
 } from "./money";
 
 describe("money", () => {
@@ -65,5 +69,18 @@ describe("nairaForDollars", () => {
     expect(nairaForDollars(5n, 156_793n)).toBe(784_000n);
     expect(nairaForDollars(5_000n, 156_793n)).toBe(783_965_000n);
     expect(nairaForDollars(0n, 156_793n)).toBe(0n);
+  });
+
+  it("prices Espees in naira, rounding the naira up the way the market does", () => {
+    expect(nairaForEspees(1_250n, 150_000n)).toBe(1_875_000n);
+    expect(nairaForEspees(1n, 33_333n)).toBe(334n);
+    expect(espeesForNaira(1_500_000n, 150_000n)).toBe(1_000n);
+    expect(espeesForNaira(100_000n, 150_000n)).toBe(66n);
+  });
+
+  it("reads and shows Espees in hundredths", () => {
+    expect(amountToEspees(12.5)).toBe(1_250n);
+    expect(formatEspees(1_234_550n)).toBe("12,345.50 Espees");
+    expect(formatEspees(100n)).toBe("1.00 Espee");
   });
 });

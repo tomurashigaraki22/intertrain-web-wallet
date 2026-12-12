@@ -1,6 +1,7 @@
-import type { Merchant, Offer } from "./schema";
+import type { Bank, Merchant, Offer } from "./schema";
 
-const KASH = 1_000_000n;
+// Espees are counted in hundredths
+const ESP = 100n;
 
 export const merchants: Merchant[] = [
   {
@@ -14,8 +15,8 @@ export const merchants: Merchant[] = [
     payMinutes: 4,
     positiveRate: 99.8,
     isOnline: true,
-    lastSeen: null,
-    since: "2022",
+    lastSeenAt: null,
+    since: "2022-01-01T00:00:00.000Z",
     reviews: [
       {
         author: "Tobi A.",
@@ -37,8 +38,8 @@ export const merchants: Merchant[] = [
     payMinutes: 6,
     positiveRate: 98.9,
     isOnline: true,
-    lastSeen: null,
-    since: "2023",
+    lastSeenAt: null,
+    since: "2023-01-01T00:00:00.000Z",
     reviews: [
       {
         author: "Uche K.",
@@ -65,8 +66,8 @@ export const merchants: Merchant[] = [
     payMinutes: 3,
     positiveRate: 99.5,
     isOnline: true,
-    lastSeen: null,
-    since: "2021",
+    lastSeenAt: null,
+    since: "2021-01-01T00:00:00.000Z",
     reviews: [
       {
         author: "Grace N.",
@@ -93,8 +94,8 @@ export const merchants: Merchant[] = [
     payMinutes: 12,
     positiveRate: 94.2,
     isOnline: false,
-    lastSeen: "2 h ago",
-    since: "2026",
+    lastSeenAt: "2026-12-05T08:00:00.000Z",
+    since: "2026-01-01T00:00:00.000Z",
     reviews: [
       {
         author: "Kemi T.",
@@ -116,8 +117,8 @@ export const merchants: Merchant[] = [
     payMinutes: 5,
     positiveRate: 99.2,
     isOnline: true,
-    lastSeen: null,
-    since: "2022",
+    lastSeenAt: null,
+    since: "2022-01-01T00:00:00.000Z",
     reviews: [
       { author: "Ifeoma C.", text: "Quick and friendly.", isPositive: true, when: "3 days ago" },
       { author: "Sani Y.", text: "Clear terms, no stress.", isPositive: true, when: "Last month" },
@@ -142,11 +143,12 @@ const offer = (
   side,
   merchant: by(merchantId),
   rate: BigInt(Math.round(naira * 100)),
-  minKash: min * KASH,
-  maxKash: max * KASH,
-  availableKash: available * KASH,
+  minEspees: min * ESP,
+  maxEspees: max * ESP,
+  availableEspees: available * ESP,
   methods,
   terms,
+  payWindowMinutes: 30,
 });
 
 export const offers: Offer[] = [
@@ -189,8 +191,12 @@ export const offers: Offer[] = [
   offer("o-s4", "sell", "m-5", 1_542, 20n, 2_000n, ["bank"], "Large orders welcome."),
 ];
 
-// where naira lands when the person sells
-export const payoutAccount = { bank: "Phoenix MFB", accountNumber: "5020418877" };
+export const banks: Bank[] = [
+  { code: "090000", name: "GTBank" },
+  { code: "090001", name: "Access Bank" },
+  { code: "090002", name: "Phoenix MFB" },
+  { code: "090003", name: "Zenith Bank" },
+];
 
 export const merchantBanks: Record<string, { bank: string; accountNumber: string }> = {
   "m-1": { bank: "Phoenix MFB", accountNumber: "5020499173" },

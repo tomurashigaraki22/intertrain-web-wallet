@@ -1,57 +1,52 @@
 import { mockCall } from "@/api/mock-call";
 import { DEVICE_WALLET_KEY, readDevice, writeDevice } from "@/api/mock-device";
-import { addLedgerEntry, updateLedgerEntry } from "@/api/mock-ledger";
 import { MOCK_SCENARIO } from "@/config/env";
-import type { Approval } from "@/hooks/use-approve";
-import { formatKash, formatMoney } from "@/lib/money";
-import { merchantBanks, offers, payoutAccount } from "./fixtures";
+import { formatEspees, formatMoney, nairaForEspees } from "@/lib/money";
+import { banks, merchantBanks, offers } from "./fixtures";
 import {
-  maxKashFor,
-  methods,
+  espeesWalletSchema,
+  maxEspeesFor,
   orderInputSchema,
+  type Bank,
   type BankDetails,
-  type Offer,
+  type BankInput,
   type Order,
+  type Offer,
   type OrderInput,
+  type P2pProfile,
   type Rating,
   type Side,
 } from "./schema";
 
-const KEY = "kash.mock.p2p.orders.v1";
-const KASH_UNIT = 1_000_000n;
-const ORDER_MS = 15 * 60_000;
+const KEY = "kash.mock.p2p.orders.v2";
+const PROFILE_KEY = "kash.mock.p2p.profile.v1";
+const ESCROW_MS = 30 * 60_000;
 // the other side of the trade, played by the mock
 const BUYER_PAYS_MS = 6_000;
 const MERCHANT_RELEASES_MS = 6_000;
-const APPROVAL_TTL_MS = 120_000;
 
-type Stored = Omit<Order, "rate" | "kash" | "kobo"> & {
+type Stored = Omit<Order, "rate" | "espees" | "kobo"> & {
   rate: string;
-  kash: string;
+  espees: string;
   kobo: string;
-  isRecorded: boolean;
+  payWindowMinutes: number;
+  lockedAt: string | null;
 };
 
-// orders saved before Phoenix became the only bank used methods that no longer exist
-function load(): Stored[] {
-  return (readDevice<Stored[]>(KEY) ?? []).filter((order) =>
-    (methods as readonly string[]).includes(order.method)
-  );
-}
-
-function save(orders: Stored[]) {
-  writeDevice(KEY, orders.slice(0, 50));
-}
+const load = (): Stored[] => readDevice<Stored[]>(KEY) ?? [];
+const save = (orders: Stored[]) => writeDevice(KEY, orders.slice(0, 50));
+const profile = (): P2pProfile =>
+  readDevice<P2pProfile>(PROFILE_KEY) ?? { bank: null, espeesWallet: null };
 
 function toOrder(stored: Stored): Order {
-  const order: Order & { isRecorded?: boolean } = {
+  const order: Order & Partial<Pick<Stored, "payWindowMinutes" | "lockedAt">> = {
     ...stored,
     rate: BigInt(stored.rate),
-    kash: BigInt(stored.kash),
+    espees: BigInt(stored.espees),
     kobo: BigInt(stored.kobo),
-    rating: stored.rating ?? null,
   };
-  delete order.isRecorded;
+  delete order.payWindowMinutes;
+  delete order.lockedAt;
   return order;
 }
 
@@ -59,83 +54,58 @@ function line(from: Order["log"][number]["from"], text: string, at = new Date())
   return { at: at.toISOString(), from, text };
 }
 
-function nairaFor(kash: bigint, rate: bigint) {
-  return (kash * rate) / KASH_UNIT;
-}
-
-function record(
-  order: Stored,
-  title: string,
-  direction: "in" | "out",
-  status: "success" | "pending" = "success"
-) {
-  addLedgerEntry({
-    id: `${order.id}-${direction}`,
-    kind: "p2p",
-    title,
-    detail: `P2P · @${order.merchant.username}`,
-    counterparty: { type: "person", username: order.merchant.username },
-    pocket: "kash",
-    debitKash: BigInt(order.kash),
-    kobo: BigInt(order.kobo),
-    kash: BigInt(order.kash),
-    direction,
-    status,
-    at: new Date().toISOString(),
-    receipt: [
-      ["Merchant", order.merchant.name],
-      ["Rate", `${formatMoney("NGN", BigInt(order.rate))} per Kash`],
-      ["Naira", formatMoney("NGN", BigInt(order.kobo))],
-      ["Order", order.reference],
-    ],
-  });
-}
+const after = (iso: string, ms: number) => new Date(new Date(iso).getTime() + ms);
 
 // moves an order on by the clock, so the mock merchant acts even after a reload
 function advance(order: Stored, now = Date.now()): Stored {
   const next = { ...order, log: [...order.log] };
-  const created = new Date(order.createdAt).getTime();
-  if (order.side === "buy") {
-    if (next.status === "awaiting-payment" && now > new Date(order.expiresAt).getTime()) {
-      next.status = "canceled";
-      next.log.push(
-        line(
-          "system",
-          "The order timed out before payment, so it was canceled.",
-          new Date(order.expiresAt)
-        )
-      );
-    }
-    if (next.status === "paid" && order.paidAt) {
-      const releaseAt = new Date(order.paidAt).getTime() + MERCHANT_RELEASES_MS;
-      if (now >= releaseAt) {
-        next.status = "completed";
-        next.log.push(
-          line("merchant", "Got it, thank you. Releasing now.", new Date(releaseAt - 1_000))
-        );
-        next.log.push(
-          line(
-            "system",
-            `${formatKash(BigInt(order.kash))} is in your Kash ESP.`,
-            new Date(releaseAt)
-          )
-        );
-      }
-    }
-  } else if (next.status === "awaiting-payment" && now >= created + BUYER_PAYS_MS) {
-    next.status = "payment-sent";
-    next.paidAt = new Date(created + BUYER_PAYS_MS).toISOString();
+  const expired = now > new Date(order.expiresAt).getTime();
+  if (next.status === "awaiting-escrow" && expired) {
+    next.status = "canceled";
+    next.log.push(line("system", "The Espees weren't locked in time, so the order was canceled."));
+  }
+  if (next.status === "awaiting-payment" && next.side === "buy" && expired) {
+    next.status = "canceled";
     next.log.push(
       line(
-        "merchant",
-        `Sent ${formatMoney("NGN", BigInt(order.kobo))} to your ${order.bank.bank} account.`,
-        new Date(created + BUYER_PAYS_MS)
+        "system",
+        "The order timed out before payment, so it was canceled.",
+        after(order.expiresAt, 0)
       )
     );
   }
-  if (next.side === "buy" && next.status === "completed" && !next.isRecorded) {
-    record(next, `Bought Kash from ${next.merchant.name}`, "in");
-    next.isRecorded = true;
+  if (
+    next.status === "paid" &&
+    order.paidAt &&
+    now >= after(order.paidAt, MERCHANT_RELEASES_MS).getTime()
+  ) {
+    next.status = "completed";
+    next.log.push(
+      line("merchant", "Got it, thank you. Releasing now.", after(order.paidAt, 5_000))
+    );
+    next.log.push(
+      line(
+        "system",
+        `${formatEspees(BigInt(order.espees))} sent to your Espees wallet.`,
+        after(order.paidAt, MERCHANT_RELEASES_MS)
+      )
+    );
+  }
+  if (
+    next.side === "sell" &&
+    next.status === "awaiting-payment" &&
+    order.lockedAt &&
+    now >= after(order.lockedAt, BUYER_PAYS_MS).getTime()
+  ) {
+    next.status = "payment-sent";
+    next.paidAt = after(order.lockedAt, BUYER_PAYS_MS).toISOString();
+    next.log.push(
+      line(
+        "merchant",
+        `Sent ${formatMoney("NGN", BigInt(order.kobo))} to your ${order.bank?.bank ?? "bank"} account.`,
+        after(order.lockedAt, BUYER_PAYS_MS)
+      )
+    );
   }
   return next;
 }
@@ -157,10 +127,6 @@ function update(id: string, change: (order: Stored) => Stored): Order {
   return toOrder(changed);
 }
 
-function isFresh(approval: Approval | null) {
-  return approval !== null && Date.now() - approval.approvedAt <= APPROVAL_TTL_MS;
-}
-
 export function getOffers(side: Side): Promise<Offer[]> {
   return mockCall(
     offers.filter((offer) => offer.side === side),
@@ -178,22 +144,23 @@ export function getOrder(id: string): Promise<Order> {
   return mockCall(toOrder(found));
 }
 
-// a sale locks the Kash in escrow straight away, so it needs the person's approval first
-export async function createOrder(input: OrderInput, approval: Approval | null): Promise<Order> {
-  const { offerId, kash, method } = orderInputSchema.parse(input);
+export async function createOrder(input: OrderInput): Promise<Order> {
+  const { offerId, espees } = orderInputSchema.parse(input);
   const offer = offers.find((item) => item.id === offerId);
   if (!offer) throw new Error("That offer is no longer available.");
-  if (kash < offer.minKash || kash > maxKashFor(offer)) {
+  const me = profile();
+  if (!me.espeesWallet) throw new Error("Add your Espees wallet first.");
+  if (offer.side === "sell" && !me.bank)
+    throw new Error("Add the bank account the buyer pays into first.");
+  if (espees < offer.minEspees || espees > maxEspeesFor(offer)) {
     throw new Error(
-      `This merchant trades between ${formatKash(offer.minKash)} and ${formatKash(maxKashFor(offer))}.`
+      `This merchant trades between ${formatEspees(offer.minEspees)} and ${formatEspees(maxEspeesFor(offer))}.`
     );
-  }
-  if (offer.side === "sell" && !isFresh(approval)) {
-    throw new Error("Approve the sale with your passkey or PIN to put your Kash in escrow.");
   }
   if (MOCK_SCENARIO === "error") throw new Error("The merchant didn't respond. Try another offer.");
 
   const now = new Date();
+  const isBuy = offer.side === "buy";
   const merchantBank = merchantBanks[offer.merchant.id] ?? {
     bank: "Phoenix MFB",
     accountNumber: "5020000000",
@@ -205,44 +172,55 @@ export async function createOrder(input: OrderInput, approval: Approval | null):
     offerId,
     merchant: offer.merchant,
     rate: String(offer.rate),
-    kash: String(kash),
-    kobo: String(nairaFor(kash, offer.rate)),
-    method,
-    status: "awaiting-payment",
+    espees: String(espees),
+    kobo: String(nairaForEspees(espees, offer.rate)),
+    method: "bank",
+    status: isBuy ? "awaiting-payment" : "awaiting-escrow",
     createdAt: now.toISOString(),
-    expiresAt: new Date(now.getTime() + ORDER_MS).toISOString(),
+    expiresAt: new Date(
+      now.getTime() + (isBuy ? offer.payWindowMinutes * 60_000 : ESCROW_MS)
+    ).toISOString(),
     paidAt: null,
-    bank:
-      offer.side === "buy"
-        ? { ...merchantBank, accountName: offer.merchant.name }
-        : { ...payoutAccount, accountName: you() },
+    bank: isBuy ? { ...merchantBank, accountName: offer.merchant.name } : me.bank,
+    // the mock has no Espees payment page; checking the deposit stands in for paying it
+    payUrl: null,
     log: [
       line(
         "system",
-        offer.side === "buy"
-          ? `Order opened. ${offer.merchant.name}'s Kash is locked in escrow for you.`
-          : "Order opened. Your Kash is locked in escrow until you release it.",
-        now
-      ),
-      line(
-        "merchant",
-        offer.side === "buy"
-          ? "Hi! Pay to the account shown and tap I've paid."
-          : "Hi! Sending your naira now.",
+        isBuy
+          ? `Order opened. ${offer.merchant.name}'s Espees are locked in escrow for you.`
+          : "Order opened. Lock your Espees in escrow to start the trade.",
         now
       ),
     ],
-    isRecorded: false,
+    payWindowMinutes: offer.payWindowMinutes,
+    lockedAt: null,
     rating: null,
   };
-  // the Kash leaves at once, into escrow, but the sale is only done when it is released
-  if (offer.side === "sell")
-    record(order, `Selling Kash to ${offer.merchant.name}`, "out", "pending");
   save([order, ...load()]);
   return mockCall(toOrder(order));
 }
 
-// async so a refused change rejects instead of throwing
+export async function checkDeposit(id: string): Promise<Order> {
+  return mockCall(
+    update(id, (order) => {
+      if (order.status !== "awaiting-escrow") return order;
+      const now = new Date();
+      return {
+        ...order,
+        status: "awaiting-payment",
+        lockedAt: now.toISOString(),
+        expiresAt: new Date(now.getTime() + order.payWindowMinutes * 60_000).toISOString(),
+        log: [...order.log, line("system", "Your Espees are locked. The buyer can pay now.", now)],
+      };
+    })
+  );
+}
+
+export async function newPayLink(id: string): Promise<Order> {
+  return getOrder(id);
+}
+
 export async function markPaid(id: string): Promise<Order> {
   return mockCall(
     update(id, (order) => {
@@ -258,24 +236,18 @@ export async function markPaid(id: string): Promise<Order> {
   );
 }
 
-export async function release(id: string, approval: Approval | null): Promise<Order> {
-  if (!isFresh(approval))
-    return Promise.reject(new Error("Approve the release with your passkey or PIN."));
+export async function release(id: string): Promise<Order> {
   return mockCall(
     update(id, (order) => {
       if (order.side !== "sell" || order.status !== "payment-sent")
         throw new Error("There's nothing to release yet.");
-      updateLedgerEntry(`${order.id}-out`, {
-        status: "success",
-        title: `Sold Kash to ${order.merchant.name}`,
-      });
       return {
         ...order,
         status: "completed",
         log: [
           ...order.log,
           line("you", "Payment received. Releasing."),
-          line("system", "Kash released to the buyer. Trade complete."),
+          line("system", "Espees released to the buyer. Trade complete."),
         ],
       };
     })
@@ -285,15 +257,11 @@ export async function release(id: string, approval: Approval | null): Promise<Or
 export async function cancelOrder(id: string, reason: string): Promise<Order> {
   return mockCall(
     update(id, (order) => {
-      if (order.status !== "awaiting-payment")
-        throw new Error("This order can't be canceled now. Open a dispute instead.");
-      if (order.side === "sell") {
-        updateLedgerEntry(`${order.id}-out`, {
-          status: "canceled",
-          title: `Sale to ${order.merchant.name} canceled`,
-          detail: "Your Kash came back from escrow",
-        });
-      }
+      const canCancel =
+        order.side === "buy"
+          ? order.status === "awaiting-payment"
+          : order.status === "awaiting-escrow";
+      if (!canCancel) throw new Error("This order can't be canceled now. Open a dispute instead.");
       return {
         ...order,
         status: "canceled",
@@ -306,8 +274,8 @@ export async function cancelOrder(id: string, reason: string): Promise<Order> {
 export async function openDispute(id: string, reason: string): Promise<Order> {
   return mockCall(
     update(id, (order) => {
-      if (order.status === "completed" || order.status === "canceled")
-        throw new Error("This order is closed.");
+      if (order.status !== "paid" && order.status !== "payment-sent")
+        throw new Error("A dispute can be opened once the buyer has marked the trade paid.");
       return {
         ...order,
         status: "disputed",
@@ -324,19 +292,11 @@ export async function openDispute(id: string, reason: string): Promise<Order> {
   );
 }
 
-function you(): string {
-  const wallet = readDevice<{ firstName: string; lastName?: string }>(DEVICE_WALLET_KEY);
-  return wallet ? `${wallet.firstName} ${wallet.lastName ?? ""}`.trim() : "You";
-}
-
-export function getPayoutAccount(): Promise<BankDetails> {
-  return mockCall({ ...payoutAccount, accountName: you() });
-}
-
 // the mock merchant answers every message, so the chat never feels dead
 function replyTo(order: Stored) {
   if (order.status === "awaiting-payment" && order.side === "buy")
     return "Account details are on the order. Tap I've paid once the transfer goes through.";
+  if (order.status === "awaiting-escrow") return "I'll pay as soon as your Espees are locked.";
   if (order.status === "paid") return "Checking my bank app now, give me a minute.";
   if (order.status === "awaiting-payment" || order.status === "payment-sent")
     return "Transfer is on its way. Check your bank app.";
@@ -367,7 +327,34 @@ export async function rateOrder(id: string, rating: Rating): Promise<Order> {
   return mockCall(
     update(id, (order) => {
       if (order.status !== "completed") throw new Error("You can rate once the trade is done.");
+      if (order.rating) throw new Error("You already rated this trade.");
       return { ...order, rating };
     })
   );
+}
+
+function you(): string {
+  const wallet = readDevice<{ firstName: string; lastName?: string }>(DEVICE_WALLET_KEY);
+  return wallet ? `${wallet.firstName} ${wallet.lastName ?? ""}`.trim() : "You";
+}
+
+export function getProfile(): Promise<P2pProfile> {
+  return mockCall(profile());
+}
+
+export async function saveEspeesWallet(wallet: string): Promise<P2pProfile> {
+  const next = { ...profile(), espeesWallet: espeesWalletSchema.parse(wallet) };
+  writeDevice(PROFILE_KEY, next);
+  return mockCall(next);
+}
+
+export async function saveBank(input: BankInput): Promise<BankDetails> {
+  if (!/^\d{10}$/.test(input.accountNumber)) throw new Error("Enter your 10-digit account number.");
+  const bank = { bank: input.bankName, accountNumber: input.accountNumber, accountName: you() };
+  writeDevice(PROFILE_KEY, { ...profile(), bank });
+  return mockCall(bank);
+}
+
+export function getBanks(): Promise<Bank[]> {
+  return mockCall(banks, []);
 }

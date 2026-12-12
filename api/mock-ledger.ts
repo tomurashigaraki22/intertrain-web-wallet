@@ -71,17 +71,6 @@ export function addLedgerEntry(entry: LedgerEntry) {
   writeDevice(KEY, [toStored(entry), ...stored].slice(0, 200));
 }
 
-// for money that settles later, such as a sale held in escrow
-export function updateLedgerEntry(
-  id: string,
-  patch: Partial<Pick<LedgerEntry, "status" | "title" | "detail">>
-) {
-  writeDevice(
-    KEY,
-    ledgerEntries().map((entry) => toStored(entry.id === id ? { ...entry, ...patch } : entry))
-  );
-}
-
 // how much each pocket has spent, failed and canceled payments excluded
 export function ledgerSpent(pocket: LedgerEntry["pocket"]): bigint {
   return ledgerEntries()

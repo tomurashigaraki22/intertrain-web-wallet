@@ -5,15 +5,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PartyMark } from "@/components/ui/party-mark";
-import { formatKash, formatMoney } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { maxKashFor, type Offer } from "../api/schema";
-import { METHOD_LABEL } from "./format";
+import { maxEspeesFor, type Offer } from "../api/schema";
+import { espeesWhole, METHOD_LABEL, minutesText, percentText } from "./format";
 import { MerchantAvatar, MerchantSheet, presence } from "./merchant-sheet";
 
-const whole = (kash: bigint) => formatKash(kash).replace(".00", "");
-const count = (kash: bigint) => whole(kash).replace(" Kash", "");
+const count = (cents: bigint) => espeesWhole(cents).replace(/ Espees?$/, "");
 
 export function OfferCard({ offer, isBest }: { offer: Offer; isBest: boolean }) {
   const { merchant } = offer;
@@ -21,7 +19,7 @@ export function OfferCard({ offer, isBest }: { offer: Offer; isBest: boolean }) 
   const isBuy = offer.side === "buy";
   return (
     <article
-      aria-label={`${merchant.name}, ${formatMoney("NGN", offer.rate)} per dollar`}
+      aria-label={`${merchant.name}, ${formatMoney("NGN", offer.rate)} per Espee`}
       className={cn(
         "flex flex-col gap-4 rounded-dialog bg-surface-default p-4",
         isBest && "ring-1 ring-brand-border ring-inset"
@@ -47,8 +45,10 @@ export function OfferCard({ offer, isBest }: { offer: Offer; isBest: boolean }) 
               <ChevronRightIcon aria-hidden className="size-glyph-xs shrink-0 text-fg-muted" />
             </span>
             <span className="truncate type-caption text-fg-muted tabular-nums">
-              {merchant.trades.toLocaleString("en-NG")} trades · {merchant.completionRate}%
-              completed
+              {merchant.trades.toLocaleString("en-NG")} trades ·{" "}
+              {merchant.completionRate === null
+                ? "new trader"
+                : `${percentText(merchant.completionRate)} completed`}
             </span>
             <span className="type-caption">
               <span className={merchant.isOnline ? "text-success-text" : "text-fg-muted"}>
@@ -70,12 +70,12 @@ export function OfferCard({ offer, isBest }: { offer: Offer; isBest: boolean }) 
           <span className="font-sans text-24 font-semibold tracking-tight tabular-nums">
             {formatMoney("NGN", offer.rate)}
           </span>
-          <span className="type-caption text-fg-muted">per Kash</span>
+          <span className="type-caption text-fg-muted">per Espee</span>
         </p>
         <span className="flex flex-col items-end gap-0.5">
           <span className="type-caption text-fg-muted">Available</span>
           <span className="type-body-sm font-medium tabular-nums">
-            {whole(offer.availableKash)}
+            {espeesWhole(offer.availableEspees)}
           </span>
         </span>
       </div>
@@ -84,15 +84,15 @@ export function OfferCard({ offer, isBest }: { offer: Offer; isBest: boolean }) 
         <div className="flex flex-col gap-1">
           <dt className="type-caption text-fg-muted">Order limits</dt>
           <dd className="type-body-sm font-medium tabular-nums">
-            {count(offer.minKash)} to {whole(maxKashFor(offer))}
+            {count(offer.minEspees)} to {espeesWhole(maxEspeesFor(offer))}
           </dd>
         </div>
         <div className="flex flex-col gap-1">
           <dt className="type-caption text-fg-muted">
-            {isBuy ? "Releases Kash in" : "Pays you in"}
+            {isBuy ? "Releases Espees in" : "Pays you in"}
           </dt>
           <dd className="type-body-sm font-medium tabular-nums">
-            ~{isBuy ? merchant.releaseMinutes : merchant.payMinutes} min
+            {minutesText(isBuy ? merchant.releaseMinutes : merchant.payMinutes)}
           </dd>
         </div>
         <div className="col-span-2 flex flex-col gap-1.5">
@@ -101,9 +101,8 @@ export function OfferCard({ offer, isBest }: { offer: Offer; isBest: boolean }) 
             {offer.methods.map((method) => (
               <span
                 key={method}
-                className="flex items-center gap-1.5 rounded-pill bg-surface-hover py-1 pr-2.5 pl-1 type-caption font-medium text-fg-secondary"
+                className="flex items-center gap-1.5 rounded-pill bg-surface-hover px-2.5 py-1 type-caption font-medium text-fg-secondary"
               >
-                <PartyMark party={{ type: "brand", id: "phoenix" }} className="size-5" />
                 {METHOD_LABEL[method]}
               </span>
             ))}

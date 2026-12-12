@@ -12,9 +12,10 @@ import {
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
 import type { Merchant } from "../api/schema";
+import { lastSeenText, minutesText, percentText, sinceText } from "./format";
 
 export function presence(merchant: Merchant) {
-  return merchant.isOnline ? "Online now" : `Active ${merchant.lastSeen ?? "a while ago"}`;
+  return merchant.isOnline ? "Online now" : `Active ${lastSeenText(merchant)}`;
 }
 
 // the face with its online dot, the same everywhere a merchant shows up
@@ -86,33 +87,42 @@ export function MerchantSheet({
         <div className="mt-4 flex flex-wrap gap-2">
           {merchant.isVerified ? (
             <Badge tone="brand" variant="outline" size="sm">
-              ID and bank verified
+              Bank account verified
             </Badge>
           ) : (
             <Badge tone="warning" variant="outline" size="sm">
               Not verified yet
             </Badge>
           )}
-          <Badge tone="neutral" variant="outline" size="sm">
-            Trading since {merchant.since}
-          </Badge>
+          {sinceText(merchant.since) && (
+            <Badge tone="neutral" variant="outline" size="sm">
+              Trading since {sinceText(merchant.since)}
+            </Badge>
+          )}
         </div>
 
         <dl className="mt-5 grid grid-cols-2 gap-2">
           <Stat label="Trades" value={merchant.trades.toLocaleString("en-NG")} />
-          <Stat label="Completion" value={`${merchant.completionRate}%`} />
-          <Stat label="Releases Kash in" value={`~${merchant.releaseMinutes} min`} />
-          <Stat label="Pays naira in" value={`~${merchant.payMinutes} min`} />
+          <Stat label="Completion" value={percentText(merchant.completionRate)} />
+          <Stat label="Releases Espees in" value={minutesText(merchant.releaseMinutes)} />
+          <Stat label="Pays naira in" value={minutesText(merchant.payMinutes)} />
         </dl>
 
         <section aria-labelledby="feedback" className="mt-6 flex flex-col gap-3">
           <h3 id="feedback" className="flex items-baseline justify-between type-label">
             <span>Feedback</span>
             <span className="type-caption text-fg-muted tabular-nums">
-              {merchant.positiveRate}% positive
+              {merchant.positiveRate === null
+                ? "No ratings yet"
+                : `${merchant.positiveRate}% positive`}
             </span>
           </h3>
-          <ul className="flex flex-col divide-y divide-line-subtle rounded-dialog bg-surface-default px-4">
+          {merchant.reviews.length === 0 && (
+            <p className="rounded-dialog bg-surface-default p-4 type-body-sm text-fg-muted">
+              No written reviews yet.
+            </p>
+          )}
+          <ul className="flex flex-col divide-y divide-line-subtle rounded-dialog bg-surface-default px-4 empty:hidden">
             {merchant.reviews.map((review) => (
               <li key={`${review.author}-${review.when}`} className="flex gap-3 py-3">
                 <span

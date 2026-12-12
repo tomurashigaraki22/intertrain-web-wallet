@@ -6,9 +6,9 @@ import {
   CheckIcon,
   ChevronRightIcon,
   CopyIcon,
+  ExternalLinkIcon,
   FlagIcon,
   LockIcon,
-  ReceiptIcon,
   RefreshCwIcon,
   ShieldCheckIcon,
   ThumbsDownIcon,
@@ -17,7 +17,6 @@ import {
   XIcon,
 } from "@worldstreet/icons";
 import { motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { FlowScreen } from "@/components/patterns/flow-screen";
 import { Badge } from "@/components/ui/badge";
@@ -25,12 +24,14 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { useApprove } from "@/hooks/use-approve";
-import { formatKash, formatMoney } from "@/lib/money";
+import { formatEspees, formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Order } from "../api/schema";
 import {
   useCancelOrder,
+  useCheckDeposit,
   useMarkPaid,
+  useNewPayLink,
   useOpenDispute,
   useOrder,
   useRateOrder,
@@ -65,6 +66,8 @@ function first(name: string) {
 function titleFor(order: Order) {
   const name = first(order.merchant.name);
   switch (order.status) {
+    case "awaiting-escrow":
+      return order.side === "sell" ? "Lock your Espees" : `Waiting for ${name} to lock Espees`;
     case "awaiting-payment":
       return order.side === "buy" ? `Pay ${name}` : "Waiting for the buyer to pay";
     case "paid":
@@ -75,6 +78,8 @@ function titleFor(order: Order) {
       return "Trade complete";
     case "disputed":
       return "Dispute open";
+    case "refunded":
+      return "Refunded to the seller";
     default:
       return "Order canceled";
   }
@@ -82,23 +87,34 @@ function titleFor(order: Order) {
 
 function descriptionFor(order: Order) {
   const naira = formatMoney("NGN", order.kobo);
+  const espees = formatEspees(order.espees);
   switch (order.status) {
+    case "awaiting-escrow":
+      return order.side === "sell"
+        ? `Pay ${espees} on the Espees page. Kash holds them until you release, and the buyer pays you ${naira}.`
+        : "You pay once their Espees are locked in escrow. Nothing to do yet.";
     case "awaiting-payment":
       return order.side === "buy"
         ? `Send exactly ${naira} from an account in your name, then tap I've paid.`
-        : `${order.merchant.name} is sending ${naira} to your ${order.bank.bank} account.`;
+        : `${order.merchant.name} is sending ${naira} to your ${order.bank?.bank ?? "bank"} account.`;
     case "paid":
-      return `Most merchants release within ${order.merchant.releaseMinutes} minutes. Your money is protected by escrow.`;
+      return order.merchant.releaseMinutes === null
+        ? "Your Espees are protected by escrow until the seller releases them."
+        : `Most sellers release within ${order.merchant.releaseMinutes} minutes. Your Espees are protected by escrow.`;
     case "payment-sent":
       return `Open your bank app and check for ${naira} from ${order.merchant.name} before you release anything.`;
     case "completed":
       return order.side === "buy"
-        ? `${formatKash(order.kash)} is in your Kash ESP.`
-        : `You sold ${formatKash(order.kash)} for ${naira}.`;
+        ? `${espees} went to your Espees wallet.`
+        : `You sold ${espees} for ${naira}.`;
     case "disputed":
       return "Our team is reviewing it, usually within 24 hours. The escrow stays locked until then.";
+    case "refunded":
+      return "Our team settled the dispute for the seller, and the Espees went back to them.";
     default:
-      return order.side === "sell" ? "Your Kash is back in Kash ESP." : "No money moved.";
+      return order.side === "sell"
+        ? "Any Espees you locked go back to your Espees wallet."
+        : "No money moved.";
   }
 }
 
@@ -142,11 +158,12 @@ function Waiting({ children }: { children: ReactNode }) {
 }
 
 const STEPS: Record<Order["side"], string[]> = {
-  buy: ["Order opened, Kash in escrow", "You pay the merchant", "Merchant releases your Kash"],
-  sell: ["Your Kash goes into escrow", "Buyer pays your bank", "You release the Kash"],
+  buy: ["Seller's Espees locked in escrow", "You pay the seller", "Espees sent to your wallet"],
+  sell: ["You lock Espees in escrow", "Buyer pays your bank", "You release the Espees"],
 };
 
 function stepIndex(order: Order) {
+  if (order.status === "awaiting-escrow") return 0;
   if (order.status === "completed") return 3;
   if (order.status === "paid" || order.status === "payment-sent") return 2;
   return 1;
@@ -217,12 +234,18 @@ export function OrderScreen({
 }) {
   const { data: order, status, error, refetch } = useOrder(id);
   const markPaid = useMarkPaid();
+  const checkDeposit = useCheckDeposit();
+  const newPayLink = useNewPayLink();
   const release = useRelease();
   const cancel = useCancelOrder();
   const dispute = useOpenDispute();
   const approve = useApprove();
   const [sheet, setSheet] = useState<Sheet>(null);
-  const payLeft = useCountdown(order?.status === "awaiting-payment" ? order.expiresAt : null);
+  const payLeft = useCountdown(
+    order?.status === "awaiting-payment" || order?.status === "awaiting-escrow"
+      ? order.expiresAt
+      : null
+  );
   const appealLeft = useCountdown(order ? appealOpensAt(order) : null);
 
   if (status !== "success") {
@@ -253,7 +276,10 @@ export function OrderScreen({
   const isBuy = order.side === "buy";
   const naira = formatMoney("NGN", order.kobo);
   const name = first(order.merchant.name);
-  const actionError = markPaid.error ?? release.error;
+  const espees = formatEspees(order.espees);
+  const actionError = markPaid.error ?? release.error ?? checkDeposit.error ?? newPayLink.error;
+  const canCancel =
+    order.status === "awaiting-escrow" || (isBuy && order.status === "awaiting-payment");
   const isDone = order.status === "completed";
   const isUrgent = payLeft !== null && payLeft < 300;
   const close = (open: boolean) => !open && setSheet(null);
@@ -261,13 +287,73 @@ export function OrderScreen({
   const onRelease = async () => {
     setSheet(null);
     const approval = await approve({
-      title: `Release Kash to ${order.merchant.name}`,
-      amount: formatKash(order.kash),
+      title: `Release Espees to ${order.merchant.name}`,
+      amount: espees,
     });
-    if (approval) release.mutate({ id: order.id, approval });
+    if (approval) release.mutate(order.id);
+  };
+
+  // the Espees page opens beside the app; coming back here picks the payment up
+  const openPayPage = () => {
+    if (order.payUrl) window.open(order.payUrl, "_blank", "noopener");
   };
 
   const footer = (() => {
+    if (order.status === "awaiting-escrow" && !isBuy) {
+      return (
+        <>
+          {order.payUrl ? (
+            <Button
+              size="xl"
+              className="w-full"
+              iconStart={<ExternalLinkIcon aria-hidden />}
+              onClick={openPayPage}
+            >
+              Lock {espees} with Espees
+            </Button>
+          ) : (
+            <Button
+              size="xl"
+              className="w-full"
+              isLoading={newPayLink.isPending}
+              onClick={() => newPayLink.mutate(order.id)}
+            >
+              Get a new payment link
+            </Button>
+          )}
+          <Button
+            variant="secondary"
+            size="lg"
+            className="w-full"
+            iconStart={<RefreshCwIcon aria-hidden />}
+            isLoading={checkDeposit.isPending}
+            onClick={() => checkDeposit.mutate(order.id)}
+          >
+            I&apos;ve paid on Espees
+          </Button>
+          <Button
+            variant="ghost"
+            size="lg"
+            className="w-full text-fg-secondary"
+            onClick={() => setSheet("cancel")}
+          >
+            Cancel order
+          </Button>
+        </>
+      );
+    }
+    if (order.status === "awaiting-escrow") {
+      return (
+        <Button
+          variant="ghost"
+          size="lg"
+          className="w-full text-fg-secondary"
+          onClick={() => setSheet("cancel")}
+        >
+          Cancel order
+        </Button>
+      );
+    }
     if (order.status === "awaiting-payment" && isBuy) {
       return (
         <>
@@ -290,18 +376,7 @@ export function OrderScreen({
         </>
       );
     }
-    if (order.status === "awaiting-payment") {
-      return (
-        <Button
-          variant="ghost"
-          size="lg"
-          className="w-full text-fg-secondary"
-          onClick={() => setSheet("cancel")}
-        >
-          Cancel and return my Kash
-        </Button>
-      );
-    }
+    if (order.status === "awaiting-payment") return null;
     if (order.status === "payment-sent") {
       return (
         <>
@@ -312,7 +387,7 @@ export function OrderScreen({
             iconStart={<LockIcon aria-hidden />}
             onClick={() => setSheet("release")}
           >
-            Release {formatKash(order.kash)}
+            Release {espees}
           </Button>
           <Button
             variant="ghost"
@@ -347,11 +422,8 @@ export function OrderScreen({
           <Button size="xl" className="w-full" onClick={onDone}>
             Done
           </Button>
-          <Button variant="ghost" size="lg" className="w-full text-fg-secondary" asChild>
-            <Link href={`/activity/detail/?id=${order.id}-${isBuy ? "in" : "out"}`}>
-              <ReceiptIcon aria-hidden />
-              View receipt
-            </Link>
+          <Button variant="ghost" size="lg" className="w-full text-fg-secondary" onClick={onMarket}>
+            Back to the market
           </Button>
         </>
       );
@@ -412,7 +484,7 @@ export function OrderScreen({
               )}
             </span>
             <span className="type-caption text-hero-muted tabular-nums">
-              {formatMoney("NGN", order.rate)} per Kash · {METHOD_LABEL[order.method]}
+              {formatMoney("NGN", order.rate)} per Espee · {METHOD_LABEL[order.method]}
             </span>
           </span>
           <ChevronRightIcon aria-hidden className="size-glyph-sm shrink-0 text-hero-muted" />
@@ -428,14 +500,27 @@ export function OrderScreen({
             <dt className="type-caption text-hero-muted">
               {isBuy ? (isDone ? "You got" : "You get") : isDone ? "You sold" : "You sell"}
             </dt>
-            <dd className="font-sans text-20 font-semibold tabular-nums">
-              {formatKash(order.kash)}
-            </dd>
+            <dd className="font-sans text-20 font-semibold tabular-nums">{espees}</dd>
           </div>
         </dl>
       </section>
 
-      {order.status === "awaiting-payment" && isBuy && (
+      {order.status === "awaiting-escrow" && !isBuy && (
+        <div className="flex items-start gap-3 rounded-dialog bg-surface-default p-4">
+          <ShieldCheckIcon aria-hidden className="size-icon-sm shrink-0 text-brand-text" />
+          <p className="type-body-sm text-fg-secondary">
+            The Espees page opens in a new tab. Sign in with KingsChat, pay {espees}, then come back
+            here. This screen moves on by itself once Espees confirms it.
+          </p>
+        </div>
+      )}
+      {order.status === "awaiting-escrow" && isBuy && (
+        <Waiting>
+          Waiting for {name} to lock {espees} in escrow…
+        </Waiting>
+      )}
+
+      {order.status === "awaiting-payment" && isBuy && order.bank && (
         <section aria-labelledby="pay-to" className="flex flex-col gap-2">
           <h2 id="pay-to" className="px-1 type-label text-fg-secondary">
             Pay to
@@ -464,12 +549,12 @@ export function OrderScreen({
           <div className="flex items-center gap-3 rounded-dialog bg-surface-default p-4">
             <ShieldCheckIcon aria-hidden className="size-icon-sm shrink-0 text-brand-text" />
             <p className="type-body-sm text-fg-secondary">
-              {formatKash(order.kash)} is held in escrow. It only moves when you release it.
+              {espees} is held in escrow. It only moves when you release it.
             </p>
           </div>
         </>
       )}
-      {order.status === "payment-sent" && (
+      {order.status === "payment-sent" && order.bank && (
         <div className="flex flex-col gap-1 rounded-dialog bg-warning-bg-subtle p-4">
           <p className="flex items-center gap-2 type-body-sm font-semibold text-warning-text">
             <AlertTriangleIcon aria-hidden className="size-glyph-sm" />
@@ -496,7 +581,9 @@ export function OrderScreen({
           {STEPS[order.side].map((step, index) => {
             const done = index < stepIndex(order);
             const isStopped =
-              (order.status === "canceled" || order.status === "disputed") &&
+              (order.status === "canceled" ||
+                order.status === "disputed" ||
+                order.status === "refunded") &&
               index === stepIndex(order);
             return (
               <li key={step} className="relative flex gap-3 pb-4 last:pb-0">
@@ -557,7 +644,7 @@ export function OrderScreen({
           }
         />
       )}
-      {order.status === "awaiting-payment" && (
+      {canCancel && (
         <CancelSheet
           side={order.side}
           naira={naira}
@@ -576,7 +663,7 @@ export function OrderScreen({
         title={`Did you send ${naira}?`}
         description={`${name} checks their bank before releasing. Marking an unpaid order as paid can get your account limited.`}
         checks={[
-          `I sent exactly ${naira} to ${order.bank.accountName}, ${order.bank.bank} ${order.bank.accountNumber}`,
+          `I sent exactly ${naira} to ${order.bank?.accountName ?? "the seller"}, ${order.bank?.bank ?? ""} ${order.bank?.accountNumber ?? ""}`.trim(),
           "The money left an account in my own name",
           `I added ${order.reference} as the narration`,
         ]}
@@ -589,10 +676,10 @@ export function OrderScreen({
       <ConfirmSheet
         isOpen={sheet === "release"}
         onOpenChange={close}
-        title={`Release ${formatKash(order.kash)}?`}
-        description="Once released, Kash can't be taken back. Only release after the money is in your account."
+        title={`Release ${espees}?`}
+        description="Once released, the Espees go to the buyer and can't be taken back. Only release after the money is in your account."
         checks={[
-          `My ${order.bank.bank} app shows ${naira} received`,
+          `My ${order.bank?.bank ?? "bank"} app shows ${naira} received`,
           `It came from an account named ${order.merchant.name}`,
           "I checked the bank app itself, not a screenshot or SMS",
         ]}

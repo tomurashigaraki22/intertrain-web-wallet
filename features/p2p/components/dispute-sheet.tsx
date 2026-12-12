@@ -15,7 +15,7 @@ import type { Side } from "../api/schema";
 
 const REASONS: Record<Side, string[]> = {
   buy: [
-    "I paid but the Kash wasn't released",
+    "I paid but the Espees weren't released",
     "I paid the wrong amount",
     "The merchant asked me to pay outside the order",
     "Something else",

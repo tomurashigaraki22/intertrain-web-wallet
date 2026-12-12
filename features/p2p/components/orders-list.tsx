@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stagger, StaggerItem } from "@/components/ui/stagger";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { formatKash, formatMoney } from "@/lib/money";
+import { formatEspees, formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Order } from "../api/schema";
 import { useOrders } from "../hooks/use-p2p";
@@ -21,12 +21,14 @@ const when = new Intl.DateTimeFormat("en-NG", {
 });
 
 const ROW_STATUS: Record<Order["status"], string> = {
+  "awaiting-escrow": "Locking",
   "awaiting-payment": "Unpaid",
   paid: "Releasing",
   "payment-sent": "Check payment",
   completed: "Completed",
   disputed: "In dispute",
   canceled: "Canceled",
+  refunded: "Refunded",
 };
 
 // tense follows the order: in progress, done, or called off
@@ -72,7 +74,7 @@ function Row({ order }: { order: Order }) {
           )}
         >
           {order.status === "canceled" ? "" : order.side === "buy" ? "+" : "−"}
-          {formatKash(order.kash)}
+          {formatEspees(order.espees)}
         </span>
         <span className="type-caption text-fg-muted tabular-nums">
           {formatMoney("NGN", order.kobo)}

@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-// Phoenix MFB is the only bank Kash pays into and out of, so every trade settles by bank transfer there
+// naira moves straight from the buyer's bank to the seller's; Kash only holds the Espees in escrow
 export const methods = ["bank"] as const;
 export type PayMethod = (typeof methods)[number];
 
-// the side is the person's: "buy" offers sell Kash to them, "sell" offers buy it from them
+// the side is the person's: "buy" offers sell Espees to them, "sell" offers buy Espees from them
 export type Side = "buy" | "sell";
 
 export const merchantSchema = z.object({
@@ -12,15 +12,16 @@ export const merchantSchema = z.object({
   name: z.string().min(1),
   username: z.string().min(1),
   isVerified: z.boolean(),
-  completionRate: z.number().min(0).max(100),
+  // null until the trader has finished a trade, been rated or been timed
+  completionRate: z.number().min(0).max(100).nullable(),
   trades: z.number().int().nonnegative(),
-  releaseMinutes: z.number().int().positive(),
+  releaseMinutes: z.number().int().positive().nullable(),
   // how fast they send naira when they are the buyer
-  payMinutes: z.number().int().positive(),
-  positiveRate: z.number().min(0).max(100),
+  payMinutes: z.number().int().positive().nullable(),
+  positiveRate: z.number().min(0).max(100).nullable(),
   isOnline: z.boolean(),
-  lastSeen: z.string().nullable(),
-  since: z.string().min(1),
+  lastSeenAt: z.string().nullable(),
+  since: z.string().nullable(),
   reviews: z.array(
     z.object({ author: z.string(), text: z.string(), isPositive: z.boolean(), when: z.string() })
   ),
@@ -31,20 +32,30 @@ export const offerSchema = z.object({
   id: z.string().min(1),
   side: z.enum(["buy", "sell"]),
   merchant: merchantSchema,
-  // kobo per 1 Kash
+  // kobo per 1 Espee
   rate: z.bigint().positive(),
-  // Kash base units
-  minKash: z.bigint().positive(),
-  maxKash: z.bigint().positive(),
+  // Espees in hundredths
+  minEspees: z.bigint().positive(),
+  maxEspees: z.bigint().positive(),
   // what the merchant still has to trade on this offer
-  availableKash: z.bigint().positive(),
+  availableEspees: z.bigint().positive(),
   methods: z.array(z.enum(methods)).min(1),
   terms: z.string(),
+  payWindowMinutes: z.number().int().positive(),
 });
 export type Offer = z.infer<typeof offerSchema>;
 
-type OrderStatus =
-  "awaiting-payment" | "paid" | "payment-sent" | "completed" | "disputed" | "canceled";
+export const orderStatuses = [
+  "awaiting-escrow",
+  "awaiting-payment",
+  "paid",
+  "payment-sent",
+  "completed",
+  "disputed",
+  "canceled",
+  "refunded",
+] as const;
+type OrderStatus = (typeof orderStatuses)[number];
 
 type LogEntry = { at: string; from: "system" | "merchant" | "you"; text: string };
 
@@ -57,30 +68,43 @@ export type Order = {
   offerId: string;
   merchant: Merchant;
   rate: bigint;
-  kash: bigint;
+  espees: bigint;
   kobo: bigint;
   method: PayMethod;
   status: OrderStatus;
   createdAt: string;
+  // the escrow deadline while the seller locks Espees, then the payment deadline
   expiresAt: string;
   // when the person said they paid, or when the buyer did on a sale
   paidAt: string | null;
-  // where the person pays on a buy, or receives on a sale
-  bank: BankDetails;
+  // the seller's account: where the person pays on a buy, or receives on a sale; hidden once it is over
+  bank: BankDetails | null;
+  // the Espees payment page that locks a seller's Espees, only shown to the seller
+  payUrl: string | null;
   log: LogEntry[];
   rating: "good" | "bad" | null;
 };
 
 export const orderInputSchema = z.object({
   offerId: z.string().min(1),
-  kash: z.bigint().positive(),
-  method: z.enum(methods),
+  espees: z.bigint().positive(),
 });
 export type OrderInput = z.infer<typeof orderInputSchema>;
 
+// where naira lands when the person sells, and where Espees land when they buy
+export type P2pProfile = { bank: BankDetails | null; espeesWallet: string | null };
+
+export type Bank = { code: string; name: string };
+export type BankInput = { bankCode: string; bankName: string; accountNumber: string };
+
+export const espeesWalletSchema = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z0-9._@:-]{3,120}$/, "Enter the wallet address from your Espees app.");
+
 // an offer can't sell more than the merchant still holds, whatever its stated limit
-export function maxKashFor(offer: Pick<Offer, "maxKash" | "availableKash">) {
-  return offer.availableKash < offer.maxKash ? offer.availableKash : offer.maxKash;
+export function maxEspeesFor(offer: Pick<Offer, "maxEspees" | "availableEspees">) {
+  return offer.availableEspees < offer.maxEspees ? offer.availableEspees : offer.maxEspees;
 }
 
 export type Rating = NonNullable<Order["rating"]>;
